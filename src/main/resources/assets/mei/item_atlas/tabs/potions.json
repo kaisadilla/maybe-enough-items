@@ -1,0 +1,36 @@
+{
+  "icon": {
+    "item": "minecraft:potion",
+    "tag": "{Potion:\"minecraft:healing\"}"
+  },
+  "items": [
+    {
+      "item": "minecraft:potion",
+      "tag": "{Potion:\"minecraft:water\"}"
+    },
+    {
+      "item": "minecraft:potion",
+      "tag": "{Potion:\"minecraft:healing\"}"
+    },
+    {
+      "item": "minecraft:potion",
+      "tag": "{Potion:\"minecraft:strong_healing\"}"
+    },
+    {
+      "item": "minecraft:splash_potion",
+      "tag": "{Potion:\"minecraft:healing\"}"
+    },
+    {
+      "item": "minecraft:lingering_potion",
+      "tag": "{Potion:\"minecraft:long_swiftness\"}"
+    },
+    {
+      "item": "minecraft:golden_pickaxe",
+      "tag": "{Damage:2}"
+    },
+    {
+      "item": "minecraft:enchanted_book",
+      "tag": "{StoredEnchantments:[{id:\"minecraft:smite\",lvl:2s}]}"
+    }
+  ]
+}
