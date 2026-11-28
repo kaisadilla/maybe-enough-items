@@ -95,7 +95,7 @@ public final class ScreenSpace {
     bus = Mod.EventBusSubscriber.Bus.FORGE,
     value = Dist.CLIENT
   )
-  public class ForgeEvents {
+  public static class ForgeEvents {
     private ForgeEvents () {}
 
     private static @Nullable Screen _lastScreen = null;

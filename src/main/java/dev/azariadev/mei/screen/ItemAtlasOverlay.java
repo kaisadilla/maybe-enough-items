@@ -102,7 +102,7 @@ public final class ItemAtlasOverlay {
     int itemContainerInnerHeight
       = rightSpace.bottom() - (ITEM_CONTAINER_PADDING * 2);
 
-    int rows = (itemContainerInnerHeight) / SLOT_SIZE;
+    int rows = itemContainerInnerHeight / SLOT_SIZE;
 
     for (int i = 0; i < entries.size(); i++) {
       int col = i % columns;
@@ -233,6 +233,7 @@ public final class ItemAtlasOverlay {
     return px >= minX && px < maxX && py >= minY && py < maxY;
   }
 
+  @SuppressWarnings("unused")
   private static void __DEBUG_drawSquares (GuiGraphics graphics) {
     var right = ScreenSpace.right();
     var left = ScreenSpace.left();

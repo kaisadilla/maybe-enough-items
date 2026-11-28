@@ -23,7 +23,7 @@ public class Main {
   public static final IEventBus EVENT_BUS = BusBuilder.builder().build();
 
   public Main (FMLJavaModLoadingContext ctx) {
-    IEventBus modEventBus = ctx.getModEventBus();
+    IEventBus unusedModEventBus = ctx.getModEventBus();
 
     AtlasCatalog.registerMeiEvents();
 

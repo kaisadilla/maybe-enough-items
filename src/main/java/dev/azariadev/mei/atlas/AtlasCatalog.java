@@ -326,7 +326,7 @@ public class AtlasCatalog {
     bus = Mod.EventBusSubscriber.Bus.FORGE,
     value = Dist.CLIENT
   )
-  public final class ForgeEvents {
+  public static final class ForgeEvents {
     private ForgeEvents () {}
 
     @SubscribeEvent
@@ -354,7 +354,7 @@ public class AtlasCatalog {
     bus = Mod.EventBusSubscriber.Bus.MOD,
     value = Dist.CLIENT
   )
-  public final class ModEvents {
+  public static final class ModEvents {
     private ModEvents () {}
 
     @SubscribeEvent

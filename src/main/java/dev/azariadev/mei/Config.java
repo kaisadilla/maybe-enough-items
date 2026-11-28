@@ -9,9 +9,9 @@ import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Mod.EventBusSubscriber(
@@ -69,7 +69,7 @@ public class Config {
 
   private static boolean _useAssetTabs;
   private static boolean _overrideCreativeTabs;
-  private static Optional<List<ResourceLocation>> _tabs;
+  private static @Nullable List<ResourceLocation> _tabs = null;
   private static boolean _addRestTab;
   private static int _atlasColumns;
 
@@ -81,7 +81,7 @@ public class Config {
     return _overrideCreativeTabs;
   }
 
-  public static Optional<List<ResourceLocation>> tabs () {
+  public static @Nullable List<ResourceLocation> tabs () {
     return _tabs;
   }
 
@@ -100,7 +100,7 @@ public class Config {
 
     _useAssetTabs = USE_ASSET_TABS.get();
     _overrideCreativeTabs = OVERRIDE_CREATIVE_TABS.get();
-    _tabs = tabs.isEmpty() ? Optional.empty() : Optional.of(tabs);
+    _tabs = tabs.isEmpty() ? null : tabs;
     _addRestTab = ADD_REST_TAB.get();
     _atlasColumns = ATLAS_COLUMNS.get();
   }

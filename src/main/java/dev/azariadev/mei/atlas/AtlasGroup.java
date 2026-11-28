@@ -96,8 +96,6 @@ public final class AtlasGroup {
   /**
    * Adds a candidate to the list given, if and only if it isn't already present
    * in that list. This allows the same item with different NBT tags to coexist.
-   * @param items
-   * @param candidate
    */
   private static void addUnique (List<AtlasItem> items, AtlasItem candidate) {
     var stack = candidate.getStack();

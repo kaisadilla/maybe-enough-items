@@ -21,9 +21,9 @@ import org.slf4j.Logger;
  *  "tag": "{Potion:\"minecraft:water\"}"
  *  }
  * })
- * @param itemId
- * @param count
- * @param tag
+ * @param itemId This item's id.
+ * @param count The size of the stack.
+ * @param tag An NBT tag.
  */
 public record ItemDef (
   ResourceLocation itemId,

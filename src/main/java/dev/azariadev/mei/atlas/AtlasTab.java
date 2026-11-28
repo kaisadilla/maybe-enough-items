@@ -52,7 +52,7 @@ public final class AtlasTab {
       else if (entryDef instanceof TabMember.Group groupMember) {
         var group = groupRegistry.get(groupMember.id());
 
-        if (groupRegistry == null) {
+        if (group == null) {
           LOGGER.warn(
             "Tab '{}' references unknown group '{}'",
             def.id(),

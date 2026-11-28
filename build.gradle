@@ -4,7 +4,8 @@ plugins {
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
     id 'org.parchmentmc.librarian.forgegradle' version '1.+'
-    id 'com.diffplug.spotless' version '8.12.0'
+    // id 'com.diffplug.spotless' version '8.12.0'
+    id 'net.ltgt.errorprone' version '5.1.1'
 }
 
 version = mod_version
@@ -150,6 +151,9 @@ dependencies {
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
+
+    errorprone 'com.google.errorprone:error_prone_core:2.42.0'
+    errorprone 'com.uber.nullaway:nullaway:0.14.3'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -188,6 +192,15 @@ tasks.named('jar', Jar).configure {
     // This is the preferred method to reobfuscate your jar file
     finalizedBy 'reobfJar'
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone {
+        error('NullAway')
+        option('NullAway:AnnotatedPackages', 'dev.azariadev.mei')
+        disable('BadImport')
+    }
+}
+
 
 // However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing:
 // tasks.named('publish').configure {
