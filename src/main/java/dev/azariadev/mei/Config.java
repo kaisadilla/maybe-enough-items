@@ -5,6 +5,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import net.minecraftforge.common.ForgeConfigSpec.Builder;
 import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
@@ -60,12 +61,17 @@ public class Config {
     )
     .define("add-rest-tab", true);
 
+  private static final IntValue ATLAS_COLUMNS = BUILDER
+    .comment(" The amount of items to show in each row of the Atlas.")
+    .defineInRange("atlas-columns", 12, 0, Integer.MAX_VALUE);
+
   public static final ForgeConfigSpec SPEC = BUILDER.build();
 
   private static boolean _useAssetTabs;
   private static boolean _overrideCreativeTabs;
   private static Optional<List<ResourceLocation>> _tabs;
   private static boolean _addRestTab;
+  private static int _atlasColumns;
 
   public static boolean useAssetTabs () {
     return _useAssetTabs;
@@ -83,6 +89,8 @@ public class Config {
     return _addRestTab;
   }
 
+  public static int atlasColumns() { return _atlasColumns; }
+
   @SubscribeEvent
   static void onLoad (final ModConfigEvent event) {
     var tabs = TABS.get().stream()
@@ -94,6 +102,7 @@ public class Config {
     _overrideCreativeTabs = OVERRIDE_CREATIVE_TABS.get();
     _tabs = tabs.isEmpty() ? Optional.empty() : Optional.of(tabs);
     _addRestTab = ADD_REST_TAB.get();
+    _atlasColumns = ATLAS_COLUMNS.get();
   }
 
   private static boolean validateTabName (final Object obj) {

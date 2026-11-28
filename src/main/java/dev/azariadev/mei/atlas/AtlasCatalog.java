@@ -20,6 +20,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.*;
@@ -84,7 +85,7 @@ public class AtlasCatalog {
     if (!includeRest) return state.tabs();
 
     List<AtlasTab> res = new ArrayList<>(state.tabs());
-    res.add(state.restTab());
+    if (state.restTab != null) res.add(state.restTab);
 
     return List.copyOf(res);
   }
@@ -199,6 +200,8 @@ public class AtlasCatalog {
   ) {
     var tabAssets = MeiAssets.tabs();
 
+    // TODO: Check if config defines a specific tab list.
+
     List<AtlasTab> tabs = new ArrayList<>();
 
     for (var kv : tabAssets.entrySet()) {
@@ -306,7 +309,7 @@ public class AtlasCatalog {
     List<AtlasItem> registeredItems,
     Map<ResourceLocation, AtlasGroup> groups,
     List<AtlasTab> tabs,
-    AtlasTab restTab
+    @Nullable AtlasTab restTab
   ) {
     private static State empty() {
       return new State(false, List.of(), Map.of(), List.of(), null);
@@ -323,8 +326,8 @@ public class AtlasCatalog {
     bus = Mod.EventBusSubscriber.Bus.FORGE,
     value = Dist.CLIENT
   )
-  public final class AtlasCatalogForgeEvents {
-    private AtlasCatalogForgeEvents () {}
+  public final class ForgeEvents {
+    private ForgeEvents () {}
 
     @SubscribeEvent
     public static void onTagsUpdated (TagsUpdatedEvent evt) {
@@ -335,11 +338,13 @@ public class AtlasCatalog {
 
     @SubscribeEvent
     public static void onLoggingIn (ClientPlayerNetworkEvent.LoggingIn evt) {
+      LOGGER.debug("Reseting catalog on world log in...");
       AtlasCatalog.reset();
     }
 
     @SubscribeEvent
     public static void onLoggingOut (ClientPlayerNetworkEvent.LoggingOut evt) {
+      LOGGER.debug("Reseting catalog on world log out...");
       AtlasCatalog.reset();
     }
   }
@@ -349,8 +354,8 @@ public class AtlasCatalog {
     bus = Mod.EventBusSubscriber.Bus.MOD,
     value = Dist.CLIENT
   )
-  public final class AtlasCatalogModEvents {
-    private AtlasCatalogModEvents () {}
+  public final class ModEvents {
+    private ModEvents () {}
 
     @SubscribeEvent
     public static void onConfigReloading (ModConfigEvent.Reloading evt) {
