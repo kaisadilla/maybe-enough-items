@@ -1,16 +1,16 @@
-package dev.azariadev.mei.dtos;
+package dev.azariadev.mei.assets;
 
 
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
-public record TabDef (
+public record TabAsset (
   ResourceLocation id,
   ItemDef icon,
-  List<EntryDef> entries
+  List<TabMember> entries
 ) {
-  public TabDef {
+  public TabAsset {
     entries = List.copyOf(entries);
   }
 }

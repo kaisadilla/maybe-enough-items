@@ -1,9 +1,10 @@
 package dev.azariadev.mei.client;
 
 import com.mojang.logging.LogUtils;
+import dev.azariadev.mei.Config;
 import dev.azariadev.mei.Main;
-import dev.azariadev.mei.tabs.AtlasEntry;
-import dev.azariadev.mei.tabs.ItemCatalog;
+import dev.azariadev.mei.atlas.AtlasCatalog;
+import dev.azariadev.mei.atlas.AtlasEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,8 @@ public final class ItemBrowserOverlay {
       return;
     }
 
+    var addRestTab = Config.addRestTab();
+
     var graphics = evt.getGuiGraphics();
 
     int mouseX = evt.getMouseX();
@@ -50,7 +53,7 @@ public final class ItemBrowserOverlay {
 
     int maxItems = COLUMNS * rows;
 
-    var items = ItemCatalog.getTabs(true).get(0);
+    var items = AtlasCatalog.getTabs(addRestTab).get(0);
     int visible = Math.min(items.getEntries().size(), maxItems);
 
     graphics.fill(

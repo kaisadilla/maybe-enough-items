@@ -1,4 +1,4 @@
-package dev.azariadev.mei.dtos;
+package dev.azariadev.mei.assets;
 
 
 import com.google.gson.JsonElement;
@@ -9,13 +9,15 @@ import net.minecraft.resources.ResourceLocation;
  * An entry is either the definition of an item, or a string, prefixed with
  * ":group:", containing the id of a group.
  */
-public sealed interface EntryDef permits EntryDef.Item, EntryDef.Group {
-  record Item (ItemDef item) implements EntryDef {}
-  record Group (ResourceLocation id) implements EntryDef {}
+public sealed interface TabMember
+  permits TabMember.Item, TabMember.Group
+{
+  record Item (ItemDef item) implements TabMember {}
+  record Group (ResourceLocation id) implements TabMember {}
 
   String GROUP_PREFIX = ":group:";
 
-  static EntryDef parse (JsonElement element) {
+  static TabMember parse (JsonElement element) {
     if (
       element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()
     ) {

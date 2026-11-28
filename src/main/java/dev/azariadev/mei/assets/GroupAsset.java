@@ -1,17 +1,16 @@
-package dev.azariadev.mei.dtos;
+package dev.azariadev.mei.assets;
 
 
-import dev.azariadev.mei.tabs.AtlasGroup;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
-public record GroupDef (
+public record GroupAsset (
   ResourceLocation id,
   ItemDef icon,
-  List<AtlasGroup.MemberDef> members
+  List<GroupMember> members
 ) {
-  public GroupDef {
+  public GroupAsset {
     members = List.copyOf(members);
   }
 }

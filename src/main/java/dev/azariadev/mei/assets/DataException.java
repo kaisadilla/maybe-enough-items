@@ -1,4 +1,4 @@
-package dev.azariadev.mei.dtos;
+package dev.azariadev.mei.assets;
 
 public class DataException extends Exception {
   public DataException (String message) {

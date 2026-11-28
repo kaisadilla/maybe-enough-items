@@ -10,6 +10,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Mod.EventBusSubscriber(
@@ -17,32 +18,27 @@ import java.util.stream.Collectors;
   bus = Mod.EventBusSubscriber.Bus.MOD
 )
 public class Config {
-  private static final List<String> TAB_BEHAVIORS = List.of(
-    "use-creative-tabs",
-    "use-custom-tabs",
-    "replace-creative-tabs"
-  );
-
   private static final Builder BUILDER = new Builder();
 
-  private static final ConfigValue<String> TAB_BEHAVIOR =
-    BUILDER
-      .comment(
-        " Determines the way tabs are built in the atlas and in the creative" +
-          "inventory.",
-        " Allowed values:",
-        " \"use-creative-tabs\": the Atlas will use the creative inventory's" +
-          "tabs.",
-        " \"use-custom-tabs\": the Atlas will use its own tabs. By default, " +
-          "the atlas will build its tab collection from all tabs available " +
-          "from data packs (files located at " +
-          "{namespace}/item_atlas/tabs/{name}.json). To define a custom tab " +
-          "collection, define the field 'tabs' as an array of tab ids.",
-        " \"replace-creative-tabs\": same behavior as \"use-custom-tabs\", " +
-          "but it also replaces the tabs in the creative inventory with the " +
-          "tabs in the Atlas."
-      )
-      .defineInList("tab-behavior", "use-creative-tabs", TAB_BEHAVIORS);
+  private static final BooleanValue USE_ASSET_TABS = BUILDER
+    .comment(
+      " Determines the source of the tabs in the atlas: " +
+        " - true: the atlas tabs will be defined by assets. If the field " +
+        "'tabs' is defined, these are the tabs that will be used for the " +
+        "atlas. If it isn't, then all tabs defined in assets will be " +
+        "available in the atlas." +
+        " - false: the atlas will use the tabs from the creative inventory."
+    )
+    .define("use-asset-tabs", false);
+
+  private static final BooleanValue OVERRIDE_CREATIVE_TABS = BUILDER
+    .comment(
+      " Replaces the tabs in the creative inventory with the tabs used in " +
+        "the item atlas. Groups will be flattened into their member items. " +
+        "This setting will be ignored if the source of the atlas's tabs is " +
+        "the creative inventory."
+    )
+    .define("override-creative-tabs", false);
 
   private static final ConfigValue<List<? extends String>> TABS = BUILDER
     .comment(
@@ -64,23 +60,43 @@ public class Config {
     )
     .define("add-rest-tab", true);
 
-  static final ForgeConfigSpec SPEC = BUILDER.build();
+  public static final ForgeConfigSpec SPEC = BUILDER.build();
 
-  private static String _tabBehavior;
-  private static List<ResourceLocation> _tabs;
+  private static boolean _useAssetTabs;
+  private static boolean _overrideCreativeTabs;
+  private static Optional<List<ResourceLocation>> _tabs;
   private static boolean _addRestTab;
 
-  private static boolean validateTabName (final Object obj) {
-    return obj instanceof String id && ResourceLocation.tryParse(id) != null;
+  public static boolean useAssetTabs () {
+    return _useAssetTabs;
+  }
+
+  public static boolean overrideCreativeTabs () {
+    return _overrideCreativeTabs;
+  }
+
+  public static Optional<List<ResourceLocation>> tabs () {
+    return _tabs;
+  }
+
+  public static boolean addRestTab () {
+    return _addRestTab;
   }
 
   @SubscribeEvent
   static void onLoad (final ModConfigEvent event) {
-    _tabBehavior = TAB_BEHAVIOR.get();
-    _tabs = TABS.get().stream()
+    var tabs = TABS.get().stream()
       .map(str -> ResourceLocation.tryParse(str))
       .filter(id -> id != null)
       .collect(Collectors.toList());
+
+    _useAssetTabs = USE_ASSET_TABS.get();
+    _overrideCreativeTabs = OVERRIDE_CREATIVE_TABS.get();
+    _tabs = tabs.isEmpty() ? Optional.empty() : Optional.of(tabs);
     _addRestTab = ADD_REST_TAB.get();
+  }
+
+  private static boolean validateTabName (final Object obj) {
+    return obj instanceof String id && ResourceLocation.tryParse(id) != null;
   }
 }

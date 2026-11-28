@@ -1,27 +1,33 @@
-package dev.azariadev.mei.tabs;
+package dev.azariadev.mei.atlas;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import dev.azariadev.mei.dtos.DataException;
-import dev.azariadev.mei.dtos.ItemDef;
+import dev.azariadev.mei.assets.DataException;
+import dev.azariadev.mei.assets.ItemDef;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.Optional;
 
 /**
  * Represents one item that can be displayed in slots of the Item Atlas.
  */
 public final class AtlasItem {
-  private final ResourceLocation _id;
-  private final Item _item;
+  private final ResourceLocation _itemId;
   private final ItemStack _stack;
 
-  public AtlasItem (ResourceLocation _id, Item _item, ItemStack _stack) {
-    this._id = _id;
-    this._item = _item;
-    this._stack = _stack.copy();
+  public AtlasItem (ResourceLocation itemId, ItemStack stack) {
+    _itemId = itemId;
+    _stack = stack.copy();
+  }
+
+  public static Optional<AtlasItem> from (ItemStack stack) {
+    var itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
+    if (itemId == null) return Optional.empty();
+
+    return Optional.of(new AtlasItem(itemId, stack.copy()));
   }
 
   /**
@@ -51,15 +57,11 @@ public final class AtlasItem {
       }
     }
 
-    return new AtlasItem(def.itemId(), it, stack);
+    return new AtlasItem(def.itemId(), stack);
   }
 
   public ResourceLocation getId () {
-    return _id;
-  }
-
-  public Item getItem () {
-    return _item;
+    return _itemId;
   }
 
   public ItemStack getStack () {

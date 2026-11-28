@@ -1,4 +1,4 @@
-package dev.azariadev.mei.tabs;
+package dev.azariadev.mei.atlas;
 
 /**
  * Represents the content of one slot in the atlas. This can be either an item

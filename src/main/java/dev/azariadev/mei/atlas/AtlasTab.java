@@ -1,9 +1,9 @@
-package dev.azariadev.mei.tabs;
+package dev.azariadev.mei.atlas;
 
 import com.mojang.logging.LogUtils;
-import dev.azariadev.mei.dtos.DataException;
-import dev.azariadev.mei.dtos.EntryDef;
-import dev.azariadev.mei.dtos.TabDef;
+import dev.azariadev.mei.assets.DataException;
+import dev.azariadev.mei.assets.TabAsset;
+import dev.azariadev.mei.assets.TabMember;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -18,14 +18,10 @@ import java.util.Map;
 public final class AtlasTab {
   private static final Logger LOGGER = LogUtils.getLogger();
 
-  private final ResourceLocation _id;
   private final AtlasItem _icon;
   private final List<AtlasEntry> _entries;
 
-  public AtlasTab (
-    ResourceLocation id, AtlasItem icon, List<AtlasEntry> entries
-  ) {
-    _id = id;
+  public AtlasTab (AtlasItem icon, List<AtlasEntry> entries) {
     _icon = icon;
     _entries = entries;
   }
@@ -34,33 +30,33 @@ public final class AtlasTab {
    * Builds an AtlasTab from the information contained in the definition given.
    */
   public static AtlasTab from (
-    TabDef def, Map<ResourceLocation, AtlasGroup> groupRegistry
+    TabAsset def, Map<ResourceLocation, AtlasGroup> groupRegistry
   ) throws DataException {
     var icon = AtlasItem.from(def.icon());
     List<AtlasEntry> entries = new ArrayList<>();
 
     for (var entryDef : def.entries()) {
-      if (entryDef instanceof EntryDef.Item itemDef) {
+      if (entryDef instanceof TabMember.Item itemMember) {
         try {
-          var it = AtlasItem.from(itemDef.item());
+          var it = AtlasItem.from(itemMember.item());
           entries.add(new AtlasEntry.Item(it));
         }
         catch (DataException e) {
           LOGGER.warn(
             "Skipped item '{}' in tab '{}': invalid item.",
-            itemDef.item().itemId(),
+            itemMember.item().itemId(),
             def.id()
           );
         }
       }
-      else if (entryDef instanceof EntryDef.Group groupDef) {
-        var group = groupRegistry.get(groupDef.id());
+      else if (entryDef instanceof TabMember.Group groupMember) {
+        var group = groupRegistry.get(groupMember.id());
 
         if (groupRegistry == null) {
           LOGGER.warn(
             "Tab '{}' references unknown group '{}'",
             def.id(),
-            groupDef.id()
+            groupMember.id()
           );
 
           continue;
@@ -70,15 +66,7 @@ public final class AtlasTab {
       }
     }
 
-    return new AtlasTab(def.id(), icon, entries);
-  }
-
-  public ResourceLocation getId () {
-    return _id;
-  }
-
-  public String getName () {
-    return _id.getPath();
+    return new AtlasTab(icon, entries);
   }
 
   public ItemStack getIcon () {

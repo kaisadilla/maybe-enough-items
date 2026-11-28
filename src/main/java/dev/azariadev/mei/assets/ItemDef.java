@@ -1,4 +1,4 @@
-package dev.azariadev.mei.dtos;
+package dev.azariadev.mei.assets;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
@@ -25,7 +25,7 @@ import org.slf4j.Logger;
  * @param count
  * @param tag
  */
-public record ItemDef(
+public record ItemDef (
   ResourceLocation itemId,
   int count,
   @Nullable String tag
