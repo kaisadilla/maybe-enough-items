@@ -1,5 +1,7 @@
 package dev.azariadev.mei.types;
 
+import net.minecraft.client.gui.Font;
+
 public record Rect (
   int left,
   int top,
@@ -16,11 +18,37 @@ public record Rect (
     return bottom - top;
   }
 
+  public int centerX() {
+    return left + (width() / 2);
+  }
+
+  public int centerY() {
+    return top + (height() / 2);
+  }
+
+  /**
+   * Returns the Y position that puts a line of text in the font given at the
+   * center of the box.
+   */
+  public int textVerticalCenter (Font font) {
+    return top + ((height() - font.lineHeight) / 2);
+  }
+
   public boolean isEmpty() {
     return right <= left || bottom <= top;
   }
 
   public boolean contains (int x, int y) {
     return x >= left && x < right && y >= top && y < bottom;
+  }
+
+  /**
+   * Returns a new Rect that is the result of applying the padding given to
+   * all sides of this Rect.
+   */
+  public Rect withPadding (int padding) {
+    return new Rect(
+      left + padding, top + padding, right - padding, bottom - padding
+    );
   }
 }

@@ -7,9 +7,12 @@ import dev.azariadev.mei.atlas.AtlasCatalog;
 import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.atlas.AtlasItem;
 import dev.azariadev.mei.exceptions.UnreachableError;
+import dev.azariadev.mei.graphics.GuiDrawer;
+import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -31,23 +34,54 @@ public final class ItemAtlasOverlay {
 
   private static final Logger LOGGER = LogUtils.getLogger();
 
+  private static final ResourceLocation GRID_TEXTURE =
+    ResourceLocation.fromNamespaceAndPath("mei", "textures/gui/grid.png");
+
+  private static final ResourceLocation BUTTONS =
+    ResourceLocation.fromNamespaceAndPath("mei", "textures/gui/buttons.png");
+
   // TODO: These settings will be driven by resource packs.
   private static final int SLOT_SIZE = 18;
-  private static final int ITEM_CONTAINER_PADDING = 4;
-  private static final int PANEL_GAP = 8;
-  private static final int OUTER_MARGIN = 8;
   private static final int TAB_HEIGHT = 26;
   private static final int TAB_WIDTH = 26;
   private static final int TAB_GAP = 2;
 
+  private static final int ITEM_PANEL_PADDING = 2;
+  private static final int ITEM_PANEL_GAP = 2;
+
+  private static final int NAVBAR_BUTTON_SIZE = 20;
+
+  //region UI elements
+  /**
+   * The rect actually occupied by the item atlas.
+   */
+  private static Rect _atlasRect = Rect.EMPTY;
+  /**
+   * The rect of the inner area of the item container.
+   */
+  private static Rect _itemGridRect = Rect.EMPTY;
+
+  private static List<ScreenTab> _tabs = new ArrayList<>();
+  private static List<ScreenSlot> _slots = new ArrayList<>();
+
+  private static PageNavbar _navbar = new PageNavbar();
+  //endregion UI elements
+
+  //region UI state
   /**
    * The index of the tab that is currently active. Note that, since tabs may
    * be changed at any arbitrary point, this index may become invalid.
    */
   private static int _activeTabIdx = 0;
-
-  private static List<ScreenTab> _tabs = new ArrayList<>();
-  private static List<ScreenSlot> _slots = new ArrayList<>();
+  /**
+   * The amount of pages in the current tab.
+   */
+  private static int _pages = 0;
+  /**
+   * The index of the page that is currently active.
+   */
+  private static int _activePageIdx = 0;
+  //endregion UI state
 
   // This triggers when a screen is open, or when the window is resized while
   // a screen is open.
@@ -78,15 +112,47 @@ public final class ItemAtlasOverlay {
 
     var rightSpace = ScreenSpace.right();
 
-    int itemContainerWidth
-      = (columns * SLOT_SIZE) + (ITEM_CONTAINER_PADDING * 2);
-    int itemContainerHeight = rightSpace.bottom();
+    int itemPanelWidth
+      = (columns * SLOT_SIZE) + (ITEM_PANEL_PADDING * 2);
 
-    int itemContainerX = rightSpace.right() - itemContainerWidth;
-    int itemContainerY = 0; // TODO: Arbitrary value.
+    var itemPanelRect = new Rect(
+      rightSpace.right() - itemPanelWidth,
+      0,
+      rightSpace.right(),
+      rightSpace.bottom()
+    );
+    var itemPanelInnerRect = itemPanelRect.withPadding(ITEM_PANEL_PADDING);
 
-    int tabX = itemContainerX - TAB_WIDTH;
+    var navBarRect = new Rect(
+      itemPanelInnerRect.left(),
+      itemPanelInnerRect.top(),
+      itemPanelInnerRect.right(),
+      itemPanelInnerRect.top() + NAVBAR_BUTTON_SIZE
+    );
 
+    var itemGridRect = new Rect(
+      itemPanelInnerRect.left(),
+      navBarRect.bottom() + ITEM_PANEL_GAP,
+      itemPanelInnerRect.right(),
+      itemPanelInnerRect.bottom()
+    );
+
+    var tabsRect = new Rect(
+      itemPanelRect.left() - TAB_WIDTH,
+      16, // TODO: Arbitrary value
+      itemPanelRect.left(),
+      rightSpace.bottom()
+    );
+
+    var entries = tabs.get(_activeTabIdx).getEntries();
+    int rows = (itemGridRect.bottom() - itemGridRect.top()) / SLOT_SIZE;
+    int slotsPerPage = rows * columns;
+    _pages = (entries.size() + slotsPerPage - 1) / slotsPerPage;
+
+    if (_activePageIdx >= _pages) _activePageIdx = 0;
+
+    // Build the tab bar.
+    var tabX = tabsRect.left();
     for (int i = 0; i < tabs.size(); i++) {
       int tabY = 16 + (i * (TAB_HEIGHT + TAB_GAP)); // TODO: 16 is an arbitrary value.
       if (tabY >= rightSpace.bottom()) break;
@@ -98,50 +164,62 @@ public final class ItemAtlasOverlay {
       ));
     }
 
-    var entries = tabs.get(_activeTabIdx).getEntries();
-    int itemContainerInnerHeight
-      = rightSpace.bottom() - (ITEM_CONTAINER_PADDING * 2);
+    // Build the navbar.
+    _navbar.update(navBarRect, _pages, _activePageIdx);
 
-    int rows = itemContainerInnerHeight / SLOT_SIZE;
+    if (_pages > 0) {
+      int gridX = itemGridRect.left();
+      int gridY = itemGridRect.top();
 
-    for (int i = 0; i < entries.size(); i++) {
-      int col = i % columns;
-      int row = i / columns;
-      if (row >= rows) break;
+      for (int i = 0; i < slotsPerPage; i++) {
+        int itemIdx = i + (_activePageIdx * slotsPerPage);
+        if (itemIdx >= entries.size()) break;
 
-      var entry = entries.get(i);
+        int col = i % columns;
+        int row = i / columns;
+        if (row >= rows) break;
 
-      AtlasItem it;
+        var entry = entries.get(itemIdx);
 
-      if (entry instanceof AtlasEntry.Item itemEntry) {
-        it = itemEntry.item();
+        AtlasItem it;
+
+        if (entry instanceof AtlasEntry.Item itemEntry) {
+          it = itemEntry.item();
+        }
+        else if (entry instanceof AtlasEntry.Group groupEntry) {
+          // TODO: Temporary.
+          var items = groupEntry.group().getItems();
+          if (items.size() <= 0) continue;
+          it = items.get(0);
+        }
+        else throw new UnreachableError(AtlasEntry.class);
+
+        int itemX = gridX + (col * SLOT_SIZE);
+        int itemY = gridY + (row * SLOT_SIZE);
+
+        _slots.add(new ScreenSlot(
+          itemX, itemY, itemX + SLOT_SIZE, itemY + SLOT_SIZE, row, col, it)
+        );
       }
-      else if (entry instanceof AtlasEntry.Group groupEntry) {
-        // TODO: Temporary.
-        var items = groupEntry.group().getItems();
-        if (items.size() <= 0) continue;
-        it = items.get(0);
-      }
-      else throw new UnreachableError(AtlasEntry.class);
-
-      int itemX = itemContainerX + ITEM_CONTAINER_PADDING + (col * SLOT_SIZE);
-      int itemY = itemContainerY + ITEM_CONTAINER_PADDING + (row * SLOT_SIZE);
-
-      _slots.add(new ScreenSlot(
-        itemX, itemY, itemX + SLOT_SIZE, itemY + SLOT_SIZE, it)
-      );
     }
+
+    _atlasRect = new Rect(
+      tabX, rightSpace.top(), rightSpace.right(), rightSpace.bottom()
+    );
+    _itemGridRect = itemGridRect;
   }
 
   @SubscribeEvent
   public static void onScreenRender (ScreenEvent.Render.Post evt) {
-    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (!(evt.getScreen() instanceof AbstractContainerScreen<?> screen)) return;
 
-    var graphics = evt.getGuiGraphics();
+    var g = new GuiDrawer(evt.getGuiGraphics());
+    var mcFont = Minecraft.getInstance().font;
 
     int mouseX = evt.getMouseX();
     int mouseY = evt.getMouseY();
 
+    // Draw the tab bar.
     for (var tab : _tabs) {
       var hovered = isInside(
         tab.minX, tab.minY, tab.maxX, tab.maxY, mouseX, mouseY
@@ -151,12 +229,32 @@ public final class ItemAtlasOverlay {
         : hovered ? 0x20ffffff
         : 0x10ffffff;
 
-      graphics.fill(tab.minX, tab.minY, tab.maxX, tab.maxY, bgCol);
-      graphics.renderItem(tab.icon, tab.minX + 5, tab.minY + 5);
-      graphics.renderItemDecorations(
-        Minecraft.getInstance().font, tab.icon, tab.minX + 5, tab.minY + 5
+      g.fill(tab.minX, tab.minY, tab.maxX, tab.maxY, bgCol);
+      g.renderItem(tab.icon, tab.minX + 5, tab.minY + 5);
+      g.renderItemDecorations(
+        mcFont, tab.icon, tab.minX + 5, tab.minY + 5
       );
     }
+
+    // Draw the navbar.
+    _navbar.draw(g, mouseX, mouseY);
+
+    // Draw the item grid.
+    int rowsHeight
+      = ((_itemGridRect.bottom() - _itemGridRect.top()) / SLOT_SIZE) * SLOT_SIZE;
+
+    drawTiledTexture(
+      g,
+      GRID_TEXTURE,
+      _itemGridRect.left(),
+      _itemGridRect.top(),
+      _itemGridRect.right(),
+      _itemGridRect.top() + rowsHeight,
+      SLOT_SIZE * 2,
+      SLOT_SIZE * 2,
+      2,
+      2
+    );
 
     @Nullable ItemStack hoveredStack = null;
     for (var slot : _slots) {
@@ -166,21 +264,19 @@ public final class ItemAtlasOverlay {
 
       var stack = slot.item().getStack();
 
-      if (hovered) {
-        graphics.fill(slot.minX, slot.minY, slot.maxX, slot.maxY, 0x40ffffff);
-        hoveredStack = stack;
-      }
+      //var isBlack = ((slot.row % 2) + (slot.col % 2)) == 1;
 
-      graphics.renderItem(stack, slot.minX + 1, slot.minY + 1);
-      graphics.renderItemDecorations(
-        Minecraft.getInstance().font, stack, slot.minX, slot.minY
-      );
+      g.renderItem(stack, slot.minX + 1, slot.minY + 1);
+      g.renderItemDecorations(mcFont, stack, slot.minX, slot.minY);
+
+      if (hovered) {
+        hoveredStack = stack;
+        g.fill(slot.minX, slot.minY, slot.maxX, slot.maxY, 10, 0x40ffffff);
+      }
     }
 
     if (hoveredStack != null) {
-      graphics.renderTooltip(
-        Minecraft.getInstance().font, hoveredStack, mouseX, mouseY
-      );
+      g.renderTooltip(mcFont, hoveredStack, mouseX, mouseY);
     }
   }
 
@@ -192,19 +288,59 @@ public final class ItemAtlasOverlay {
 
     if (evt.getButton() != 0) return;
 
-    int mouseX = (int)evt.getMouseX();
-    int mouseY = (int)evt.getMouseY();
+    int px = (int)evt.getMouseX();
+    int py = (int)evt.getMouseY();
+
+    if (_pages > 1) {
+      _navbar.leftClick(px, py).ifPresent(btn -> {
+        switch (btn) {
+          case PREVIOUS -> previousPage();
+          case NEXT -> nextPage();
+        };
+      });
+    }
 
     for (var tab : _tabs) {
-      if(!isInside(
-        tab.minX, tab.minY, tab.maxX, tab.maxY, mouseX, mouseY
-      )) continue;
+      if(!isInside(tab.minX, tab.minY, tab.maxX, tab.maxY, px, py)) continue;
 
       _activeTabIdx = tab.index;
       rebuild();
       evt.setCanceled(true);
       return;
     }
+  }
+
+  @SubscribeEvent
+  public static void onMouseScrolled (ScreenEvent.MouseScrolled.Pre evt) {
+    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+
+    int mouseX = (int)evt.getMouseX();
+    int mouseY = (int)evt.getMouseY();
+
+    if (_atlasRect.contains(mouseX, mouseY)) {
+      var delta = evt.getScrollDelta();
+
+      if (_pages > 1) {
+        if (delta < -0.1f) previousPage();
+        else if (delta > 0.1f) nextPage();
+      }
+
+      evt.setCanceled(true);
+    }
+  }
+
+  private static void nextPage () {
+    if (_pages < 2) return;
+
+    _activePageIdx = (_activePageIdx + 1) % _pages;
+    rebuild();
+  }
+
+  private static void previousPage () {
+    if (_pages < 2) return;
+
+    _activePageIdx = Math.floorMod(_activePageIdx - 1, _pages);
+    rebuild();
   }
 
   private record ScreenTab (
@@ -221,6 +357,8 @@ public final class ItemAtlasOverlay {
     int minY,
     int maxX,
     int maxY,
+    int row,
+    int col,
     AtlasItem item
   ) {}
 
@@ -231,6 +369,42 @@ public final class ItemAtlasOverlay {
     int minX, int minY, int maxX, int maxY, int px, int py
   ) {
     return px >= minX && px < maxX && py >= minY && py < maxY;
+  }
+
+  private static void drawTiledTexture (
+    GuiDrawer g,
+    ResourceLocation tex,
+    int minX,
+    int minY,
+    int maxX,
+    int maxY,
+    int tileWidth,
+    int tileHeight,
+    int texWidth,
+    int texHeight
+  ) {
+    if (maxX <= minX || maxY <= minY) return;
+
+    g.enableBlend();
+    g.enableScissor(minX, minY, maxX, maxY);
+
+    try {
+      for (int dy = 0; dy < maxY - minY; dy += tileHeight) {
+        for (int dx = 0; dx < maxX - minX; dx += tileWidth) {
+          g.blit(
+            tex,
+            minX + dx, minY + dy,
+            tileWidth, tileHeight,
+            0f, 0f,
+            texWidth, texHeight,
+            texWidth, texHeight
+          );
+        }
+      }
+    }
+    finally {
+      g.disableScissor();
+    }
   }
 
   @SuppressWarnings("unused")

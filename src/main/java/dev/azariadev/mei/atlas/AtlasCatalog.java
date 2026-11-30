@@ -31,8 +31,8 @@ import java.util.*;
  */
 public class AtlasCatalog {
   private static final Logger LOGGER = LogUtils.getLogger();
-  private static final AtlasItem DEFAULT_TAB_ICON
-    = AtlasItem.from(new ItemStack(Items.CHEST)).orElseThrow();
+  private static final AtlasItem DEFAULT_TAB_ICON =
+    AtlasItem.from(new ItemStack(Items.CHEST)).orElseThrow();
 
   private static volatile State _state = State.empty();
 
@@ -87,7 +87,7 @@ public class AtlasCatalog {
     List<AtlasTab> res = new ArrayList<>(state.tabs());
     if (state.restTab != null) res.add(state.restTab);
 
-    return List.copyOf(res);
+    return res.stream().filter(t -> t.getEntries().size() > 0).toList();
   }
 
   /**
