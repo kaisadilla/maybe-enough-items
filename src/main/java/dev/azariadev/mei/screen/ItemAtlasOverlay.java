@@ -65,6 +65,7 @@ public final class ItemAtlasOverlay {
   private static List<ScreenSlot> _slots = new ArrayList<>();
 
   private static PageNavbar _navbar = new PageNavbar();
+  private static @Nullable Searchbox _searchbox = null;
   //endregion UI elements
 
   //region UI state
@@ -93,6 +94,8 @@ public final class ItemAtlasOverlay {
     if (Minecraft.getInstance().screen != screen) return;
 
     rebuild();
+
+    if(_searchbox != null) _searchbox.attach(evt);
   }
 
   /**
@@ -123,18 +126,25 @@ public final class ItemAtlasOverlay {
     );
     var itemPanelInnerRect = itemPanelRect.withPadding(ITEM_PANEL_PADDING);
 
-    var navBarRect = new Rect(
+    var navbarRect = new Rect(
       itemPanelInnerRect.left(),
       itemPanelInnerRect.top(),
       itemPanelInnerRect.right(),
       itemPanelInnerRect.top() + NAVBAR_BUTTON_SIZE
     );
 
-    var itemGridRect = new Rect(
+    var searchboxRect = new Rect(
       itemPanelInnerRect.left(),
-      navBarRect.bottom() + ITEM_PANEL_GAP,
+      itemPanelInnerRect.bottom() - 30,
       itemPanelInnerRect.right(),
       itemPanelInnerRect.bottom()
+    );
+
+    var itemGridRect = new Rect(
+      itemPanelInnerRect.left(),
+      navbarRect.bottom() + ITEM_PANEL_GAP,
+      itemPanelInnerRect.right(),
+      searchboxRect.top() + ITEM_PANEL_GAP
     );
 
     var tabsRect = new Rect(
@@ -165,7 +175,10 @@ public final class ItemAtlasOverlay {
     }
 
     // Build the navbar.
-    _navbar.update(navBarRect, _pages, _activePageIdx);
+    _navbar.update(navbarRect, _pages, _activePageIdx);
+
+    if (_searchbox == null) _searchbox = new Searchbox();
+    _searchbox.update(searchboxRect);
 
     if (_pages > 0) {
       int gridX = itemGridRect.left();
