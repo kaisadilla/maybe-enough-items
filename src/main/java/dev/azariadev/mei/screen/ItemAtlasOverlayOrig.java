@@ -2,7 +2,6 @@ package dev.azariadev.mei.screen;
 
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.Config;
-import dev.azariadev.mei.Main;
 import dev.azariadev.mei.atlas.AtlasCatalog;
 import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.atlas.AtlasItem;
@@ -14,23 +13,21 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod.EventBusSubscriber(
-  modid = Main.MOD_ID,
-  bus = Mod.EventBusSubscriber.Bus.FORGE,
-  value = Dist.CLIENT
-)
-public final class ItemAtlasOverlay {
-  private ItemAtlasOverlay () {}
+//@Mod.EventBusSubscriber(
+//  modid = Main.MOD_ID,
+//  bus = Mod.EventBusSubscriber.Bus.FORGE,
+//  value = Dist.CLIENT
+//)
+public final class ItemAtlasOverlayOrig {
+  private ItemAtlasOverlayOrig () {}
 
   private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -64,8 +61,8 @@ public final class ItemAtlasOverlay {
   private static List<ScreenTab> _tabs = new ArrayList<>();
   private static List<ScreenSlot> _slots = new ArrayList<>();
 
-  private static PageNavbar _navbar = new PageNavbar();
-  private static @Nullable Searchbox _searchbox = null;
+  private static PageNavbarOrig _navbar = new PageNavbarOrig();
+  private static @Nullable SearchboxOrig _searchbox = null;
   //endregion UI elements
 
   //region UI state
@@ -115,8 +112,7 @@ public final class ItemAtlasOverlay {
 
     var rightSpace = ScreenSpace.right();
 
-    int itemPanelWidth
-      = (columns * SLOT_SIZE) + (ITEM_PANEL_PADDING * 2);
+    int itemPanelWidth = (columns * SLOT_SIZE) + (ITEM_PANEL_PADDING * 2);
 
     var itemPanelRect = new Rect(
       rightSpace.right() - itemPanelWidth,
@@ -144,7 +140,7 @@ public final class ItemAtlasOverlay {
       itemPanelInnerRect.left(),
       navbarRect.bottom() + ITEM_PANEL_GAP,
       itemPanelInnerRect.right(),
-      searchboxRect.top() + ITEM_PANEL_GAP
+      searchboxRect.top() - ITEM_PANEL_GAP
     );
 
     var tabsRect = new Rect(
@@ -177,7 +173,7 @@ public final class ItemAtlasOverlay {
     // Build the navbar.
     _navbar.update(navbarRect, _pages, _activePageIdx);
 
-    if (_searchbox == null) _searchbox = new Searchbox();
+    if (_searchbox == null) _searchbox = new SearchboxOrig();
     _searchbox.update(searchboxRect);
 
     if (_pages > 0) {

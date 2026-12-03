@@ -6,10 +6,10 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ScreenEvent;
 
-public class Searchbox {
+public class SearchboxOrig {
   private EditBox _editBox;
 
-  public Searchbox () {
+  public SearchboxOrig () {
     _editBox = new EditBox(
       Minecraft.getInstance().font,
       0, 0,

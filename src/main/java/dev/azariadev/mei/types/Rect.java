@@ -10,6 +10,10 @@ public record Rect (
 ) {
   public static final Rect EMPTY = new Rect(0, 0, 0, 0);
 
+  public Rect clone () {
+    return new Rect(left, top, right, bottom);
+  }
+
   public int width() {
     return right - left;
   }

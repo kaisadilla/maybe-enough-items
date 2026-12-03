@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Optional;
 
-public class PageNavbar {
+public class PageNavbarOrig {
   public enum Button {
     PREVIOUS,
     NEXT,
@@ -32,7 +32,7 @@ public class PageNavbar {
    */
   private boolean _isSinglePage = false;
 
-  public PageNavbar () {
+  public PageNavbarOrig () {
   }
 
   public void update (Rect box, int pageCount, int activePage) {
