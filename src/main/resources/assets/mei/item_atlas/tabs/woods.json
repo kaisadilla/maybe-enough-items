@@ -9,6 +9,15 @@
     "minecraft:dark_oak_planks",
     "minecraft:mangrove_planks",
     "minecraft:cherry_planks",
-    ":group:mei:logs"
+    ":group:mei:logs",
+    "minecraft:stripped_oak_log",
+    "minecraft:stripped_birch_log",
+    "minecraft:stripped_spruce_log",
+    "minecraft:stripped_jungle_log",
+    "minecraft:stripped_acacia_log",
+    ":group:mei:logs",
+    "minecraft:stripped_dark_oak_log",
+    "minecraft:stripped_mangrove_log",
+    "minecraft:stripped_cherry_log"
   ]
 }

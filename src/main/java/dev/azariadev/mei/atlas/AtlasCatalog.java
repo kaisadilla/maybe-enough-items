@@ -181,7 +181,13 @@ public class AtlasCatalog {
       var asset = kv.getValue();
       try {
         var g = AtlasGroup.from(asset);
-        groups.put(kv.getKey(), g);
+
+        if (g.getItems().isEmpty()) {
+          LOGGER.warn("Skipped group '{}' because it's empty", asset.id());
+        }
+        else {
+          groups.put(kv.getKey(), g);
+        }
       }
       catch (DataException ex) {
         LOGGER.warn("Skipped group '{}': invalid icon.", asset.id());

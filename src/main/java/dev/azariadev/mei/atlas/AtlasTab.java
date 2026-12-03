@@ -76,4 +76,8 @@ public final class AtlasTab {
   public List<AtlasEntry> getEntries () {
     return _entries;
   }
+
+  //public List<AtlasEntry> getFilteredEntries (String query) {
+  //
+  //}
 }

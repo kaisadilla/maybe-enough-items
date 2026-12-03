@@ -23,11 +23,11 @@ public class Config {
 
   private static final BooleanValue USE_ASSET_TABS = BUILDER
     .comment(
-      " Determines the source of the tabs in the atlas: " +
+      " Determines the source of the tabs in the atlas: ",
         " - true: the atlas tabs will be defined by assets. If the field " +
         "'tabs' is defined, these are the tabs that will be used for the " +
         "atlas. If it isn't, then all tabs defined in assets will be " +
-        "available in the atlas." +
+        "available in the atlas.",
         " - false: the atlas will use the tabs from the creative inventory."
     )
     .define("use-asset-tabs", false);

@@ -16,7 +16,7 @@ public class ItemSlot extends AbstractWidget {
   public ItemSlot (Rect box, AtlasItem item) {
     super(
       box.left(), box.top(), box.width(), box.height(),
-      Component.translatable("TODO")
+      Component.translatable("TODO ")
     );
 
     _box = box;

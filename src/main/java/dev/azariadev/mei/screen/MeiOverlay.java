@@ -31,6 +31,18 @@ public final /*static*/ class MeiOverlay {
   }
 
   @SubscribeEvent
+  public static void onMouseButtonPressedPost (
+    ScreenEvent.MouseButtonPressed.Post evt
+  ) {
+    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (_atlas == null) return;
+
+    if (!_atlas.isMouseOver(evt.getMouseX(), evt.getMouseY())) {
+      _atlas.setFocused(null);
+    }
+  }
+
+  @SubscribeEvent
   public static void onMouseScrolled (ScreenEvent.MouseScrolled.Pre evt) {
     if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
 

@@ -4,13 +4,13 @@ import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class ItemPanel
   extends AbstractContainerEventHandler
@@ -21,14 +21,15 @@ public class ItemPanel
   /**
    * The amount of pages in this panel.
    */
-  private static int _pages = 0;
+  private int _pages = 0;
   /**
    * The index of the page that is currently active.
    */
-  private static int _activePageIdx = 0;
+  private int _activePageIdx = 0;
 
   private Rect _box = Rect.EMPTY;
   private List<AtlasEntry> _entries = List.of();
+  private Consumer<String> _onUpdateQuery;
 
   private final PageNavbar _pageNavbar = new PageNavbar(
     this::prevPage, this::nextPage
@@ -36,17 +37,21 @@ public class ItemPanel
   private final ItemGrid _itemGrid = new ItemGrid();
   private EditBox _searchBox;
 
-  public ItemPanel () {
+  public ItemPanel (Consumer<String> onUpdateQuery) {
+    _onUpdateQuery = onUpdateQuery;
+
     _searchBox = new EditBox(
+      Rect.EMPTY,
       Minecraft.getInstance().font,
-      0, 0,
-      0, 0,
       Component.translatable("mei.gui.search")
     );
 
-    _searchBox.setHint(Component.translatable("mei.gui.search_hint"));
-    _searchBox.setBordered(true);
+    _searchBox.setHint(
+      Component.translatable("mei.item_atlas.search_hint")
+        .withStyle(s -> s.withColor(0x808080))
+    );
     _searchBox.setMaxLength(128);
+    _searchBox.setResponder(_onUpdateQuery);
   }
 
   public void update (List<AtlasEntry> entries) {
@@ -73,10 +78,7 @@ public class ItemPanel
       box.bottom() - 2
     );
 
-    _searchBox.setX(searchboxRect.left());
-    _searchBox.setY(searchboxRect.top());
-    _searchBox.setWidth(searchboxRect.width());
-    _searchBox.setHeight(searchboxRect.height());
+    _searchBox.moveTo(searchboxRect);
 
     var itemGridRect = new Rect(
       box.left(),

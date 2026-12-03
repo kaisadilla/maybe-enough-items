@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class ItemAtlas
   extends AbstractContainerEventHandler
@@ -26,7 +27,7 @@ public class ItemAtlas
   private Rect _box = Rect.EMPTY;
 
   private TabContainer _tabContainer = new TabContainer(this::handleSelectTab);
-  private ItemPanel _itemPanel = new ItemPanel();
+  private ItemPanel _itemPanel = new ItemPanel(this::handleUpdateQuery);
 
   /**
    * A list of the tabs currently managed by this item atlas.
@@ -110,9 +111,21 @@ public class ItemAtlas
     return true;
   }
 
+  @Override
+  public boolean mouseClicked (double x, double y, int button) {
+    var handled = super.mouseClicked(x, y, button);
+    if (!handled) setFocused(null);
+
+    return handled;
+  }
+
   private void handleSelectTab (int idx) {
     _activeTabIdx = idx;
     _tabContainer.setActiveTab(idx);
     _itemPanel.update(_tabs.get(idx).getEntries());
+  }
+
+  private void handleUpdateQuery (String query) {
+
   }
 }

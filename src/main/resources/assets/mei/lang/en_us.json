@@ -1,3 +1,5 @@
 {
-  "mei.item_atlas.page": "Page %1$s of %2$s"
+  "mei.item_atlas.page": "Page %1$s of %2$s",
+  "mei.item_atlas.search": "Search MEI...",
+  "mei.item_atlas.search_hint": "Search MEI..."
 }

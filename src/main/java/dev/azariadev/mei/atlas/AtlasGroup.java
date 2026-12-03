@@ -79,7 +79,7 @@ public final class AtlasGroup {
         var tag = tags.getTag(tagKey);
 
         // Tags are unbound until Minecraft loads the world's tag data.
-        if (tag.isBound() == false) continue;
+        if (!tag.isBound()) continue;
 
         for (var it : tag) {
           var itemId = ForgeRegistries.ITEMS.getKey(it);

@@ -14,6 +14,46 @@ public final /*static*/ class GuiDraw {
     g.fill(rect.left(), rect.top(), rect.right(), rect.bottom(), color);
   }
 
+  public static void drawBorder (
+    GuiGraphics g, Rect rect, int color, int thickness
+  ) {
+    // Top
+    g.fill(
+      rect.left(),
+      rect.top(),
+      rect.right(),
+      rect.top() + thickness,
+      color
+    );
+
+    // Bottom
+    g.fill(
+      rect.left(),
+      rect.bottom() - thickness,
+      rect.right(),
+      rect.bottom(),
+      color
+    );
+
+    // Left
+    g.fill(
+      rect.left(),
+      rect.top() + thickness,
+      rect.left() + thickness,
+      rect.bottom() - thickness,
+      color
+    );
+
+    // Right
+    g.fill(
+      rect.right() - thickness,
+      rect.top() + thickness,
+      rect.right(),
+      rect.bottom() - thickness,
+      color
+    );
+  }
+
   public static void enableBlend () {
     RenderSystem.enableBlend();
     RenderSystem.defaultBlendFunc();

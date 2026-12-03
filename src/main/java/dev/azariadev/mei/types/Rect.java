@@ -46,6 +46,10 @@ public record Rect (
     return x >= left && x < right && y >= top && y < bottom;
   }
 
+  public boolean contains (double x, double y) {
+    return x >= left && x < right && y >= top && y < bottom;
+  }
+
   /**
    * Returns a new Rect that is the result of applying the padding given to
    * all sides of this Rect.
