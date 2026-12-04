@@ -8,9 +8,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ItemSlot extends AbstractWidget {
@@ -55,9 +57,15 @@ public class ItemSlot extends AbstractWidget {
       }
     }
     else if (_entry instanceof GridEntry.GroupItem groupItemEntry) {
+      var stack = groupItemEntry.item().getStack();
+
       GuiDraw.renderItem(
-        g, groupItemEntry.item().getStack(), _box.left() + 1, _box.top() + 1
+        g, stack, _box.left() + 1, _box.top() + 1
       );
+
+      if (isHovered) {
+        renderExpandedGroupItemTooltip(g, groupItemEntry, mouseX, mouseY);
+      }
     }
     else if (_entry instanceof GridEntry.CollapsedGroup group) {
       var items = group.group().items();
@@ -92,14 +100,38 @@ public class ItemSlot extends AbstractWidget {
 
   }
 
+  private static void renderExpandedGroupItemTooltip (
+    GuiGraphics g, GridEntry.GroupItem groupItem, int mouseX, int mouseY
+  ) {
+    var stack = groupItem.item().getStack();
+    var tooltip = new ArrayList<>(Screen.getTooltipFromItem(
+      Minecraft.getInstance(), stack
+    ));
+
+    tooltip.add(
+      Component.translatable("mei.item_atlas.groups.collapse_tooltip")
+        .withStyle(ChatFormatting.ITALIC)
+        .withStyle(ChatFormatting.GRAY)
+    );
+
+    GuiDraw.withZ(g, 1000, () -> g.renderTooltip(
+      Minecraft.getInstance().font,
+      tooltip,
+      stack.getTooltipImage(),
+      stack,
+      mouseX,
+      mouseY
+    ));
+  }
+
   private static void renderCollapsedGroupTooltip (
-    GuiGraphics g, GridEntry.CollapsedGroup groupItem, int mouseX, int mouseY
+    GuiGraphics g, GridEntry.CollapsedGroup group, int mouseX, int mouseY
   ) {
     List<Component> tooltip = List.of(
       Component.translatable("mei.item_atlas.group.TODO"),
       Component.translatable(
         "mei.item_atlas.groups.expand_tooltip",
-        groupItem.group().items().size()
+        group.group().items().size()
       )
         .withStyle(ChatFormatting.ITALIC)
         .withStyle(ChatFormatting.GRAY)
