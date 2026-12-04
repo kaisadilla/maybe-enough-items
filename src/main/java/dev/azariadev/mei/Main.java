@@ -3,6 +3,7 @@ package dev.azariadev.mei;
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.assets.MeiAssetLoader;
 import dev.azariadev.mei.atlas.AtlasCatalog;
+import dev.azariadev.mei.screen.MeiOverlay;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -26,6 +27,7 @@ public class Main {
     IEventBus unusedModEventBus = ctx.getModEventBus();
 
     AtlasCatalog.registerMeiEvents();
+    MeiOverlay.registerMeiEvents();
 
     MinecraftForge.EVENT_BUS.register(this);
 

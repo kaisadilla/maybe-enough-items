@@ -1,6 +1,5 @@
 package dev.azariadev.mei.screen.widget;
 
-import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,6 +10,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 public class ItemPanel
   extends AbstractContainerEventHandler
@@ -28,17 +28,22 @@ public class ItemPanel
   private int _activePageIdx = 0;
 
   private Rect _box = Rect.EMPTY;
-  private List<AtlasEntry> _entries = List.of();
+  private List<GridEntry> _entries = List.of();
   private Consumer<String> _onUpdateQuery;
 
   private final PageNavbar _pageNavbar = new PageNavbar(
     this::prevPage, this::nextPage
   );
-  private final ItemGrid _itemGrid = new ItemGrid();
+  private final ItemGrid _itemGrid;
   private EditBox _searchBox;
 
-  public ItemPanel (Consumer<String> onUpdateQuery) {
+  public ItemPanel (
+    Consumer<String> onUpdateQuery,
+    IntConsumer onExpandGroup,
+    IntConsumer onCollapseGroup
+  ) {
     _onUpdateQuery = onUpdateQuery;
+    _itemGrid = new ItemGrid(onExpandGroup, onCollapseGroup);
 
     _searchBox = new EditBox(
       Rect.EMPTY,
@@ -54,7 +59,7 @@ public class ItemPanel
     _searchBox.setResponder(_onUpdateQuery);
   }
 
-  public void update (List<AtlasEntry> entries) {
+  public void update (List<GridEntry> entries) {
     _entries = entries;
     _activePageIdx = 0;
 
@@ -89,6 +94,8 @@ public class ItemPanel
 
     _pageNavbar.moveTo(navbarRect);
     _itemGrid.moveTo(itemGridRect);
+
+    rebuildPanel();
   }
 
   @Override

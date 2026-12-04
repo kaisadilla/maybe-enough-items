@@ -1,4 +1,4 @@
-package dev.azariadev.mei.assets;
+package dev.azariadev.mei.events;
 
 import net.minecraftforge.eventbus.api.Event;
 

@@ -5,7 +5,8 @@ import dev.azariadev.mei.Config;
 import dev.azariadev.mei.Main;
 import dev.azariadev.mei.assets.DataException;
 import dev.azariadev.mei.assets.MeiAssets;
-import dev.azariadev.mei.assets.MeiAssetsUpdateEvent;
+import dev.azariadev.mei.events.AtlasCatalogUpdateEvent;
+import dev.azariadev.mei.events.MeiAssetsUpdateEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -72,6 +73,8 @@ public class AtlasCatalog {
         restTab
       );
     }
+
+    Main.EVENT_BUS.post(new AtlasCatalogUpdateEvent());
   }
 
   /**
@@ -182,7 +185,7 @@ public class AtlasCatalog {
       try {
         var g = AtlasGroup.from(asset);
 
-        if (g.getItems().isEmpty()) {
+        if (g.items().isEmpty()) {
           LOGGER.warn("Skipped group '{}' because it's empty", asset.id());
         }
         else {
@@ -241,7 +244,7 @@ public class AtlasCatalog {
           representedItems.add(it.item().getId());
         }
         else if (entry instanceof AtlasEntry.Group group) {
-          for (var it : group.group().getItems()) {
+          for (var it : group.group().items()) {
             representedItems.add(it.getId());
           }
         }

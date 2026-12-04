@@ -31,11 +31,11 @@ public final class AtlasGroup {
     _icon = icon;
   }
 
-  public ItemStack getIcon() {
+  public ItemStack getIcon () {
     return _icon.getStack();
   }
 
-  public List<AtlasItem> getItems() {
+  public List<AtlasItem> items () {
     return _items;
   }
 

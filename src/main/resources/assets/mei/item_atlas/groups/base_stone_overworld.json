@@ -1,6 +1,10 @@
 {
   "icon": "minecraft:granite",
   "items": [
-    "#minecraft:base_stone_overworld"
+    "minecraft:granite",
+    "minecraft:diorite",
+    "minecraft:andesite",
+    "minecraft:stone",
+    "minecraft:cobblestone"
   ]
 }

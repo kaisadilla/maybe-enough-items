@@ -197,7 +197,7 @@ public final class ItemAtlasOverlayOrig {
         }
         else if (entry instanceof AtlasEntry.Group groupEntry) {
           // TODO: Temporary.
-          var items = groupEntry.group().getItems();
+          var items = groupEntry.group().items();
           if (items.size() <= 0) continue;
           it = items.get(0);
         }

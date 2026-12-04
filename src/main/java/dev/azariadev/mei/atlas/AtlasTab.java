@@ -35,6 +35,7 @@ public final class AtlasTab {
     var icon = AtlasItem.from(def.icon());
     List<AtlasEntry> entries = new ArrayList<>();
 
+    int groupIndex = 0;
     for (var entryDef : def.entries()) {
       if (entryDef instanceof TabMember.Item itemMember) {
         try {
@@ -62,7 +63,9 @@ public final class AtlasTab {
           continue;
         }
 
-        entries.add(new AtlasEntry.Group(group));
+        entries.add(new AtlasEntry.Group(group, groupIndex));
+
+        groupIndex += 1;
       }
     }
 

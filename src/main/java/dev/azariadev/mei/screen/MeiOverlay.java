@@ -1,6 +1,7 @@
 package dev.azariadev.mei.screen;
 
 import dev.azariadev.mei.Main;
+import dev.azariadev.mei.events.AtlasCatalogUpdateEvent;
 import dev.azariadev.mei.screen.widget.ItemAtlas;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraftforge.api.distmarker.Dist;
@@ -19,15 +20,25 @@ public final /*static*/ class MeiOverlay {
 
   private static @Nullable ItemAtlas _atlas;
 
+  public static void registerMeiEvents () {
+    Main.EVENT_BUS.addListener(MeiOverlay::onAtlasCatalogUpdate);
+  }
+
   @SubscribeEvent
   public static void onScreenInit (ScreenEvent.Init.Post evt) {
     if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
 
-    if (_atlas == null) _atlas = new ItemAtlas();
+    if (_atlas == null) {
+      _atlas = new ItemAtlas();
+      _atlas.update();
+    }
     _atlas.moveTo(ScreenSpace.right());
-    _atlas.update();
 
     evt.addListener(_atlas);
+  }
+
+  public static void onAtlasCatalogUpdate (AtlasCatalogUpdateEvent evt) {
+    if (_atlas != null) _atlas.update();
   }
 
   @SubscribeEvent

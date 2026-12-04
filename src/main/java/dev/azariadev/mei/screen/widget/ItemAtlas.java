@@ -2,15 +2,20 @@ package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
 import dev.azariadev.mei.atlas.AtlasCatalog;
+import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.atlas.AtlasTab;
+import dev.azariadev.mei.exceptions.UnreachableError;
 import dev.azariadev.mei.types.Rect;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.function.Consumer;
 
 public class ItemAtlas
   extends AbstractContainerEventHandler
@@ -27,7 +32,9 @@ public class ItemAtlas
   private Rect _box = Rect.EMPTY;
 
   private TabContainer _tabContainer = new TabContainer(this::handleSelectTab);
-  private ItemPanel _itemPanel = new ItemPanel(this::handleUpdateQuery);
+  private ItemPanel _itemPanel = new ItemPanel(
+    this::handleUpdateQuery, this::handleExpandGroup, this::handleCollapseGroup
+  );
 
   /**
    * A list of the tabs currently managed by this item atlas.
@@ -37,6 +44,7 @@ public class ItemAtlas
    * The index of the tab that is currently active.
    */
   private int _activeTabIdx = 0;
+  private HashMap<AtlasTab, IntSet> _expandedGroups = new HashMap<>();
 
   public ItemAtlas () {
   }
@@ -45,11 +53,14 @@ public class ItemAtlas
     var addRestTab = Config.addRestTab();
     _tabs = AtlasCatalog.getTabs(addRestTab);
 
+    _expandedGroups.clear();
+    for (var tab : _tabs) _expandedGroups.put(tab, new IntOpenHashSet());
+
     if (_activeTabIdx >= _tabs.size()) _activeTabIdx = 0;
 
     _tabContainer.update(_tabs);
     _tabContainer.setActiveTab(_activeTabIdx);
-    _itemPanel.update(_tabs.get(_activeTabIdx).getEntries());
+    _itemPanel.update(getCurrentEntries());
   }
 
   public void moveTo (Rect space) {
@@ -122,10 +133,64 @@ public class ItemAtlas
   private void handleSelectTab (int idx) {
     _activeTabIdx = idx;
     _tabContainer.setActiveTab(idx);
-    _itemPanel.update(_tabs.get(idx).getEntries());
+    _itemPanel.update(getCurrentEntries());
   }
 
   private void handleUpdateQuery (String query) {
 
+  }
+
+  private void handleExpandGroup (int groupId) {
+    getActiveExpandSet().add(groupId);
+    _itemPanel.update(getCurrentEntries());
+  }
+
+  private void handleCollapseGroup (int groupId) {
+    getActiveExpandSet().remove(groupId);
+    _itemPanel.update(getCurrentEntries());
+  }
+
+  /**
+   * Returns a list with the entries that are currently shown in the item panel.
+   * This method expands groups that are expanded and filter entries according
+   * to the current query.
+   * @return
+   */
+  private List<GridEntry> getCurrentEntries () {
+    List<GridEntry> entries = new ArrayList<>();
+
+    var activeTab = _tabs.get(_activeTabIdx);
+    var expandSet = getActiveExpandSet();
+
+    for (var entry : activeTab.getEntries()) {
+      if (entry instanceof AtlasEntry.Item it) {
+        entries.add(new GridEntry.Item(it.item()));
+      }
+      else if (entry instanceof AtlasEntry.Group g) {
+        var expanded = expandSet.contains(g.index());
+
+        if (expanded) {
+          for (var it : g.group().items()) {
+            entries.add(new GridEntry.GroupItem(it, g.group(), g.index()));
+          }
+        }
+        else {
+          entries.add(new GridEntry.CollapsedGroup(g.group(), g.index()));
+        }
+      }
+      else throw new UnreachableError(AtlasEntry.class);
+    }
+
+    return entries;
+  }
+
+  private IntSet getActiveExpandSet () {
+    var set = _expandedGroups.get(_tabs.get(_activeTabIdx));
+    if (set == null) {
+      set = new IntOpenHashSet();
+      _expandedGroups.put(_tabs.get(_activeTabIdx), new IntOpenHashSet());
+    }
+
+    return set;
   }
 }

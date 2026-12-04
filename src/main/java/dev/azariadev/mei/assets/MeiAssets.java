@@ -2,6 +2,7 @@ package dev.azariadev.mei.assets;
 
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.Main;
+import dev.azariadev.mei.events.MeiAssetsUpdateEvent;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 

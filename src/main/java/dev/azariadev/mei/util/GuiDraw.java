@@ -4,11 +4,29 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+import java.util.Optional;
+
 public final /*static*/ class GuiDraw {
   private GuiDraw () {}
+
+  /**
+   * Applies the callback given at the z-index given.
+   */
+  public static void withZ (GuiGraphics g, int z, Runnable payload) {
+    g.pose().pushPose();
+    try {
+      g.pose().translate(0, 0, z);
+      payload.run();
+    }
+    finally {
+      g.pose().popPose();
+    }
+  }
 
   public static void fill (GuiGraphics g, Rect rect, int color) {
     g.fill(rect.left(), rect.top(), rect.right(), rect.bottom(), color);
@@ -17,24 +35,6 @@ public final /*static*/ class GuiDraw {
   public static void drawBorder (
     GuiGraphics g, Rect rect, int color, int thickness
   ) {
-    // Top
-    g.fill(
-      rect.left(),
-      rect.top(),
-      rect.right(),
-      rect.top() + thickness,
-      color
-    );
-
-    // Bottom
-    g.fill(
-      rect.left(),
-      rect.bottom() - thickness,
-      rect.right(),
-      rect.bottom(),
-      color
-    );
-
     // Left
     g.fill(
       rect.left(),
@@ -44,12 +44,30 @@ public final /*static*/ class GuiDraw {
       color
     );
 
+    // Top
+    g.fill(
+      rect.left(),
+      rect.top(),
+      rect.right(),
+      rect.top() + thickness,
+      color
+    );
+
     // Right
     g.fill(
       rect.right() - thickness,
       rect.top() + thickness,
       rect.right(),
       rect.bottom() - thickness,
+      color
+    );
+
+    // Bottom
+    g.fill(
+      rect.left(),
+      rect.bottom() - thickness,
+      rect.right(),
+      rect.bottom(),
       color
     );
   }
@@ -62,6 +80,27 @@ public final /*static*/ class GuiDraw {
   public static void renderItem (GuiGraphics g, ItemStack stack, int x, int y) {
     g.renderItem(stack, x, y);
     g.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);
+  }
+
+  public static void renderTooltip (
+    GuiGraphics g,
+    List<Component> tooltip,
+    int mouseX,
+    int mouseY
+  ) {
+    g.renderTooltip(
+      Minecraft.getInstance().font,
+      tooltip,
+      Optional.empty(),
+      mouseX,
+      mouseY
+    );
+  }
+
+  public static void renderTooltip (
+    GuiGraphics g, ItemStack stack, int mouseX, int mouseY
+  ) {
+
   }
 
   public static void drawTiledTexture (

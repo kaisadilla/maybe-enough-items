@@ -1,5 +1,6 @@
 {
   "mei.item_atlas.page": "Page %1$s of %2$s",
   "mei.item_atlas.search": "Search MEI...",
-  "mei.item_atlas.search_hint": "Search MEI..."
+  "mei.item_atlas.search_hint": "Search MEI...",
+  "mei.item_atlas.groups.expand_tooltip": "Alt + Click to expand this group (%1$s entries)"
 }
