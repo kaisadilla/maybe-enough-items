@@ -80,7 +80,7 @@ public final class AtlasTab {
     return _entries;
   }
 
-  //public List<AtlasEntry> getFilteredEntries (String query) {
+  //public List<AtlasEntry> getFilteredEntries (String content) {
   //
   //}
 }

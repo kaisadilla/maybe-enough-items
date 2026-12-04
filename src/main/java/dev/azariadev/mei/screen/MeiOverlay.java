@@ -1,6 +1,8 @@
 package dev.azariadev.mei.screen;
 
+import dev.azariadev.mei.Config;
 import dev.azariadev.mei.Main;
+import dev.azariadev.mei.atlas.AtlasCatalog;
 import dev.azariadev.mei.events.AtlasCatalogUpdateEvent;
 import dev.azariadev.mei.screen.widget.ItemAtlas;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -29,8 +31,11 @@ public final /*static*/ class MeiOverlay {
     if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
 
     if (_atlas == null) {
+      var addRestTab = Config.addRestTab();
+      var tabs = AtlasCatalog.getTabs(addRestTab);
+
       _atlas = new ItemAtlas();
-      _atlas.update();
+      _atlas.update(tabs);
     }
     _atlas.moveTo(ScreenSpace.right());
 
@@ -38,7 +43,10 @@ public final /*static*/ class MeiOverlay {
   }
 
   public static void onAtlasCatalogUpdate (AtlasCatalogUpdateEvent evt) {
-    if (_atlas != null) _atlas.update();
+    var addRestTab = Config.addRestTab();
+    var tabs = AtlasCatalog.getTabs(addRestTab);
+
+    if (_atlas != null) _atlas.update(tabs);
   }
 
   @SubscribeEvent
@@ -65,5 +73,25 @@ public final /*static*/ class MeiOverlay {
     if (_atlas != null && _atlas.mouseScrolled(mouseX, mouseY, delta)) {
       evt.setCanceled(true);
     }
+  }
+
+  @SubscribeEvent
+  public static void onKeyPressedPre (ScreenEvent.KeyPressed.Pre evt) {
+    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (_atlas == null || !_atlas.isSearchboxFocused()) return;
+
+    _atlas.keyPressed(evt.getKeyCode(), evt.getScanCode(), evt.getModifiers());
+
+    evt.setCanceled(true);
+  }
+
+  @SubscribeEvent
+  public static void onCharacterTypedPre (ScreenEvent.CharacterTyped.Pre evt) {
+    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (_atlas == null || !_atlas.isSearchboxFocused()) return;
+
+    _atlas.charTyped(evt.getCodePoint(), evt.getModifiers());
+
+    evt.setCanceled(true);
   }
 }

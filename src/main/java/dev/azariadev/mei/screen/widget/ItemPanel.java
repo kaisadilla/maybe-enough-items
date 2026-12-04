@@ -1,5 +1,6 @@
 package dev.azariadev.mei.screen.widget;
 
+import dev.azariadev.mei.filter.Filter;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -7,6 +8,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -29,23 +31,17 @@ public class ItemPanel
 
   private Rect _box = Rect.EMPTY;
   private List<GridEntry> _entries = List.of();
-  private Consumer<String> _onUpdateQuery;
 
   private final PageNavbar _pageNavbar = new PageNavbar(
     this::prevPage, this::nextPage
   );
   private final ItemGrid _itemGrid;
-  private EditBox _searchBox;
+  private final FilterTextbox _searchBox;
 
-  public ItemPanel (
-    Consumer<String> onUpdateQuery,
-    IntConsumer onExpandGroup,
-    IntConsumer onCollapseGroup
-  ) {
-    _onUpdateQuery = onUpdateQuery;
-    _itemGrid = new ItemGrid(onExpandGroup, onCollapseGroup);
+  public ItemPanel () {
+    _itemGrid = new ItemGrid();
 
-    _searchBox = new EditBox(
+    _searchBox = new FilterTextbox(
       Rect.EMPTY,
       Minecraft.getInstance().font,
       Component.translatable("mei.gui.search")
@@ -56,7 +52,20 @@ public class ItemPanel
         .withStyle(s -> s.withColor(0x808080))
     );
     _searchBox.setMaxLength(128);
-    _searchBox.setResponder(_onUpdateQuery);
+  }
+
+  public void setExpandGroupHandler (@Nullable IntConsumer onExpandGroup) {
+    _itemGrid.setExpandGroupHandler(onExpandGroup);
+  }
+
+  public void setCollapseGroupHandler (@Nullable IntConsumer onCollapseGroup) {
+    _itemGrid.setCollapseGroupHandler(onCollapseGroup);
+  }
+
+  public void setFilterChangeHandler (
+    @Nullable Consumer<Filter> onUpdateQuery
+  ) {
+    _searchBox.setFilterChangeHandler(onUpdateQuery);
   }
 
   public void update (List<GridEntry> entries) {
@@ -77,10 +86,10 @@ public class ItemPanel
     );
 
     var searchboxRect = new Rect(
-      box.left() + 1,
+      box.left(),
       box.bottom() - 20,
-      box.right() - 1,
-      box.bottom() - 2
+      box.right(),
+      box.bottom()
     );
 
     _searchBox.moveTo(searchboxRect);
@@ -128,6 +137,10 @@ public class ItemPanel
 
     // Consume the event, stopping its propagation.
     return true;
+  }
+
+  public boolean isTextboxFocused () {
+    return getFocused() == _searchBox && _searchBox.isFocused();
   }
 
   private void prevPage () {

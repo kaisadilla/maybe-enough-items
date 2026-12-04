@@ -1,10 +1,10 @@
 package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
-import dev.azariadev.mei.atlas.AtlasCatalog;
 import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.atlas.AtlasTab;
 import dev.azariadev.mei.exceptions.UnreachableError;
+import dev.azariadev.mei.filter.Filter;
 import dev.azariadev.mei.types.Rect;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -32,9 +32,7 @@ public class ItemAtlas
   private Rect _box = Rect.EMPTY;
 
   private TabContainer _tabContainer = new TabContainer(this::handleSelectTab);
-  private ItemPanel _itemPanel = new ItemPanel(
-    this::handleUpdateQuery, this::handleExpandGroup, this::handleCollapseGroup
-  );
+  private ItemPanel _itemPanel = new ItemPanel();
 
   /**
    * A list of the tabs currently managed by this item atlas.
@@ -44,14 +42,24 @@ public class ItemAtlas
    * The index of the tab that is currently active.
    */
   private int _activeTabIdx = 0;
+  /**
+   * Maps each atlas tab to a set of group indices. Members of that set indicate
+   * which groups are currently expanded in that tab.
+   */
   private HashMap<AtlasTab, IntSet> _expandedGroups = new HashMap<>();
+  private Filter _filter = new Filter("");
 
   public ItemAtlas () {
+    _itemPanel.setFilterChangeHandler(this::handleUpdateFilter);
+    _itemPanel.setExpandGroupHandler(this::handleExpandGroup);
+    _itemPanel.setCollapseGroupHandler(this::handleCollapseGroup);
   }
 
-  public void update () {
-    var addRestTab = Config.addRestTab();
-    _tabs = AtlasCatalog.getTabs(addRestTab);
+  /**
+   * Updates the information held by this item atlas.
+   */
+  public void update (List<AtlasTab> tabs) {
+    _tabs = tabs;
 
     _expandedGroups.clear();
     for (var tab : _tabs) _expandedGroups.put(tab, new IntOpenHashSet());
@@ -63,6 +71,9 @@ public class ItemAtlas
     _itemPanel.update(getCurrentEntries());
   }
 
+  /**
+   * Moves this item atlas to the rect given.
+   */
   public void moveTo (Rect space) {
     var columns = Config.atlasColumns();
 
@@ -130,13 +141,17 @@ public class ItemAtlas
     return handled;
   }
 
+  public boolean isSearchboxFocused () {
+    return getFocused() == _itemPanel && _itemPanel.isTextboxFocused();
+  }
+
   private void handleSelectTab (int idx) {
     _activeTabIdx = idx;
     _tabContainer.setActiveTab(idx);
     _itemPanel.update(getCurrentEntries());
   }
 
-  private void handleUpdateQuery (String query) {
+  private void handleUpdateFilter (Filter filter) {
 
   }
 
@@ -153,7 +168,7 @@ public class ItemAtlas
   /**
    * Returns a list with the entries that are currently shown in the item panel.
    * This method expands groups that are expanded and filter entries according
-   * to the current query.
+   * to the current content.
    * @return
    */
   private List<GridEntry> getCurrentEntries () {

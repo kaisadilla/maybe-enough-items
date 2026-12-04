@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,17 +32,17 @@ public class ItemGrid
   private int _rows = 0;
   private int _columns = 0;
 
-  private IntConsumer _onExpandGroup;
-  private IntConsumer _onCollapseGroup;
+  private @Nullable IntConsumer _onExpandGroup = null;
+  private @Nullable IntConsumer _onCollapseGroup = null;
 
   private Rect _box = Rect.EMPTY;
-  private List<ItemSlot> _slots = new ArrayList<>();
+  private final List<ItemSlot> _slots = new ArrayList<>();
 
-  public ItemGrid (
-    IntConsumer onExpandGroup,
-    IntConsumer onCollapseGroup
-  ) {
+  public void setExpandGroupHandler (IntConsumer onExpandGroup) {
     _onExpandGroup = onExpandGroup;
+  }
+
+  public void setCollapseGroupHandler (IntConsumer onCollapseGroup) {
     _onCollapseGroup = onCollapseGroup;
   }
 
@@ -81,11 +82,9 @@ public class ItemGrid
     _columns = Config.atlasColumns();
 
     // A new box whose height matches a multiple of SLOT_SIZE.
-    var realBox = new Rect(
+    _box = new Rect(
       box.left(), box.top(), box.right(), box.top() + rowsHeight
     );
-
-    _box = realBox;
   }
 
   /**
@@ -361,11 +360,15 @@ public class ItemGrid
     if (Screen.hasAltDown()) {
       if (entry instanceof GridEntry.CollapsedGroup collapsed) {
         Helpers.playClickSound();
-        _onExpandGroup.accept(collapsed.groupIndex());
+        if (_onExpandGroup != null) {
+          _onExpandGroup.accept(collapsed.groupIndex());
+        }
       }
       else if (entry instanceof GridEntry.GroupItem groupItem) {
         Helpers.playClickSound();
-        _onCollapseGroup.accept(groupItem.groupIndex());
+        if (_onCollapseGroup != null) {
+          _onCollapseGroup.accept(groupItem.groupIndex());
+        }
       }
     }
     else {

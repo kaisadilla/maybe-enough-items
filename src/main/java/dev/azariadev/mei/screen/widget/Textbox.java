@@ -4,32 +4,32 @@ import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.GuiDraw;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
-public class EditBox extends net.minecraft.client.gui.components.EditBox {
+public class Textbox extends EditBox {
   private static final int HORIZONTAL_PADDING = 4;
 
   private Rect _box;
 
-  public EditBox (Rect box, Font font, Component message) {
+  public Textbox (Rect box, Font font, Component message) {
     super(font, box.left(), box.top(), box.width(), box.height(), message);
-
-    //setBordered(false);
+    setBordered(false);
     _box = box;
   }
 
   public void moveTo (Rect box) {
     _box = box;
 
+    //super.setX(box.left());
+    //super.setY(box.top());
+    //super.setWidth(box.width());
+    //super.setHeight(box.height());
     int textHeight = font.lineHeight;
-    super.setX(box.left());
-    super.setY(box.top());
-    super.setWidth(box.width());
-    super.setHeight(box.height());
-    //super.setX(box.left() + HORIZONTAL_PADDING);
-    //super.setY((box.top() + (box.height() - textHeight) / 2) + 1);
-    //super.setWidth(box.width() - HORIZONTAL_PADDING * 2);
-    //super.setHeight(textHeight);
+    super.setX(box.left() + HORIZONTAL_PADDING + 1);
+    super.setY((box.top() + (box.height() - textHeight) / 2) + 1);
+    super.setWidth(box.width() - HORIZONTAL_PADDING * 2);
+    super.setHeight(textHeight);
   }
 
   @Override
@@ -38,9 +38,9 @@ public class EditBox extends net.minecraft.client.gui.components.EditBox {
   ) {
     int borderColor = isFocused() ? 0xffffffff : 0xff606060;
 
-    //GuiDraw.fill(g, _box, 0xff000000);
+    GuiDraw.fill(g, _box, 0xff000000);
     super.renderWidget(g, mouseX, mouseY, partialTick);
-    GuiDraw.drawBorder(g, _box.withPadding(-1), borderColor, 1);
+    GuiDraw.drawBorder(g, _box.withPadding(1), borderColor, 1);
   }
 
   @Override
