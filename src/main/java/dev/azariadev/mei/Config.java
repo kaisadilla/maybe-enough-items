@@ -1,5 +1,6 @@
 package dev.azariadev.mei;
 
+import dev.azariadev.mei.types.TabBarStyle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
@@ -63,15 +64,27 @@ public class Config {
 
   private static final IntValue ATLAS_COLUMNS = BUILDER
     .comment(" The amount of items to show in each row of the Atlas.")
-    .defineInRange("atlas-columns", 12, 0, Integer.MAX_VALUE);
+    .defineInRange("atlas-columns", 8, 0, Integer.MAX_VALUE);
+
+  private static final ConfigValue<String> TAB_BAR_STYLE = BUILDER
+    .comment(
+      " How the tabs in the tab bar are displayed. Possible values: list, " +
+        "cells."
+    )
+    .defineInList(
+      "tab-bar-style",
+      "list",
+      List.of("list", "cells")
+    );
 
   public static final ForgeConfigSpec SPEC = BUILDER.build();
 
-  private static boolean _useAssetTabs;
-  private static boolean _overrideCreativeTabs;
+  private static boolean _useAssetTabs = false;
+  private static boolean _overrideCreativeTabs = false;
   private static @Nullable List<ResourceLocation> _tabs = null;
-  private static boolean _addRestTab;
-  private static int _atlasColumns;
+  private static boolean _addRestTab = true;
+  private static int _atlasColumns = 9;
+  private static TabBarStyle _tabBarStyle = TabBarStyle.LIST;
 
   public static boolean useAssetTabs () {
     return _useAssetTabs;
@@ -103,6 +116,7 @@ public class Config {
     _tabs = tabs.isEmpty() ? null : tabs;
     _addRestTab = ADD_REST_TAB.get();
     _atlasColumns = ATLAS_COLUMNS.get();
+    _tabBarStyle = TabBarStyle.parse(TAB_BAR_STYLE.get());
   }
 
   private static boolean validateTabName (final Object obj) {

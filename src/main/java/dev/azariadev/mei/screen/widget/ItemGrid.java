@@ -38,11 +38,11 @@ public class ItemGrid
   private Rect _box = Rect.EMPTY;
   private final List<ItemSlot> _slots = new ArrayList<>();
 
-  public void setExpandGroupHandler (IntConsumer onExpandGroup) {
+  public void setExpandGroupHandler (@Nullable IntConsumer onExpandGroup) {
     _onExpandGroup = onExpandGroup;
   }
 
-  public void setCollapseGroupHandler (IntConsumer onCollapseGroup) {
+  public void setCollapseGroupHandler (@Nullable IntConsumer onCollapseGroup) {
     _onCollapseGroup = onCollapseGroup;
   }
 

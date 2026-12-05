@@ -152,7 +152,8 @@ public class ItemAtlas
   }
 
   private void handleUpdateFilter (Filter filter) {
-
+    _filter = filter;
+    _itemPanel.update(getCurrentEntries());
   }
 
   private void handleExpandGroup (int groupId) {
@@ -179,18 +180,24 @@ public class ItemAtlas
 
     for (var entry : activeTab.getEntries()) {
       if (entry instanceof AtlasEntry.Item it) {
-        entries.add(new GridEntry.Item(it.item()));
+        if (_filter.match(it.item())) {
+          entries.add(new GridEntry.Item(it.item()));
+        }
       }
       else if (entry instanceof AtlasEntry.Group g) {
         var expanded = expandSet.contains(g.index());
 
         if (expanded) {
           for (var it : g.group().items()) {
-            entries.add(new GridEntry.GroupItem(it, g.group(), g.index()));
+            if (_filter.match(it)) {
+              entries.add(new GridEntry.GroupItem(it, g.group(), g.index()));
+            }
           }
         }
         else {
-          entries.add(new GridEntry.CollapsedGroup(g.group(), g.index()));
+          if (_filter.anyMatchIt(g.group().items())) {
+            entries.add(new GridEntry.CollapsedGroup(g.group(), g.index()));
+          }
         }
       }
       else throw new UnreachableError(AtlasEntry.class);

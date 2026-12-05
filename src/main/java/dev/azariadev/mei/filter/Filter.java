@@ -93,36 +93,12 @@ public class Filter {
     return false;
   }
 
-  /**
-   * Given a list of atlas entries, returns a new list that contains only
-   * entries that pass this filter. If the filter is empty, this returns the
-   * collection given.
-   */
-  public List<AtlasEntry> apply (List<AtlasEntry> entries) {
-    if (_queries.isEmpty()) return entries;
-
-    List<AtlasEntry> filtered = new ArrayList<>();
-
-    for (var entry : entries) {
-      for (var query : _queries) {
-        //var isMatch = switch (content.kind) {
-        //  case TEXT -> {
-        //  }
-        //  case NAMESPACE -> {
-        //  }
-        //  case TAG -> {
-        //  }
-        //  case TOOLTIP -> {
-        //  }
-        //  case COLOR -> {
-        //  }
-        //  case ID -> {
-        //  }
-        //};
-      }
+  public boolean anyMatchIt (List<AtlasItem> items) {
+    for (var it : items) {
+      if (match(it)) return true;
     }
 
-    return filtered;
+    return false;
   }
 
   /**
@@ -155,14 +131,33 @@ public class Filter {
         body = body.substring(1);
       }
 
+      // Remove the quotes surrounding the query. If the query is just " or "",
+      // ignore it.
+      if (body.equals("\"") || body.equals("\"\"")) continue;
+      // We strip the opening and closing quotes. We strip the opening quote
+      // even if it's not paired.
+      if (body.startsWith("\"")) {
+        body = body.substring(1);
+      }
+      if (body.endsWith("\"") && body.charAt(body.length() - 2) != '\\') {
+        body = body.substring(0, body.length() - 1);
+      }
+
+      // Remove '\' used to escape characters.
+      body = unescapeString(body);
+
       if (body.isEmpty()) continue;
 
       queries.add(new Query(kind, body, isNegated, tok.start(), tok.end()));
     }
 
+    System.out.println("Queries:");
+    System.out.println(queries);
     return List.copyOf(queries);
   }
 
+  // TODO: Actually the tokenizer should be the one unescaping characters.
+  // We don't even need a parser as what we call "Query" are just tokens.
   /**
    * Given a content as a raw string, divides it into tokens.
    */
@@ -176,12 +171,12 @@ public class Filter {
     for (int i = 0; i < raw.length(); i++) {
       var c = raw.charAt(i);
 
-      //// If we get a \, consider it escaping the next character.
-      //if (c == '\\' && i + 1 < raw.length()) {
-      //  i += 1;
-      //  current.append(raw.charAt(i));
-      //  continue;
-      //}
+      // If we get a \, consider it escaping the next character.
+      if (c == '\\' && i + 1 < raw.length()) {
+        i += 1;
+        current.append(raw.charAt(i));
+        continue;
+      }
 
       // " opens or closes a quote area.
       if (c == '"') {
@@ -209,5 +204,23 @@ public class Filter {
     }
 
     return tokens;
+  }
+
+  private static String unescapeString (String input) {
+    StringBuilder out = new StringBuilder(input.length());
+
+    for (int i = 0; i < input.length(); i++) {
+      char c = input.charAt(i);
+
+      if (c == '\\' && i + 1 < input.length()) {
+        i += 1;
+        out.append(input.charAt(i));
+      }
+      else {
+        out.append(c);
+      }
+    }
+
+    return out.toString();
   }
 }
