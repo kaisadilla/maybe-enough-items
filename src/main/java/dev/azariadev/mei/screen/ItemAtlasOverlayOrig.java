@@ -150,7 +150,7 @@ public final class ItemAtlasOverlayOrig {
       rightSpace.bottom()
     );
 
-    var entries = tabs.get(_activeTabIdx).getEntries();
+    var entries = tabs.get(_activeTabIdx).entries();
     int rows = (itemGridRect.bottom() - itemGridRect.top()) / SLOT_SIZE;
     int slotsPerPage = rows * columns;
     _pages = (entries.size() + slotsPerPage - 1) / slotsPerPage;
@@ -166,7 +166,7 @@ public final class ItemAtlasOverlayOrig {
       var tab = tabs.get(i);
 
       _tabs.add(new ScreenTab(
-        i, tabX, tabY, tabX + TAB_WIDTH, tabY + TAB_HEIGHT, tab.getIcon()
+        i, tabX, tabY, tabX + TAB_WIDTH, tabY + TAB_HEIGHT, tab.icon()
       ));
     }
 

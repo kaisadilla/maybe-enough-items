@@ -6,6 +6,7 @@ import dev.azariadev.mei.atlas.AtlasTab;
 import dev.azariadev.mei.exceptions.UnreachableError;
 import dev.azariadev.mei.filter.Filter;
 import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.types.TabBarStyle;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +17,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class ItemAtlas
   extends AbstractContainerEventHandler
@@ -23,11 +25,10 @@ public class ItemAtlas
 {
   // TODO: These settings will be driven by resource packs.
   public static final int SLOT_SIZE = 18;
-  private static final int TAB_HEIGHT = 26;
-  private static final int TAB_WIDTH = 26;
-  private static final int TAB_GAP = 2;
+  public static final int TAB_CELL_SIZE = 26;
+  public static final int TAB_CELL_GAP = 2;
 
-  private static final int ITEM_PANEL_PADDING = 2;
+  public static final int ITEM_PANEL_PADDING = 2;
 
   private Rect _box = Rect.EMPTY;
 
@@ -69,6 +70,8 @@ public class ItemAtlas
     _tabContainer.update(_tabs);
     _tabContainer.setActiveTab(_activeTabIdx);
     _itemPanel.update(getCurrentEntries());
+
+    updateEmptyTabs();
   }
 
   /**
@@ -87,15 +90,12 @@ public class ItemAtlas
     );
     var itemPanelInnerRect = itemPanelRect.withPadding(ITEM_PANEL_PADDING);
 
-    var tabsRect = new Rect(
-      itemPanelRect.left() - TAB_WIDTH,
-      itemPanelRect.top() + 16, // TODO: Arbitrary value
-      itemPanelRect.left(),
-      space.bottom()
-    );
+    var tabsRect = getTabBarRect(space, itemPanelRect.left());
 
     _tabContainer.moveTo(tabsRect);
     _itemPanel.moveTo(itemPanelInnerRect);
+
+    updateEmptyTabs();
 
     _box = new Rect(
       tabsRect.left(),
@@ -109,8 +109,8 @@ public class ItemAtlas
   public void render (
     GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
-    _tabContainer.render(g, mouseX, mouseY, partialTick);
     _itemPanel.render(g, mouseX, mouseY, partialTick);
+    _tabContainer.render(g, mouseX, mouseY, partialTick);
   }
 
   @Override
@@ -145,6 +145,34 @@ public class ItemAtlas
     return getFocused() == _itemPanel && _itemPanel.isTextboxFocused();
   }
 
+  /**
+   * Returns the box occupied by the tab bar.
+   * @param space The space in which the atlas is.
+   * @param topRightX The x position of the start of the item panel.
+   */
+  private Rect getTabBarRect (Rect space, int topRightX) {
+    var style = Config.tabBarStyle();
+
+    return switch (style) {
+      case LIST -> {
+        yield Rect.EMPTY;
+      }
+      case CELLS -> {
+        var cols = Config.tabBarCellColumns();
+        var width = (cols * ItemAtlas.TAB_CELL_SIZE)
+          + ((cols - 1) * ItemAtlas.TAB_CELL_GAP);
+
+        yield new Rect(
+          topRightX - width,
+          space.top() + 16, // TODO: Arbitrary value
+          topRightX,
+          space.bottom()
+        );
+      }
+      default -> throw new UnreachableError(TabBarStyle.class);
+    };
+  }
+
   private void handleSelectTab (int idx) {
     _activeTabIdx = idx;
     _tabContainer.setActiveTab(idx);
@@ -154,6 +182,7 @@ public class ItemAtlas
   private void handleUpdateFilter (Filter filter) {
     _filter = filter;
     _itemPanel.update(getCurrentEntries());
+    updateEmptyTabs();
   }
 
   private void handleExpandGroup (int groupId) {
@@ -178,7 +207,7 @@ public class ItemAtlas
     var activeTab = _tabs.get(_activeTabIdx);
     var expandSet = getActiveExpandSet();
 
-    for (var entry : activeTab.getEntries()) {
+    for (var entry : activeTab.entries()) {
       if (entry instanceof AtlasEntry.Item it) {
         if (_filter.match(it.item())) {
           entries.add(new GridEntry.Item(it.item()));
@@ -204,6 +233,14 @@ public class ItemAtlas
     }
 
     return entries;
+  }
+
+  private void updateEmptyTabs () {
+    var emptyTabs = IntStream.range(0, _tabs.size())
+      .filter(i -> !_filter.anyMatch(_tabs.get(i).entries()))
+      .collect(IntOpenHashSet::new, IntSet::add, IntSet::addAll);
+
+    _tabContainer.setEmptyTabs(emptyTabs);
   }
 
   private IntSet getActiveExpandSet () {

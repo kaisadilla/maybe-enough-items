@@ -8,6 +8,7 @@ import dev.azariadev.mei.assets.MeiAssets;
 import dev.azariadev.mei.events.AtlasCatalogUpdateEvent;
 import dev.azariadev.mei.events.MeiAssetsUpdateEvent;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -90,7 +91,7 @@ public class AtlasCatalog {
     List<AtlasTab> res = new ArrayList<>(state.tabs());
     if (state.restTab != null) res.add(state.restTab);
 
-    return res.stream().filter(t -> t.getEntries().size() > 0).toList();
+    return res.stream().filter(t -> t.entries().size() > 0).toList();
   }
 
   /**
@@ -150,6 +151,7 @@ public class AtlasCatalog {
 
       var creativeIcon = tab.getIconItem();
 
+      var name = tab.getDisplayName();
       var icon = creativeIcon == null
         ? DEFAULT_TAB_ICON
         : AtlasItem.from(creativeIcon).orElse(DEFAULT_TAB_ICON);
@@ -165,7 +167,7 @@ public class AtlasCatalog {
         entries.add(new AtlasEntry.Item(item));
       }
 
-      result.add(new AtlasTab(icon, entries));
+      result.add(new AtlasTab(name, icon, entries));
     }
 
     return result;
@@ -214,10 +216,13 @@ public class AtlasCatalog {
     List<AtlasTab> tabs = new ArrayList<>();
 
     for (var kv : tabAssets.entrySet()) {
+      var key = kv.getKey();
       var asset = kv.getValue();
 
       try {
-        var tab = AtlasTab.from(asset, groups);
+        var tab = AtlasTab.from(
+          Component.translatable(key.toLanguageKey("mei.tab")), asset, groups
+        );
         tabs.add(tab);
       }
       catch (DataException ex) {
@@ -239,7 +244,7 @@ public class AtlasCatalog {
     Set<ResourceLocation> representedItems = new HashSet<>();
 
     for (var tab : tabs) {
-      for (var entry : tab.getEntries()) {
+      for (var entry : tab.entries()) {
         if (entry instanceof AtlasEntry.Item it) {
           representedItems.add(it.item().getId());
         }
@@ -264,7 +269,11 @@ public class AtlasCatalog {
       new ItemStack(Items.CHEST)
     );
 
-    return new AtlasTab(restIcon, remaining);
+    return new AtlasTab(
+      Component.translatable("mei.item_atlas.tabs.rest"),
+      restIcon,
+      remaining
+    );
   }
 
   /**

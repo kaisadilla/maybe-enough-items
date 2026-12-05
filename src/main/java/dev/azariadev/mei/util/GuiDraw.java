@@ -28,6 +28,50 @@ public final /*static*/ class GuiDraw {
     }
   }
 
+  public static void withTranslation (
+    GuiGraphics g, int x, int y, Runnable payload
+  ) {
+    g.pose().pushPose();
+    try {
+      g.pose().translate(x, y, 0);
+      payload.run();
+    }
+    finally {
+      g.pose().popPose();
+    }
+  }
+
+  public static void withTint (
+    GuiGraphics gr, float r, float g, float b, float a, Runnable payload
+  ) {
+    gr.flush();
+
+    float[] prev = RenderSystem.getShaderColor().clone();
+    gr.setColor(r, g, b, a);
+
+    try {
+      payload.run();
+      gr.flush();
+    }
+    finally {
+      gr.setColor(prev[0], prev[1], prev[2], prev[3]);
+    }
+  }
+
+  public static void enableScissor (GuiGraphics g, Rect box) {
+    g.enableScissor(box.left(), box.top(), box.right(), box.bottom());
+  }
+
+  public static void withScissor (GuiGraphics g, Rect box, Runnable payload) {
+    enableScissor(g, box);
+    try {
+      payload.run();
+    }
+    finally {
+      g.disableScissor();
+    }
+  }
+
   public static void fill (GuiGraphics g, Rect rect, int color) {
     g.fill(rect.left(), rect.top(), rect.right(), rect.bottom(), color);
   }

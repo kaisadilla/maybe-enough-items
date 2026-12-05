@@ -77,6 +77,11 @@ public class Config {
       List.of("list", "cells")
     );
 
+  private static final IntValue TAB_BAR_CELL_COLUMNS = BUILDER
+    .comment(" If the tab bar style is 'cells', the amount of columns in the " +
+      "tab bar.")
+    .defineInRange("tab-bar-cell-columns", 3, 1, Integer.MAX_VALUE);
+
   public static final ForgeConfigSpec SPEC = BUILDER.build();
 
   private static boolean _useAssetTabs = false;
@@ -85,6 +90,7 @@ public class Config {
   private static boolean _addRestTab = true;
   private static int _atlasColumns = 9;
   private static TabBarStyle _tabBarStyle = TabBarStyle.LIST;
+  private static int _tabBarCellColumns = 3;
 
   public static boolean useAssetTabs () {
     return _useAssetTabs;
@@ -102,7 +108,17 @@ public class Config {
     return _addRestTab;
   }
 
-  public static int atlasColumns() { return _atlasColumns; }
+  public static int atlasColumns() {
+    return _atlasColumns;
+  }
+
+  public static TabBarStyle tabBarStyle() {
+    return _tabBarStyle;
+  }
+
+  public static int tabBarCellColumns () {
+    return _tabBarCellColumns;
+  }
 
   @SubscribeEvent
   static void onLoad (final ModConfigEvent event) {
@@ -117,6 +133,7 @@ public class Config {
     _addRestTab = ADD_REST_TAB.get();
     _atlasColumns = ATLAS_COLUMNS.get();
     _tabBarStyle = TabBarStyle.parse(TAB_BAR_STYLE.get());
+    _tabBarCellColumns = TAB_BAR_CELL_COLUMNS.get();
   }
 
   private static boolean validateTabName (final Object obj) {

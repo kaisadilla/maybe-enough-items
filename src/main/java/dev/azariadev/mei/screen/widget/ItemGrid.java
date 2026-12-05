@@ -195,6 +195,10 @@ public class ItemGrid
     for (var slot : _slots) {
       slot.render(g, mouseX, mouseY, partialTick);
     }
+
+    for (var slot : _slots) {
+      slot.renderTooltip(g, mouseX, mouseY, partialTick);
+    }
   }
 
   private void drawGroupBackground (GuiGraphics g, GroupBoundary group) {

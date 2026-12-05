@@ -49,12 +49,6 @@ public class ItemSlot extends AbstractWidget {
       var stack = itemEntry.item().getStack();
 
       GuiDraw.renderItem(g, stack, _box.left() + 1, _box.top() + 1);
-
-      if (isHovered) {
-        GuiDraw.withZ(g, 1000, () -> g.renderTooltip(
-          Minecraft.getInstance().font, stack, mouseX, mouseY
-        ));
-      }
     }
     else if (_entry instanceof GridEntry.GroupItem groupItemEntry) {
       var stack = groupItemEntry.item().getStack();
@@ -62,10 +56,6 @@ public class ItemSlot extends AbstractWidget {
       GuiDraw.renderItem(
         g, stack, _box.left() + 1, _box.top() + 1
       );
-
-      if (isHovered) {
-        renderExpandedGroupItemTooltip(g, groupItemEntry, mouseX, mouseY);
-      }
     }
     else if (_entry instanceof GridEntry.CollapsedGroup group) {
       var items = group.group().items();
@@ -75,14 +65,29 @@ public class ItemSlot extends AbstractWidget {
         );
       }
       if (!items.isEmpty()) {
-        GuiDraw.withZ(g, 300, () ->GuiDraw.renderItem(
+        GuiDraw.withZ(g, 200, () -> GuiDraw.renderItem(
           g, items.get(0).getStack(), _box.left(), _box.top() + 2
         ));
       }
+    }
+    else throw new UnreachableError(GridEntry.class);
+  }
 
-      if (isHovered) {
-        renderCollapsedGroupTooltip(g, group, mouseX, mouseY);
-      }
+  public void renderTooltip (
+    GuiGraphics g, int mouseX, int mouseY, float partialTick
+  ) {
+    if (!isHovered) return;
+
+    if (_entry instanceof GridEntry.Item it) {
+      g.renderTooltip(
+        Minecraft.getInstance().font, it.item().getStack(), mouseX, mouseY
+      );
+    }
+    else if (_entry instanceof GridEntry.GroupItem groupIt) {
+      renderExpandedGroupItemTooltip(g, groupIt, mouseX, mouseY);
+    }
+    else if (_entry instanceof GridEntry.CollapsedGroup group) {
+      renderCollapsedGroupTooltip(g, group, mouseX, mouseY);
     }
     else throw new UnreachableError(GridEntry.class);
   }

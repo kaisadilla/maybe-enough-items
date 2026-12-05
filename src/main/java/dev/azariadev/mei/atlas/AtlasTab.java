@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.assets.DataException;
 import dev.azariadev.mei.assets.TabAsset;
 import dev.azariadev.mei.assets.TabMember;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -18,10 +19,12 @@ import java.util.Map;
 public final class AtlasTab {
   private static final Logger LOGGER = LogUtils.getLogger();
 
+  private final Component _name;
   private final AtlasItem _icon;
   private final List<AtlasEntry> _entries;
 
-  public AtlasTab (AtlasItem icon, List<AtlasEntry> entries) {
+  public AtlasTab (Component name, AtlasItem icon, List<AtlasEntry> entries) {
+    _name = name;
     _icon = icon;
     _entries = entries;
   }
@@ -30,7 +33,7 @@ public final class AtlasTab {
    * Builds an AtlasTab from the information contained in the definition given.
    */
   public static AtlasTab from (
-    TabAsset def, Map<ResourceLocation, AtlasGroup> groupRegistry
+    Component name, TabAsset def, Map<ResourceLocation, AtlasGroup> groupRegistry
   ) throws DataException {
     var icon = AtlasItem.from(def.icon());
     List<AtlasEntry> entries = new ArrayList<>();
@@ -69,14 +72,18 @@ public final class AtlasTab {
       }
     }
 
-    return new AtlasTab(icon, entries);
+    return new AtlasTab(name, icon, entries);
   }
 
-  public ItemStack getIcon () {
+  public Component displayName () {
+    return _name;
+  }
+
+  public ItemStack icon () {
     return _icon.getStack();
   }
 
-  public List<AtlasEntry> getEntries () {
+  public List<AtlasEntry> entries () {
     return _entries;
   }
 

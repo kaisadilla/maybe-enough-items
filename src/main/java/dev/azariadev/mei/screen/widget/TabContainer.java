@@ -1,32 +1,29 @@
 package dev.azariadev.mei.screen.widget;
 
+import dev.azariadev.mei.Config;
 import dev.azariadev.mei.atlas.AtlasTab;
+import dev.azariadev.mei.gui.components.Viewport;
 import dev.azariadev.mei.types.Rect;
-import net.minecraft.client.gui.GuiGraphics;
+import dev.azariadev.mei.util.Math2;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-public class TabContainer
-  extends AbstractContainerEventHandler
-  implements Renderable
-{
-  // TODO: Remove
-  private static final int TAB_HEIGHT = 26;
-  private static final int TAB_WIDTH = 26;
-  private static final int TAB_GAP = 2;
-
-  private Rect _box = Rect.EMPTY;
-
+public class TabContainer extends Viewport {
   private List<AtlasTab> _data = List.of();
   private int _activeTabIdx = 0;
 
   private List<Tab> _tabs = new ArrayList<>();
   private IntConsumer _onSelectTab;
+
+  /**
+   * The total height of the contents of the container.
+   */
+  private int _totalHeight = 0;
 
   public TabContainer (IntConsumer onSelectTab) {
     _onSelectTab = onSelectTab;
@@ -38,9 +35,9 @@ public class TabContainer
     rebuildTabElements();
   }
 
-  public void moveTo (Rect box) {
-    _box = box;
-
+  @Override
+  public void moveTo (Rect bounds) {
+    super.moveTo(bounds);
     rebuildTabElements();
   }
 
@@ -50,12 +47,13 @@ public class TabContainer
     highlightActiveTab();
   }
 
-  @Override
-  public void render (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
-  ) {
-    for (var tab : _tabs) {
-      tab.render(g, mouseX, mouseY, partialTick);
+  /**
+   * Reads the array of indices given. If a tab's index is present in the array,
+   * that tab is marked as empty (i.e. it doesn't have any entry).
+   */
+  public void setEmptyTabs (IntSet emptyTabs) {
+    for (int i = 0; i < _tabs.size(); i++) {
+      _tabs.get(i).setEmpty(emptyTabs.contains(i));
     }
   }
 
@@ -65,29 +63,77 @@ public class TabContainer
   }
 
   @Override
-  public boolean isMouseOver (double x, double y) {
-    return _box.contains((int)x, (int)y);
+  public List<? extends Renderable> renderables () {
+    return _tabs;
+  }
+
+  @Override
+  public int contentWidth () {
+    return 0;
+  }
+
+  @Override
+  public int contentHeight () {
+    return 0;
   }
 
   private void rebuildTabElements () {
     _tabs.clear();
 
-    int x = _box.left();
+    switch (Config.tabBarStyle()) {
+      case LIST -> {
+      }
+      case CELLS -> rebuildTabCells();
+    }
+
+    highlightActiveTab();
+  }
+
+  private void rebuildTabCells () {
+    if (_data.isEmpty()) return;
+
+    int cols = Config.tabBarCellColumns();
+
+    // The size of a cell if we count the gap to its right and bottom.
+    int fullSize = ItemAtlas.TAB_CELL_SIZE + ItemAtlas.TAB_CELL_GAP;
+
+    int vpHeight = bounds().height();
+    // The maximum amount of rows we can see in the viewport. To make things
+    // simpler, we do the calculation using the slightly smaller height odd
+    // columns have available.
+    int maxRowsInView = (vpHeight - (fullSize / 2)) / fullSize;
+    if (maxRowsInView == 0) return;
+
+    // If we can fit all tabs in less columns than the one specified in the
+    // config, we do so because it looks nicer.
+    cols = Math.min(Math2.groups(maxRowsInView, _data.size()), cols);
+    if (cols == 0) return;
+
+    var rightBound = bounds().width();
+
     for (int i = 0; i < _data.size(); i++) {
-      int y = _box.top() + (i * (TAB_HEIGHT + TAB_GAP));
-      if (y >= _box.bottom()) break;
+      int col = i % cols;
+      int row = i / cols;
+
+      // we draw columns from right to left (the rightmost column is the first
+      // one).
+      int left = rightBound - ((col + 1) * fullSize) + ItemAtlas.TAB_CELL_GAP;
+      int top = row * fullSize;
+      // Odd columns are offset by half the size of a tab.
+      if (col % 2 == 1) top += fullSize / 2;
+
+      int right = left + ItemAtlas.TAB_CELL_SIZE;
+      int bottom = top + ItemAtlas.TAB_CELL_SIZE;
 
       var tab = _data.get(i);
       var idx = i;
 
       _tabs.add(new Tab(
-        new Rect(x, y, x + TAB_WIDTH, y + TAB_HEIGHT),
+        new Rect(left, top, right, bottom),
         tab,
         () -> _onSelectTab.accept(idx)
       ));
     }
-
-    highlightActiveTab();
   }
 
   private void highlightActiveTab () {
