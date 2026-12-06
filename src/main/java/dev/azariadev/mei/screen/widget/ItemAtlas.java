@@ -6,7 +6,6 @@ import dev.azariadev.mei.atlas.AtlasTab;
 import dev.azariadev.mei.exceptions.UnreachableError;
 import dev.azariadev.mei.filter.Filter;
 import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.types.TabBarStyle;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,7 +26,13 @@ public class ItemAtlas
   public static final int SLOT_SIZE = 18;
   public static final int TAB_CELL_SIZE = 26;
   public static final int TAB_CELL_GAP = 2;
+  public static final int TAB_LIST_WIDTH =
+    (TAB_CELL_SIZE * 4) + (TAB_CELL_GAP * 3);
+  public static final int TAB_LIST_TAB_HEIGHT = 16;
+  public static final int TAB_LIST_GAP = TAB_CELL_GAP;
 
+  public static final int ITEM_PANEL_GAP = 2;
+  public static final int NAVBAR_BUTTON_SIZE = 20;
   public static final int ITEM_PANEL_PADDING = 2;
 
   private Rect _box = Rect.EMPTY;
@@ -155,12 +160,19 @@ public class ItemAtlas
 
     return switch (style) {
       case LIST -> {
-        yield Rect.EMPTY;
+        yield new Rect(
+          topRightX - TAB_LIST_WIDTH,
+          space.top()
+            + NAVBAR_BUTTON_SIZE
+            + (ITEM_PANEL_GAP * 2)
+            + (SLOT_SIZE / 2),
+          topRightX,
+          space.bottom()
+        );
       }
       case CELLS -> {
         var cols = Config.tabBarCellColumns();
-        var width = (cols * ItemAtlas.TAB_CELL_SIZE)
-          + ((cols - 1) * ItemAtlas.TAB_CELL_GAP);
+        var width = (cols * TAB_CELL_SIZE) + ((cols - 1) * TAB_CELL_GAP);
 
         yield new Rect(
           topRightX - width,
@@ -169,7 +181,6 @@ public class ItemAtlas
           space.bottom()
         );
       }
-      default -> throw new UnreachableError(TabBarStyle.class);
     };
   }
 

@@ -58,7 +58,7 @@ public final class AtlasTab {
 
         if (group == null) {
           LOGGER.warn(
-            "Tab '{}' references unknown group '{}'",
+            "CellTab '{}' references unknown group '{}'",
             def.id(),
             groupMember.id()
           );

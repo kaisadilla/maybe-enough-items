@@ -1,0 +1,43 @@
+package dev.azariadev.mei.screen.widget;
+
+import dev.azariadev.mei.atlas.AtlasTab;
+import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.util.GuiDraw;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
+
+public class CellTab extends Tab {
+  public CellTab (Rect box, AtlasTab tab, Runnable onSelect) {
+    super(box, tab, onSelect);
+
+    setTooltip(Tooltip.create(
+      tab.displayName().copy().withStyle(ChatFormatting.BLUE))
+    );
+  }
+
+  @Override
+  protected void renderWidget (
+    GuiGraphics g, int mouseX, int mouseY, float partialTick
+  ) {
+    int bgColor = isSelected() ? 0x40ffffff
+      : isHovered ? 0x20ffffff
+      : isEmpty() ? 0x40000000
+      : 0x10ffffff;
+
+    GuiDraw.fill(g, bounds(), bgColor);
+
+    if (isEmpty()) {
+      GuiDraw.withTint(g, 0.3f, 0.3f, 0.3f, 1f, () -> {
+        GuiDraw.renderItem(
+          g, tab().icon(), bounds().left() + 5, bounds().top() + 5
+        );
+      });
+    }
+    else {
+      GuiDraw.renderItem(
+        g, tab().icon(), bounds().left() + 5, bounds().top() + 5
+      );
+    }
+  }
+}

@@ -81,12 +81,31 @@ public class TabContainer extends Viewport {
     _tabs.clear();
 
     switch (Config.tabBarStyle()) {
-      case LIST -> {
-      }
+      case LIST -> rebuildTabList();
       case CELLS -> rebuildTabCells();
     }
 
     highlightActiveTab();
+  }
+
+  private void rebuildTabList () {
+    if (_data.isEmpty()) return;
+
+    for (int i = 0; i < _data.size(); i++) {
+      int left = 0;
+      int top = (i * (ItemAtlas.TAB_LIST_TAB_HEIGHT + ItemAtlas.TAB_LIST_GAP));
+      int right = ItemAtlas.TAB_LIST_WIDTH;
+      int bottom = top + ItemAtlas.TAB_LIST_TAB_HEIGHT;
+
+      var tab = _data.get(i);
+      var idx = i;
+
+      _tabs.add(new ListTab(
+        new Rect(left, top, right, bottom),
+        tab,
+        () -> _onSelectTab.accept(idx)
+      ));
+    }
   }
 
   private void rebuildTabCells () {
@@ -128,7 +147,7 @@ public class TabContainer extends Viewport {
       var tab = _data.get(i);
       var idx = i;
 
-      _tabs.add(new Tab(
+      _tabs.add(new CellTab(
         new Rect(left, top, right, bottom),
         tab,
         () -> _onSelectTab.accept(idx)

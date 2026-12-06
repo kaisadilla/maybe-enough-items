@@ -18,8 +18,6 @@ public class ItemPanel
   extends AbstractContainerEventHandler
   implements Renderable
 {
-  private static final int ITEM_PANEL_GAP = 2;
-
   /**
    * The amount of pages in this panel.
    */
@@ -82,7 +80,7 @@ public class ItemPanel
       box.left(),
       box.top(),
       box.right(),
-      box.top() + PageNavbar.NAVBAR_BUTTON_SIZE
+      box.top() + ItemAtlas.NAVBAR_BUTTON_SIZE
     );
 
     var searchboxRect = new Rect(
@@ -96,9 +94,9 @@ public class ItemPanel
 
     var itemGridRect = new Rect(
       box.left(),
-      navbarRect.bottom() + ITEM_PANEL_GAP,
+      navbarRect.bottom() + ItemAtlas.ITEM_PANEL_GAP,
       box.right(),
-      searchboxRect.top() - ITEM_PANEL_GAP
+      searchboxRect.top() - ItemAtlas.ITEM_PANEL_GAP
     );
 
     _pageNavbar.moveTo(navbarRect);

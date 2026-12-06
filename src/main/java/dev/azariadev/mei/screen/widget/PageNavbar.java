@@ -16,8 +16,6 @@ public class PageNavbar
   extends AbstractContainerEventHandler
   implements Renderable
 {
-  public static final int NAVBAR_BUTTON_SIZE = 20;
-
   private Rect _box = Rect.EMPTY;
 
   private int _pages;
@@ -67,15 +65,15 @@ public class PageNavbar
     var prevBtnBox = new Rect(
       box.left(),
       box.top(),
-      box.left() + NAVBAR_BUTTON_SIZE,
-      box.top() + NAVBAR_BUTTON_SIZE
+      box.left() + ItemAtlas.NAVBAR_BUTTON_SIZE,
+      box.top() + ItemAtlas.NAVBAR_BUTTON_SIZE
     );
 
     var nextBtnBox = new Rect(
-      box.right() - NAVBAR_BUTTON_SIZE,
+      box.right() - ItemAtlas.NAVBAR_BUTTON_SIZE,
       box.top(),
       box.right(),
-      box.top() + NAVBAR_BUTTON_SIZE
+      box.top() + ItemAtlas.NAVBAR_BUTTON_SIZE
     );
 
     _pageBar = new Rect(
