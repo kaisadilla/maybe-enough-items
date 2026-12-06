@@ -20,10 +20,10 @@ public class CellTab extends Tab {
   protected void renderWidget (
     GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
-    int bgColor = isSelected() ? 0x40ffffff
-      : isHovered ? 0x20ffffff
-      : isEmpty() ? 0x40000000
-      : 0x10ffffff;
+    int bgColor = isSelected() ? ItemAtlas.TAB_BG_SELECTED_COL
+      : isHovered ? ItemAtlas.TAB_BG_HOVER_COL
+      : isEmpty() ? ItemAtlas.TAB_BG_EMPTY_COL
+      : ItemAtlas.TAB_BG_COL;
 
     GuiDraw.fill(g, bounds(), bgColor);
 

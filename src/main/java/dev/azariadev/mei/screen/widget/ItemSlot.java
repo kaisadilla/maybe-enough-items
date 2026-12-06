@@ -43,7 +43,7 @@ public class ItemSlot extends AbstractWidget {
   protected void renderWidget (
     GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
-    if (isHovered) GuiDraw.fill(g, _box, 0x40ffffff);
+    if (isHovered) GuiDraw.fill(g, _box, ItemAtlas.ITEM_GRID_HOVER_BG_COL);
 
     if (_entry instanceof GridEntry.Item itemEntry) {
       var stack = itemEntry.item().getStack();

@@ -1,33 +1,26 @@
 package dev.azariadev.mei.screen.widget;
 
+import dev.azariadev.mei.gui.components.Box;
+import dev.azariadev.mei.gui.components.CenteredString;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.GuiDraw;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-public class PageNavbar
-  extends AbstractContainerEventHandler
-  implements Renderable
-{
-  private Rect _box = Rect.EMPTY;
-
+public class PageNavbar extends Box {
   private int _pages;
   private int _activePageIdx;
 
   private final Button _prevBtn;
   private final Button _nextBtn;
+  private final CenteredString _pageText;
   private Rect _pageBar = Rect.EMPTY;
   private Rect _activePageBar = Rect.EMPTY;
-  private Rect _pageTextBox = Rect.EMPTY;
-
-  private Component _pageText;
 
   public PageNavbar (Runnable onPrev, Runnable onNext) {
     _prevBtn = Button.builder(
@@ -42,7 +35,10 @@ public class PageNavbar
     ).build();
     _nextBtn.active = false;
 
-    _pageText = Component.translatable("mei.item_atlas.page", 0, 0);
+    _pageText = new CenteredString(
+      Component.translatable("mei.item_atlas.page", 0, 0), 0xffffffff
+    );
+    _pageText.setCenterVertical(true);
   }
 
   public void update (int pages, int activePage) {
@@ -52,43 +48,40 @@ public class PageNavbar
     _prevBtn.active = pages > 1;
     _nextBtn.active = pages > 1;
 
-    _pageText = Component.translatable(
+    _pageText.setString(Component.translatable(
       "mei.item_atlas.page", activePage + 1, pages
-    );
+    ));
 
     rebuildActivePageRectangle();
   }
 
   public void moveTo (Rect box) {
-    _box = box;
+    super.moveTo(box);
 
     var prevBtnBox = new Rect(
-      box.left(),
-      box.top(),
-      box.left() + ItemAtlas.NAVBAR_BUTTON_SIZE,
-      box.top() + ItemAtlas.NAVBAR_BUTTON_SIZE
+      0, 0, ItemAtlas.NAVBAR_BUTTON_SIZE, ItemAtlas.NAVBAR_BUTTON_SIZE
     );
 
     var nextBtnBox = new Rect(
-      box.right() - ItemAtlas.NAVBAR_BUTTON_SIZE,
-      box.top(),
-      box.right(),
-      box.top() + ItemAtlas.NAVBAR_BUTTON_SIZE
+      box.width() - ItemAtlas.NAVBAR_BUTTON_SIZE,
+      0,
+      box.width(),
+      ItemAtlas.NAVBAR_BUTTON_SIZE
     );
 
     _pageBar = new Rect(
       prevBtnBox.right() + 2,
-      box.bottom() - 2,
+      box.height() - 2,
       nextBtnBox.left() - 2,
-      box.bottom()
+      box.height()
     );
 
-    _pageTextBox = new Rect(
+    _pageText.moveTo(new Rect(
       _pageBar.left(),
-      box.top(),
+      0,
       _pageBar.right(),
       _pageBar.top() - 2
-    );
+    ));
 
     rebuildActivePageRectangle();
 
@@ -119,24 +112,15 @@ public class PageNavbar
   public void render (
     GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
-    var font = Minecraft.getInstance().font;
-
-    _prevBtn.render(g, mouseX, mouseY, partialTick);
-    _nextBtn.render(g, mouseX, mouseY, partialTick);
+    super.render(g, mouseX, mouseY, partialTick);
 
     // We don't render the bars when there's only one page.
     if (_pages > 1) {
-      GuiDraw.fill(g, _pageBar, 0x20ffffff);
-      GuiDraw.fill(g, _activePageBar, 0xffffffff);
+      renderInside(g, mouseX, mouseY, partialTick, (localX, localY) -> {
+        GuiDraw.fill(g, _pageBar, 0x20ffffff);
+        GuiDraw.fill(g, _activePageBar, 0xffffffff);
+      });
     }
-
-    g.drawCenteredString(
-      font,
-      _pageText,
-      _pageTextBox.centerX(),
-      _pageTextBox.textVerticalCenter(font) + 2,
-      0xffffffff
-    );
   }
 
   @Override
@@ -148,7 +132,11 @@ public class PageNavbar
   }
 
   @Override
-  public boolean isMouseOver (double x, double y) {
-    return _box.contains((int)x, (int)y);
+  public List<? extends Renderable> renderables () {
+    return List.of(
+      _prevBtn,
+      _nextBtn,
+      _pageText
+    );
   }
 }

@@ -130,8 +130,8 @@ public class ItemPanel
 
     if (super.mouseScrolled(x, y, delta)) return true;
 
-    if (delta > 0) nextPage();
-    else if (delta < 0) prevPage();
+    if (delta > 0) prevPage();
+    else if (delta < 0) nextPage();
 
     // Consume the event, stopping its propagation.
     return true;
@@ -144,14 +144,14 @@ public class ItemPanel
   private void prevPage () {
     if (_pages < 2) return;
 
-    _activePageIdx = (_activePageIdx + 1) % _pages;
+    _activePageIdx = Math.floorMod(_activePageIdx - 1, _pages);
     rebuildPanel();
   }
 
   private void nextPage () {
     if (_pages < 2) return;
 
-    _activePageIdx = Math.floorMod(_activePageIdx - 1, _pages);
+    _activePageIdx = (_activePageIdx + 1) % _pages;
     rebuildPanel();
   }
 

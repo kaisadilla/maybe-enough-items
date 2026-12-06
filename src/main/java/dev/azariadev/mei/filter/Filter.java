@@ -6,6 +6,7 @@ import dev.azariadev.mei.exceptions.UnreachableError;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.TooltipFlag;
 
 import java.util.ArrayList;
@@ -45,11 +46,19 @@ public class Filter {
           yield ns.contains(content);
         }
         case TAG -> {
-          yield item.getStack().getTags()
+          var stack = item.getStack();
+
+          var matchesItemTag = stack.getTags()
             .map(TagKey::location)
-            .anyMatch(
-              id -> id.toString().toLowerCase(Locale.ROOT).contains(content)
-            );
+            .anyMatch(id -> id.toString().contains(content));
+
+          if (matchesItemTag) yield true;
+
+          // Yields true if the block this item represents has the tag given.
+          yield stack.getItem() instanceof BlockItem block
+            && block.getBlock().defaultBlockState().getTags()
+            .map(TagKey::location)
+            .anyMatch(id -> id.toString().contains(content));
         }
         case TOOLTIP -> {
           Minecraft mc = Minecraft.getInstance();

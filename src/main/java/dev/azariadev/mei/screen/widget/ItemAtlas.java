@@ -35,6 +35,18 @@ public class ItemAtlas
   public static final int NAVBAR_BUTTON_SIZE = 20;
   public static final int ITEM_PANEL_PADDING = 2;
 
+  public static final int ITEM_GRID_ODD_BG_COL = 0x2c8d8d8d; // = 0x2c3d3d3d;
+  public static final int ITEM_GRID_EVEN_BG_COL = 0x203d3d3d; // = 0x2c8d8d8d;
+  public static final int ITEM_GRID_HOVER_BG_COL = 0x40ffffff;
+
+  public static final int ITEM_GRID_GROUP_BG_COL = 0x30ffffff;
+  public static final int ITEM_GRID_GROUP_BORDER_COL = 0x40ffffff;
+
+  public static final int TAB_BG_COL = ITEM_GRID_ODD_BG_COL;
+  public static final int TAB_BG_HOVER_COL = 0x40ffffff;
+  public static final int TAB_BG_SELECTED_COL = 0x80ffffff;
+  public static final int TAB_BG_EMPTY_COL = 0x40000000;
+
   private Rect _box = Rect.EMPTY;
 
   private TabContainer _tabContainer = new TabContainer(this::handleSelectTab);

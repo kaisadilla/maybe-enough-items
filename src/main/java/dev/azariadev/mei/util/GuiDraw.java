@@ -59,7 +59,13 @@ public final /*static*/ class GuiDraw {
   }
 
   public static void enableScissor (GuiGraphics g, Rect box) {
+    g.flush();
     g.enableScissor(box.left(), box.top(), box.right(), box.bottom());
+  }
+
+  public static void disableScissor (GuiGraphics g) {
+    g.flush();
+    g.disableScissor();
   }
 
   public static void withScissor (GuiGraphics g, Rect box, Runnable payload) {
@@ -68,7 +74,7 @@ public final /*static*/ class GuiDraw {
       payload.run();
     }
     finally {
-      g.disableScissor();
+      disableScissor(g);
     }
   }
 

@@ -23,12 +23,6 @@ public class ItemGrid
 {
   record GroupBoundary (int startCol, int startRow, int endCol, int endRow) {}
 
-  private static final int ODD_BG_COL = 0x208d8d8d; // = 0x2c3d3d3d;
-  private static final int EVEN_BG_COL = 0x003d3d3d; // = 0x2c8d8d8d;
-
-  private static final int GROUP_BG_COL = 0x30ffffff;
-  private static final int GROUP_BORDER_COL = 0x40ffffff;
-
   private int _rows = 0;
   private int _columns = 0;
 
@@ -159,7 +153,10 @@ public class ItemGrid
         ) {
           tracker.flush();
 
-          int color = ((col + row) & 1) == 0 ? EVEN_BG_COL : ODD_BG_COL;
+          int color = ((col + row) & 1) == 0
+            ? ItemAtlas.ITEM_GRID_EVEN_BG_COL
+            : ItemAtlas.ITEM_GRID_ODD_BG_COL;
+
           g.fill(x, y, x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE, color);
         }
         else if (
@@ -169,7 +166,9 @@ public class ItemGrid
           tracker.process(groupItem.groupIndex(), col, row);
 
           g.fill(
-            x, y, x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE, GROUP_BG_COL
+            x, y,
+            x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE,
+            ItemAtlas.ITEM_GRID_GROUP_BG_COL
           );
         }
         else if (
@@ -179,7 +178,9 @@ public class ItemGrid
           tracker.flush();
 
           g.fill(
-            x, y, x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE, GROUP_BG_COL
+            x, y,
+            x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE,
+            ItemAtlas.ITEM_GRID_GROUP_BG_COL
           );
         }
         else throw new UnreachableError(GridEntry.class);
@@ -189,8 +190,6 @@ public class ItemGrid
     for (var group : tracker.groups) {
       drawGroupBackground(g, group);
     }
-
-    //drawGroupsBackground(g);
 
     for (var slot : _slots) {
       slot.render(g, mouseX, mouseY, partialTick);
@@ -212,7 +211,10 @@ public class ItemGrid
       int bottom = _box.top() + (group.endRow * size) + size;
 
       GuiDraw.drawBorder(
-        g, new Rect(left, top, right, bottom), GROUP_BORDER_COL, 1
+        g,
+        new Rect(left, top, right, bottom),
+        ItemAtlas.ITEM_GRID_GROUP_BORDER_COL,
+        1
       );
       return;
     }
@@ -233,8 +235,8 @@ public class ItemGrid
         _box.top() + (group.endRow * size) + size
       );
 
-      GuiDraw.drawBorder(g, rect1, GROUP_BORDER_COL, 1);
-      GuiDraw.drawBorder(g, rect2, GROUP_BORDER_COL, 1);
+      GuiDraw.drawBorder(g, rect1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL, 1);
+      GuiDraw.drawBorder(g, rect2, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL, 1);
 
       return;
     }
@@ -266,14 +268,14 @@ public class ItemGrid
     int y3 = _box.top() + ((group.endRow - 1) * size) + size; // horizontal line at the bottom of the row above the last one.
     int y4 = _box.top() + (group.endRow * size) + size; // horizontal line at the bottom of the last row.
 
-    g.fill(x2, y1 + 1, x2 + 1, y2 + 1, GROUP_BORDER_COL);
-    g.fill(x2, y1, x4 - 1, y1 + 1, GROUP_BORDER_COL);
-    g.fill(x4 - 1, y1, x4, y3 - 1, GROUP_BORDER_COL);
-    g.fill(x4, y3 - 1, x3 - 1, y3, GROUP_BORDER_COL);
-    g.fill(x3 - 1, y3, x3, y4, GROUP_BORDER_COL);
-    g.fill(x3 - 1, y4 - 1, x1, y4, GROUP_BORDER_COL);
-    g.fill(x1, y4 - 1, x1 + 1, y2, GROUP_BORDER_COL);
-    g.fill(x1 + 1, y2, x2, y2 + 1, GROUP_BORDER_COL);
+    g.fill(x2, y1 + 1, x2 + 1, y2 + 1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
+    g.fill(x2, y1, x4 - 1, y1 + 1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
+    g.fill(x4 - 1, y1, x4, y3 - 1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
+    g.fill(x4, y3 - 1, x3 - 1, y3, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
+    g.fill(x3 - 1, y3, x3, y4, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
+    g.fill(x3 - 1, y4 - 1, x1, y4, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
+    g.fill(x1, y4 - 1, x1 + 1, y2, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
+    g.fill(x1 + 1, y2, x2, y2 + 1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
   }
 
   @Override
@@ -284,55 +286,6 @@ public class ItemGrid
   @Override
   public boolean isMouseOver (double x, double y) {
     return _box.contains((int)x, (int)y);
-  }
-
-  private void drawGroupsBackground (GuiGraphics g) {
-    for (int y = 0; y < _rows; y++) {
-      for (int x = 0; x < _columns; x++) {
-        var slotOpt = getSlotAt(x, y);
-        if (slotOpt.isEmpty()) return;
-
-        var slot = slotOpt.get();
-        var entry = slot.getEntry();
-
-        if (entry instanceof GridEntry.CollapsedGroup) {
-          var box = slot.getBox();
-
-          GuiDraw.fill(g, box, 0x20ffffff);
-          GuiDraw.drawBorder(g, box, 0x40ffffff, 1);
-        }
-        else if (entry instanceof GridEntry.GroupItem groupItem) {
-          var box = slot.getBox();
-
-          GuiDraw.fill(g, box, GROUP_BG_COL);
-
-          // Left
-          if (!isSameGroup(groupItem, x - 1, y)) {
-            g.fill(
-              box.left(), box.top(), box.left() + 1, box.bottom(), GROUP_BORDER_COL
-            );
-          }
-          // Top
-          if (!isSameGroup(groupItem, x, y - 1)) {
-            g.fill(
-              box.left(), box.top(), box.right(), box.top() + 1, GROUP_BORDER_COL
-            );
-          }
-          // Right
-          if (!isSameGroup(groupItem, x + 1, y)) {
-            g.fill(
-              box.right() - 1, box.top(), box.right(), box.bottom(), GROUP_BORDER_COL
-            );
-          }
-          // Bottom
-          if (!isSameGroup(groupItem, x, y + 1)) {
-            g.fill(
-              box.left(), box.bottom() - 1, box.right(), box.bottom(), GROUP_BORDER_COL
-            );
-          }
-        }
-      }
-    }
   }
 
   private Optional<ItemSlot> getSlotAt (int col, int row) {
