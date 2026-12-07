@@ -30,9 +30,7 @@ public class ItemPanel
   private Rect _box = Rect.EMPTY;
   private List<GridEntry> _entries = List.of();
 
-  private final PageNavbar _pageNavbar = new PageNavbar(
-    this::prevPage, this::nextPage
-  );
+  private final PageNavbar _pageNavbar = new PageNavbar();
   private final ItemGrid _itemGrid;
   private final FilterTextbox _searchBox;
 
@@ -50,6 +48,9 @@ public class ItemPanel
         .withStyle(s -> s.withColor(0x808080))
     );
     _searchBox.setMaxLength(128);
+
+    _pageNavbar.setPrevHandler(this::prevPage);
+    _pageNavbar.setNextHandler(this::nextPage);
   }
 
   public void setExpandGroupHandler (@Nullable IntConsumer onExpandGroup) {

@@ -1,7 +1,7 @@
 package dev.azariadev.mei.screen.widget;
 
-import dev.azariadev.mei.gui.components.Box;
-import dev.azariadev.mei.gui.components.CenteredString;
+import dev.azariadev.mei.gui.elements.Box;
+import dev.azariadev.mei.gui.elements.CenteredString;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.GuiDraw;
 import net.minecraft.client.gui.GuiGraphics;
@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -16,22 +17,29 @@ public class PageNavbar extends Box {
   private int _pages;
   private int _activePageIdx;
 
+  private @Nullable Runnable _onPrev = null;
+  private @Nullable Runnable _onNext = null;
+
   private final Button _prevBtn;
   private final Button _nextBtn;
   private final CenteredString _pageText;
   private Rect _pageBar = Rect.EMPTY;
   private Rect _activePageBar = Rect.EMPTY;
 
-  public PageNavbar (Runnable onPrev, Runnable onNext) {
+  public PageNavbar () {
     _prevBtn = Button.builder(
       Component.literal("<"),
-      btn -> onPrev.run()
+      btn -> {
+        if (_onPrev != null) _onPrev.run();
+      }
     ).build();
     _prevBtn.active = false;
 
     _nextBtn = Button.builder(
       Component.literal(">"),
-      btn -> onNext.run()
+      btn -> {
+        if (_onNext != null) _onNext.run();
+      }
     ).build();
     _nextBtn.active = false;
 
@@ -39,6 +47,14 @@ public class PageNavbar extends Box {
       Component.translatable("mei.item_atlas.page", 0, 0), 0xffffffff
     );
     _pageText.setCenterVertical(true);
+  }
+
+  public void setPrevHandler (Runnable onPrev) {
+    _onPrev = onPrev;
+  }
+
+  public void setNextHandler (Runnable onNext) {
+    _onNext = onNext;
   }
 
   public void update (int pages, int activePage) {

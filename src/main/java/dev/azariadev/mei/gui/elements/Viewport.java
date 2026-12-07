@@ -1,4 +1,4 @@
-package dev.azariadev.mei.gui.components;
+package dev.azariadev.mei.gui.elements;
 
 import dev.azariadev.mei.util.GuiDraw;
 import net.minecraft.client.gui.GuiGraphics;

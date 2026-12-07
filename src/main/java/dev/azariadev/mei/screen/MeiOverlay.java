@@ -5,12 +5,14 @@ import dev.azariadev.mei.Main;
 import dev.azariadev.mei.atlas.AtlasCatalog;
 import dev.azariadev.mei.events.AtlasCatalogUpdateEvent;
 import dev.azariadev.mei.screen.widget.ItemAtlas;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(
   modid = Main.MOD_ID,
@@ -26,9 +28,13 @@ public final /*static*/ class MeiOverlay {
     Main.EVENT_BUS.addListener(MeiOverlay::onAtlasCatalogUpdate);
   }
 
+  public static @Nullable ItemAtlas getAtlasWidget () {
+    return _atlas;
+  }
+
   @SubscribeEvent
   public static void onScreenInit (ScreenEvent.Init.Post evt) {
-    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (!isTargetScreen(evt.getScreen())) return;
 
     if (_atlas == null) {
       var addRestTab = Config.addRestTab();
@@ -37,6 +43,7 @@ public final /*static*/ class MeiOverlay {
       _atlas = new ItemAtlas();
       _atlas.update(tabs);
     }
+
     _atlas.moveTo(ScreenSpace.right());
 
     evt.addListener(_atlas);
@@ -53,7 +60,7 @@ public final /*static*/ class MeiOverlay {
   public static void onMouseButtonPressedPost (
     ScreenEvent.MouseButtonPressed.Post evt
   ) {
-    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (!isTargetScreen(evt.getScreen())) return;
     if (_atlas == null) return;
 
     if (!_atlas.isMouseOver(evt.getMouseX(), evt.getMouseY())) {
@@ -63,7 +70,7 @@ public final /*static*/ class MeiOverlay {
 
   @SubscribeEvent
   public static void onMouseScrolled (ScreenEvent.MouseScrolled.Pre evt) {
-    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (!isTargetScreen(evt.getScreen())) return;
 
     double mouseX = evt.getMouseX();
     double mouseY = evt.getMouseY();
@@ -77,8 +84,9 @@ public final /*static*/ class MeiOverlay {
 
   @SubscribeEvent
   public static void onKeyPressedPre (ScreenEvent.KeyPressed.Pre evt) {
-    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (!isTargetScreen(evt.getScreen())) return;
     if (_atlas == null || !_atlas.isSearchboxFocused()) return;
+    if (evt.getKeyCode() == GLFW.GLFW_KEY_ESCAPE) return;
 
     _atlas.keyPressed(evt.getKeyCode(), evt.getScanCode(), evt.getModifiers());
 
@@ -87,11 +95,16 @@ public final /*static*/ class MeiOverlay {
 
   @SubscribeEvent
   public static void onCharacterTypedPre (ScreenEvent.CharacterTyped.Pre evt) {
-    if (!(evt.getScreen() instanceof AbstractContainerScreen<?>)) return;
+    if (!isTargetScreen(evt.getScreen())) return;
     if (_atlas == null || !_atlas.isSearchboxFocused()) return;
 
     _atlas.charTyped(evt.getCodePoint(), evt.getModifiers());
 
     evt.setCanceled(true);
+  }
+
+  private static boolean isTargetScreen (Screen screen) {
+    return screen instanceof AbstractContainerScreen<?> ||
+      screen instanceof MeiOverlayTarget;
   }
 }

@@ -110,25 +110,44 @@ public final class ScreenSpace {
       // that aren't the screen we are currently showing.
       if (Minecraft.getInstance().screen != screen) return;
 
-      if (!(screen instanceof AbstractContainerScreen<?> container)) {
+      if (screen instanceof MeiOverlayTarget target) {
+        if (_lastScreen != screen) {
+          LOGGER.debug(
+            "Opened new MEI target: {}", screen.getClass().getName()
+          );
+          _lastScreen = screen;
+        }
+
+        var rect = target.getGuiRect();
+
+        ScreenSpace.update(
+          screen.width,
+          screen.height,
+          rect.left(),
+          rect.top(),
+          rect.width(),
+          rect.height()
+        );
+      }
+      else if (screen instanceof AbstractContainerScreen<?> container) {
+        if (_lastScreen != screen) {
+          LOGGER.debug("Opened new screen: {}", screen.getClass().getName());
+          _lastScreen = screen;
+        }
+
+        ScreenSpace.update(
+          screen.width,
+          screen.height,
+          container.getGuiLeft(),
+          container.getGuiTop(),
+          container.getXSize(),
+          container.getYSize()
+        );
+      }
+      else {
         _lastScreen = null;
         ScreenSpace.clear();
-        return;
       }
-
-      if (_lastScreen != screen) {
-        LOGGER.debug("Opened new screen: {}", screen.getClass().getName());
-        _lastScreen = screen;
-      }
-
-      ScreenSpace.update(
-        screen.width,
-        screen.height,
-        container.getGuiLeft(),
-        container.getGuiTop(),
-        container.getXSize(),
-        container.getYSize()
-      );
     }
 
     @SubscribeEvent

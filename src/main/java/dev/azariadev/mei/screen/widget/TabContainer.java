@@ -2,7 +2,7 @@ package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
 import dev.azariadev.mei.atlas.AtlasTab;
-import dev.azariadev.mei.gui.components.Viewport;
+import dev.azariadev.mei.gui.elements.Viewport;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.Math2;
 import it.unimi.dsi.fastutil.ints.IntSet;

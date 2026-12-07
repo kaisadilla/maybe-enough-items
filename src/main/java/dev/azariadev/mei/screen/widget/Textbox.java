@@ -21,10 +21,6 @@ public class Textbox extends EditBox {
   public void moveTo (Rect box) {
     _box = box;
 
-    //super.setX(box.left());
-    //super.setY(box.top());
-    //super.setWidth(box.width());
-    //super.setHeight(box.height());
     int textHeight = font.lineHeight;
     super.setX(box.left() + HORIZONTAL_PADDING + 1);
     super.setY((box.top() + (box.height() - textHeight) / 2) + 1);

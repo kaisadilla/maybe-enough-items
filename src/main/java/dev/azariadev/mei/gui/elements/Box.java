@@ -1,4 +1,4 @@
-package dev.azariadev.mei.gui.components;
+package dev.azariadev.mei.gui.elements;
 
 import dev.azariadev.mei.types.IntBiConsumer;
 import dev.azariadev.mei.types.Rect;

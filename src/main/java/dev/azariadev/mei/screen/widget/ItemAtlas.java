@@ -12,6 +12,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,7 +22,7 @@ import java.util.stream.IntStream;
 
 public class ItemAtlas
   extends AbstractContainerEventHandler
-  implements Renderable
+  implements Renderable, GuiEventListener, NarratableEntry
 {
   // TODO: These settings will be driven by resource packs.
   public static final int SLOT_SIZE = 18;
@@ -47,7 +49,7 @@ public class ItemAtlas
   public static final int TAB_BG_SELECTED_COL = 0x80ffffff;
   public static final int TAB_BG_EMPTY_COL = 0x40000000;
 
-  private Rect _box = Rect.EMPTY;
+  private Rect _bounds = Rect.EMPTY;
 
   private TabContainer _tabContainer = new TabContainer(this::handleSelectTab);
   private ItemPanel _itemPanel = new ItemPanel();
@@ -114,7 +116,7 @@ public class ItemAtlas
 
     updateEmptyTabs();
 
-    _box = new Rect(
+    _bounds = new Rect(
       tabsRect.left(),
       space.top(),
       space.right(),
@@ -137,7 +139,7 @@ public class ItemAtlas
 
   @Override
   public boolean isMouseOver (double x, double y) {
-    return _box.contains((int)x, (int)y);
+    return _bounds.contains((int)x, (int)y);
   }
 
   @Override
@@ -274,5 +276,15 @@ public class ItemAtlas
     }
 
     return set;
+  }
+
+  @Override
+  public NarrationPriority narrationPriority () {
+    return NarrationPriority.HOVERED;
+  }
+
+  @Override
+  public void updateNarration (NarrationElementOutput pNarrationElementOutput) {
+
   }
 }

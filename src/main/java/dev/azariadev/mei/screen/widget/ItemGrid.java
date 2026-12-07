@@ -2,14 +2,18 @@ package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
 import dev.azariadev.mei.exceptions.UnreachableError;
+import dev.azariadev.mei.gui.elements.Box;
+import dev.azariadev.mei.screen.RecipeScreen;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.GuiDraw;
 import dev.azariadev.mei.util.Helpers;
+import dev.azariadev.mei.util.RecipeUtil;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -17,10 +21,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.IntConsumer;
 
-public class ItemGrid
-  extends AbstractContainerEventHandler
-  implements Renderable
-{
+public class ItemGrid extends Box {
   record GroupBoundary (int startCol, int startRow, int endCol, int endRow) {}
 
   private int _rows = 0;
@@ -29,8 +30,11 @@ public class ItemGrid
   private @Nullable IntConsumer _onExpandGroup = null;
   private @Nullable IntConsumer _onCollapseGroup = null;
 
-  private Rect _box = Rect.EMPTY;
   private final List<ItemSlot> _slots = new ArrayList<>();
+
+  public ItemGrid () {
+    setHideOverflow(false);
+  }
 
   public void setExpandGroupHandler (@Nullable IntConsumer onExpandGroup) {
     _onExpandGroup = onExpandGroup;
@@ -43,9 +47,6 @@ public class ItemGrid
   public void update (List<GridEntry> entries) {
     _slots.clear();
 
-    int gridX = _box.left();
-    int gridY = _box.top();
-
     for (int i = 0; i < entries.size(); i++) {
       int col = i % _columns;
       int row = i / _columns;
@@ -53,8 +54,8 @@ public class ItemGrid
 
       var entry = entries.get(i);
 
-      int itemX = gridX + (col * ItemAtlas.SLOT_SIZE);
-      int itemY = gridY + (row * ItemAtlas.SLOT_SIZE);
+      int itemX = col * ItemAtlas.SLOT_SIZE;
+      int itemY = row * ItemAtlas.SLOT_SIZE;
 
       _slots.add(new ItemSlot(
         new Rect(
@@ -76,9 +77,9 @@ public class ItemGrid
     _columns = Config.atlasColumns();
 
     // A new box whose height matches a multiple of SLOT_SIZE.
-    _box = new Rect(
+    super.moveTo(new Rect(
       box.left(), box.top(), box.right(), box.top() + rowsHeight
-    );
+    ));
   }
 
   /**
@@ -138,66 +139,70 @@ public class ItemGrid
       }
     }
 
-    var tracker = new GroupTracker();
+    renderInside(g, mouseX, mouseY, partialTick, (localX, localY) -> {
+      var tracker = new GroupTracker();
 
-    for (int row = 0; row < _rows; row++) {
-      for (int col = 0; col < _columns; col++) {
-        int x = _box.left() + (col * ItemAtlas.SLOT_SIZE);
-        int y = _box.top() + (row * ItemAtlas.SLOT_SIZE);
+      for (int row = 0; row < _rows; row++) {
+        for (int col = 0; col < _columns; col++) {
+          int x = col * ItemAtlas.SLOT_SIZE;
+          int y = row * ItemAtlas.SLOT_SIZE;
 
-        var slotOpt = getSlotAt(col, row);
+          var slotOpt = getSlotAt(col, row);
 
-        if (
-          slotOpt.isEmpty()
-            || slotOpt.orElseThrow().getEntry() instanceof GridEntry.Item
-        ) {
-          tracker.flush();
+          if (
+            slotOpt.isEmpty()
+              || slotOpt.orElseThrow().getEntry() instanceof GridEntry.Item
+          ) {
+            tracker.flush();
 
-          int color = ((col + row) & 1) == 0
-            ? ItemAtlas.ITEM_GRID_EVEN_BG_COL
-            : ItemAtlas.ITEM_GRID_ODD_BG_COL;
+            int color = ((col + row) & 1) == 0
+              ? ItemAtlas.ITEM_GRID_EVEN_BG_COL
+              : ItemAtlas.ITEM_GRID_ODD_BG_COL;
 
-          g.fill(x, y, x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE, color);
+            g.fill(
+              x, y, x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE, color
+            );
+          }
+          else if (
+            slotOpt.orElseThrow().getEntry()
+              instanceof GridEntry.GroupItem groupItem
+          ) {
+            tracker.process(groupItem.groupIndex(), col, row);
+
+            g.fill(
+              x, y,
+              x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE,
+              ItemAtlas.ITEM_GRID_GROUP_BG_COL
+            );
+          }
+          else if (
+            slotOpt.orElseThrow().getEntry()
+              instanceof GridEntry.CollapsedGroup collapsedGroup
+          ) {
+            tracker.flush();
+
+            g.fill(
+              x, y,
+              x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE,
+              ItemAtlas.ITEM_GRID_GROUP_BG_COL
+            );
+          }
+          else throw new UnreachableError(GridEntry.class);
         }
-        else if (
-          slotOpt.orElseThrow().getEntry()
-            instanceof GridEntry.GroupItem groupItem
-        ) {
-          tracker.process(groupItem.groupIndex(), col, row);
-
-          g.fill(
-            x, y,
-            x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE,
-            ItemAtlas.ITEM_GRID_GROUP_BG_COL
-          );
-        }
-        else if (
-          slotOpt.orElseThrow().getEntry()
-            instanceof GridEntry.CollapsedGroup collapsedGroup
-        ) {
-          tracker.flush();
-
-          g.fill(
-            x, y,
-            x + ItemAtlas.SLOT_SIZE, y + ItemAtlas.SLOT_SIZE,
-            ItemAtlas.ITEM_GRID_GROUP_BG_COL
-          );
-        }
-        else throw new UnreachableError(GridEntry.class);
       }
-    }
 
-    for (var group : tracker.groups) {
-      drawGroupBackground(g, group);
-    }
+      for (var group : tracker.groups) {
+        drawGroupBackground(g, group);
+      }
 
-    for (var slot : _slots) {
-      slot.render(g, mouseX, mouseY, partialTick);
-    }
+      for (var slot : _slots) {
+        slot.render(g, localX, localY, partialTick);
+      }
 
-    for (var slot : _slots) {
-      slot.renderTooltip(g, mouseX, mouseY, partialTick);
-    }
+      for (var slot : _slots) {
+        slot.renderTooltip(g, localX, localY, partialTick);
+      }
+    });
   }
 
   private void drawGroupBackground (GuiGraphics g, GroupBoundary group) {
@@ -205,10 +210,10 @@ public class ItemGrid
 
     // If the group spans a single row, its shape is just a rectangle.
     if (group.startRow == group.endRow) {
-      int left = _box.left() + (group.startCol * size);
-      int top = _box.top() + (group.startRow * size);
-      int right = _box.left() + (group.endCol * size) + size;
-      int bottom = _box.top() + (group.endRow * size) + size;
+      int left = group.startCol * size;
+      int top = group.startRow * size;
+      int right = (group.endCol * size) + size;
+      int bottom = (group.endRow * size) + size;
 
       GuiDraw.drawBorder(
         g,
@@ -223,16 +228,16 @@ public class ItemGrid
     // don't touch, so its shape is two independent rectangles.
     if (group.startRow == group.endRow - 1 && group.startCol >= group.endCol) {
       var rect1 = new Rect(
-        _box.left() + (group.startCol * size),
-        _box.top() + (group.startRow * size),
-        _box.left() + (_columns * size),
-        _box.top() + (group.startRow * size) + size
+        group.startCol * size,
+        group.startRow * size,
+        _columns * size,
+        (group.startRow * size) + size
       );
       var rect2 = new Rect(
-        _box.left(),
-        _box.top() + (group.endRow * size),
-        _box.left() + (group.endCol * size) + size,
-        _box.top() + (group.endRow * size) + size
+        0,
+        group.endRow * size,
+        (group.endCol * size) + size,
+        (group.endRow * size) + size
       );
 
       GuiDraw.drawBorder(g, rect1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL, 1);
@@ -259,14 +264,14 @@ public class ItemGrid
     // start or end of their row, but these cases are equivalent to this shape
     // and thus are drawn properly without any extra code.
 
-    int x1 = _box.left(); // leftmost vertical line
-    int x2 = _box.left() + (group.startCol * size); // vertical line at the left of the first slot.
-    int x3 = _box.left() + (group.endCol * size) + size; // vertical line at the right of the last slot.
-    int x4 = _box.left() + (_columns * size); // rightmost vertical line
-    int y1 = _box.top() + (group.startRow * size); // horizontal line at the top of the first row.
-    int y2 = _box.top() + ((group.startRow + 1) * size); // horizontal line at the top of the row below the first row.
-    int y3 = _box.top() + ((group.endRow - 1) * size) + size; // horizontal line at the bottom of the row above the last one.
-    int y4 = _box.top() + (group.endRow * size) + size; // horizontal line at the bottom of the last row.
+    int x1 = 0; // leftmost vertical line
+    int x2 = group.startCol * size; // vertical line at the left of the first slot.
+    int x3 = (group.endCol * size) + size; // vertical line at the right of the last slot.
+    int x4 = _columns * size; // rightmost vertical line
+    int y1 = group.startRow * size; // horizontal line at the top of the first row.
+    int y2 = (group.startRow + 1) * size; // horizontal line at the top of the row below the first row.
+    int y3 = ((group.endRow - 1) * size) + size; // horizontal line at the bottom of the row above the last one.
+    int y4 = (group.endRow * size) + size; // horizontal line at the bottom of the last row.
 
     g.fill(x2, y1 + 1, x2 + 1, y2 + 1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
     g.fill(x2, y1, x4 - 1, y1 + 1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL);
@@ -284,8 +289,8 @@ public class ItemGrid
   }
 
   @Override
-  public boolean isMouseOver (double x, double y) {
-    return _box.contains((int)x, (int)y);
+  public List<? extends Renderable> renderables () {
+    return List.of();
   }
 
   private Optional<ItemSlot> getSlotAt (int col, int row) {
@@ -293,24 +298,6 @@ public class ItemGrid
     if (idx >= _slots.size()) return Optional.empty();
 
     return Optional.of(_slots.get(idx));
-  }
-
-  /**
-   * Returns true if the entry at the slot given belongs to the same group as
-   * the group item given. This method checks that row and col are within
-   * boundaries and will return false if they aren't, or if there isn't any
-   * slot at their position.
-   */
-  private boolean isSameGroup (GridEntry.GroupItem group, int col, int row) {
-    if (col < 0 || col >= _columns || row < 0 || row >= _rows) return false;
-
-    var opt = getSlotAt(col, row);
-    if (opt.isEmpty()) return false;
-
-    var slot = opt.orElseThrow();
-
-    return slot.getEntry() instanceof GridEntry.GroupItem secondGroup
-      && group.groupIndex() == secondGroup.groupIndex();
   }
 
   private void handleClickSlot (GridEntry entry) {
@@ -329,7 +316,24 @@ public class ItemGrid
       }
     }
     else {
-      System.out.println("Silent click.");
+      @Nullable ItemStack stack = null;
+
+      if (entry instanceof GridEntry.Item it) {
+        stack = it.item().getStack();
+      }
+      else if (entry instanceof GridEntry.GroupItem it) {
+        stack = it.item().getStack();
+      }
+
+      if (stack != null) {
+        var recipes = RecipeUtil.producing(stack);
+
+        if (!recipes.isEmpty()) {
+          Minecraft.getInstance().setScreen(
+            new RecipeScreen(Minecraft.getInstance().screen, recipes)
+          );
+        }
+      }
     }
   }
 }
