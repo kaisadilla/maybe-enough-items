@@ -33,7 +33,7 @@ public abstract class Box
   public void render (
     GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
-    renderInside(g, mouseX, mouseY, partialTick, (localMouseX, localMouseY) -> {
+    renderInside(g, mouseX, mouseY, (localMouseX, localMouseY) -> {
       for (var child : renderables()) {
         child.render(g, localMouseX, localMouseY, partialTick);
       }
@@ -46,11 +46,7 @@ public abstract class Box
    * needed.
    */
   public void renderInside (
-    GuiGraphics g,
-    int mouseX,
-    int mouseY,
-    float partialTick,
-    IntBiConsumer callback
+    GuiGraphics g, int mouseX, int mouseY, IntBiConsumer callback
   ) {
     if (_hideOverflow) GuiDraw.enableScissor(g, _bounds);
 

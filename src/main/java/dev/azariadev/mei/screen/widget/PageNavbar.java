@@ -132,7 +132,7 @@ public class PageNavbar extends Box {
 
     // We don't render the bars when there's only one page.
     if (_pages > 1) {
-      renderInside(g, mouseX, mouseY, partialTick, (localX, localY) -> {
+      renderInside(g, mouseX, mouseY, (localX, localY) -> {
         GuiDraw.fill(g, _pageBar, 0x20ffffff);
         GuiDraw.fill(g, _activePageBar, 0xffffffff);
       });

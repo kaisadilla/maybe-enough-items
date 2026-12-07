@@ -82,7 +82,7 @@ public final /*static*/ class GuiDraw {
     g.fill(rect.left(), rect.top(), rect.right(), rect.bottom(), color);
   }
 
-  public static void drawBorder (
+  public static void drawSquare (
     GuiGraphics g, Rect rect, int color, int thickness
   ) {
     // Left
@@ -147,10 +147,171 @@ public final /*static*/ class GuiDraw {
     );
   }
 
-  public static void renderTooltip (
-    GuiGraphics g, ItemStack stack, int mouseX, int mouseY
+  /**
+   * Draws the texture given (i.e. blit).
+   * @param g The GuiGraphics object.
+   * @param tex The id of the texture to draw.
+   * @param bounds The portion of the screen to fill with the texture.
+   * @param portionLeft The x-offset of the portion of the texture to blit.
+   * @param portionTop The y-offset of the portion of the texture to blit.
+   * @param portionWidth The width of the portion of the texture to blit.
+   * @param portionHeight The height of the portion of the texture to blit.
+   * @param texWidth The width of the entire texture image.
+   * @param texHeight The height of the entire texture image.
+   */
+  public static void drawTexture (
+    GuiGraphics g,
+    ResourceLocation tex,
+    Rect bounds,
+    int portionLeft, int portionTop,
+    int portionWidth, int portionHeight,
+    int texWidth, int texHeight
   ) {
+    drawTexture(
+      g,
+      tex,
+      bounds.left(), bounds.top(),
+      bounds.width(), bounds.height(),
+      portionLeft, portionTop,
+      portionWidth, portionHeight,
+      texWidth, texHeight
+    );
+  }
 
+  public static void drawTexture (
+    GuiGraphics g,
+    ResourceLocation tex,
+    int left, int top,
+    int width, int height,
+    int portionLeft, int portionTop,
+    int portionWidth, int portionHeight,
+    int texWidth, int texHeight
+  ) {
+    g.blit(
+      tex,
+      left, top,
+      width, height,
+      portionLeft, portionTop,
+      portionWidth, portionHeight,
+      texWidth, texHeight
+    );
+  }
+
+  /**
+   * Draws the texture given as a nine-slice. This implementation always draws
+   * exactly 9 textures (unlike GuiGraphics's blitNineSliced).
+   * @param g The GuiGraphics object.
+   * @param tex The id of the texture to draw.
+   * @param bounds The portion of the screen to fill with the texture.
+   * @param portionLeft The start of portion's left edge.
+   * @param portionCenterX The start of the portion's center horizontally.
+   * @param portionRight The start of the portion's right edge.
+   * @param portionEndX The end of the portion's texture horizontally.
+   * @param portionTop The start of the portion's top edge.
+   * @param portionCenterY The start of the portion's center vertically.
+   * @param portionBottom The start of the portion's bottom edge.
+   * @param portionEndY The end of the portion's texture vertically.
+   * @param texWidth The texture's width.
+   * @param texHeight The texture's height.
+   */
+  public static void drawTextureNineSliced (
+    GuiGraphics g,
+    ResourceLocation tex,
+    Rect bounds,
+    int portionLeft, int portionCenterX, int portionRight, int portionEndX,
+    int portionTop, int portionCenterY, int portionBottom, int portionEndY,
+    int texWidth, int texHeight
+  ) {
+    int w0 = portionCenterX - portionLeft;
+    int w1 = portionRight - portionCenterX;
+    int w2 = portionEndX - portionRight;
+
+    int h0 = portionCenterY - portionTop;
+    int h1 = portionBottom - portionCenterY;
+    int h2 = portionEndY - portionBottom;
+
+    int centerWidth = bounds.width() - w0 - w2;
+    int centerHeight = bounds.height() - h0 - h2;
+
+    int x0 = bounds.left();
+    int x1 = x0 + w0;
+    int x2 = bounds.right() - w2;
+
+    int y0 = bounds.top();
+    int y1 = y0 + h0;
+    int y2 = bounds.bottom() - h2;
+
+    // Top left
+    drawTexture(
+      g, tex,
+      x0, y0, w0, h0,
+      portionLeft, portionTop, w0, h0,
+      texWidth, texHeight
+    );
+
+    // Top
+    drawTexture(
+      g, tex,
+      x1, y0, centerWidth, h0,
+      portionCenterX, portionTop, w1, h0,
+      texWidth, texHeight
+    );
+
+    // Top right
+    drawTexture(
+      g, tex,
+      x2, y0, w2, h0,
+      portionRight, portionTop, w2, h0,
+      texWidth, texHeight
+    );
+
+    // Left
+    drawTexture(
+      g, tex,
+      x0, y1, w0, centerHeight,
+      portionLeft, portionCenterY, w0, h1,
+      texWidth, texHeight
+    );
+
+    // Center
+    drawTexture(
+      g, tex,
+      x1, y1, centerWidth, centerHeight,
+      portionCenterX, portionCenterY, w1, h1,
+      texWidth, texHeight
+    );
+
+    // Right
+    drawTexture(
+      g, tex,
+      x2, y1, w2, centerHeight,
+      portionRight, portionCenterY, w2, h1,
+      texWidth, texHeight
+    );
+
+    // Bottom left
+    drawTexture(
+      g, tex,
+      x0, y2, w0, h2,
+      portionLeft, portionBottom, w0, h2,
+      texWidth, texHeight
+    );
+
+    // Bottom
+    drawTexture(
+      g, tex,
+      x1, y2, centerWidth, h2,
+      portionCenterX, portionBottom, w1, h2,
+      texWidth, texHeight
+    );
+
+    // Bottom right
+    drawTexture(
+      g, tex,
+      x2, y2, w2, h2,
+      portionRight, portionBottom, w2, h2,
+      texWidth, texHeight
+    );
   }
 
   public static void drawTiledTexture (

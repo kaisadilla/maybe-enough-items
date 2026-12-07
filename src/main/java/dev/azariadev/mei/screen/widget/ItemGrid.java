@@ -139,7 +139,7 @@ public class ItemGrid extends Box {
       }
     }
 
-    renderInside(g, mouseX, mouseY, partialTick, (localX, localY) -> {
+    renderInside(g, mouseX, mouseY, (localX, localY) -> {
       var tracker = new GroupTracker();
 
       for (int row = 0; row < _rows; row++) {
@@ -215,7 +215,7 @@ public class ItemGrid extends Box {
       int right = (group.endCol * size) + size;
       int bottom = (group.endRow * size) + size;
 
-      GuiDraw.drawBorder(
+      GuiDraw.drawSquare(
         g,
         new Rect(left, top, right, bottom),
         ItemAtlas.ITEM_GRID_GROUP_BORDER_COL,
@@ -240,8 +240,8 @@ public class ItemGrid extends Box {
         (group.endRow * size) + size
       );
 
-      GuiDraw.drawBorder(g, rect1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL, 1);
-      GuiDraw.drawBorder(g, rect2, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL, 1);
+      GuiDraw.drawSquare(g, rect1, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL, 1);
+      GuiDraw.drawSquare(g, rect2, ItemAtlas.ITEM_GRID_GROUP_BORDER_COL, 1);
 
       return;
     }

@@ -1,5 +1,6 @@
 package dev.azariadev.mei.screen;
 
+import dev.azariadev.mei.gui.components.RecipePanel;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -13,11 +14,14 @@ public class RecipeScreen extends Screen implements MeiOverlayTarget {
   private final Screen _prevScreen;
   private final List<Recipe> _recipes;
 
+  private final RecipePanel _panel;
+
   public RecipeScreen (Screen parent, List<Recipe> recipes) {
     super(Component.translatable("mei.screen.recipe.title"));
 
     _prevScreen = parent;
     _recipes = recipes;
+    _panel = new RecipePanel(recipes);
   }
 
   @Override
@@ -31,7 +35,10 @@ public class RecipeScreen extends Screen implements MeiOverlayTarget {
     btn.setWidth(200);
     btn.setHeight(50);
 
+    _panel.moveTo(new Rect(200, 200, 400, 400));
+
     addRenderableWidget(btn);
+    addRenderableWidget(_panel);
   }
 
   @Override
