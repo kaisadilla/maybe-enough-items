@@ -1,8 +1,8 @@
 package dev.azariadev.mei.gui.elements;
 
+import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.IntBiConsumer;
 import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.util.GuiDraw;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -15,7 +15,24 @@ public abstract class Box
 {
   private Rect _bounds = Rect.EMPTY;
 
-  private boolean _hideOverflow = true;
+  private boolean _hideOverflow = false;
+
+  public Box () {
+
+  }
+
+  public Box (Rect bounds) {
+    _bounds = bounds;
+  }
+
+  public Box (boolean hideOverflow) {
+    _hideOverflow = hideOverflow;
+  }
+
+  public Box (Rect bounds, boolean hideOverflow) {
+    _bounds = bounds;
+    _hideOverflow = hideOverflow;
+  }
 
   public Rect bounds () {
     return _bounds;

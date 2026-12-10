@@ -3,11 +3,9 @@ package dev.azariadev.mei.gui.components;
 import dev.azariadev.mei.api.Mei;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.info.InfoEntry;
+import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.port.P;
 import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.types.Vec2;
-import dev.azariadev.mei.util.GuiDraw;
-import dev.azariadev.mei.vanilla.VanillaPlugin;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -44,61 +42,50 @@ public class InfoPanel
   public static final int ACTIVE_TAB_TOP_OFFSET = 2;
   public static final int ACTIVE_TAB_BOTTOM_OFFSET = 3;
 
-  public static final int RENDERER_AREA_WITHOUT_PAGES = 231;
-  public static final int RENDERER_AREA_WITH_PAGES = 206;
-
-  public static final int CRAFTING_DEVICE_ROW_Y = 242;
+  public static final int WIDGET_CONTAINER_OFFSET_HORIZONTAL = 6;
+  public static final int WIDGET_CONTAINER_OFFSET_TOP = 6;
+  public static final int WIDGET_CONTAINER_OFFSET_BOTTOM = 30;
+  public static final int WORKSTATION_ROW_Y = 242;
 
   private static final ResourceLocation TEX_RECIPE_PANEL = P.getId(
     "mei", "textures/gui/recipe_panel.png"
   );
 
-  private final List<InfoCategory> _tabs;
-  private final Map<InfoCategory, List<InfoEntry>> _entries;
-
   private Rect _bounds = Rect.EMPTY;
 
   private final InfoPanelTabBar _tabBar;
-  private final List<Renderable> _craftingWidgets = new ArrayList<>();
+  private final List<InfoPanelWidgetContainer> _containers;
 
   private int _activeTabIdx = 0;
 
   public InfoPanel (List<InfoEntry> entries) {
-    _entries = new HashMap<>();
+    Map<InfoCategory, List<InfoEntry>> byCategory = new HashMap<>();
 
     for (var entry : entries) {
-      _entries
+      byCategory
         .computeIfAbsent(entry.category(), c -> new ArrayList<>())
         .add(entry);
     }
 
-    _tabs = Mei.provider().categories().stream()
-      .filter(cat -> !_entries.getOrDefault(cat, List.of()).isEmpty())
+    var categories = Mei.provider().categories().stream()
+      .filter(cat -> !byCategory.getOrDefault(cat, List.of()).isEmpty())
       .toList();
 
     _tabBar = new InfoPanelTabBar();
-    _tabBar.update(_tabs);
+    _tabBar.update(categories);
     _tabBar.setActiveTab(_activeTabIdx);
     _tabBar.setSelectTabHandler(this::handleSelectTab);
 
-    updatePanels();
+    List<InfoPanelWidgetContainer> containers = new ArrayList<>();
 
-    var entr = _entries.get(VanillaPlugin.CRAFTING);
-    if (entr == null) return;
+    for (var cat : categories) {
+      var catEntries = byCategory.get(cat);
+      if (catEntries == null) continue;
 
-    for (int i = 0; i < entr.size(); i++) {
-      var pos = i % 3;
-
-      _craftingWidgets.add(entr.get(i).buildWidget(new Vec2(24, 32 + (i * 70))));
-
-      //_craftingWidgets.add(new CraftingRecipeRenderer(
-      //  new Vec2(24, 32 + (i * 70)), entries.get(i)
-      //));
+      containers.add(new InfoPanelWidgetContainer(cat, catEntries));
     }
-  }
 
-  private void updatePanels () {
-
+    _containers = List.copyOf(containers);
   }
 
   public void moveTo (Rect bounds) {
@@ -112,6 +99,21 @@ public class InfoPanel
     );
 
     _tabBar.moveTo(tabsRect);
+
+    var containerRect = new Rect(
+      bounds.left() + WIDGET_CONTAINER_OFFSET_HORIZONTAL,
+      bounds.top() + WIDGET_CONTAINER_OFFSET_TOP,
+      bounds.right() - WIDGET_CONTAINER_OFFSET_HORIZONTAL,
+      bounds.bottom() - WIDGET_CONTAINER_OFFSET_BOTTOM
+    );
+
+    for (var cont : _containers) {
+      cont.moveTo(containerRect);
+    }
+
+    if (!_containers.isEmpty()) {
+      _containers.get(_activeTabIdx).rebuildWidgets();
+    }
   }
 
   @Override
@@ -131,17 +133,16 @@ public class InfoPanel
 
     _tabBar.render(g, mouseX, mouseY, partialTick);
 
-    // TODO: This is all wrong, I'm just testing.
-    GuiDraw.withTranslation(g, _bounds.left(), _bounds.top(), () -> {
-      for (var crafting : _craftingWidgets) {
-        crafting.render(g, mouseX, mouseY, partialTick);
-      }
-    });
+    if (!_containers.isEmpty()) {
+      _containers.get(_activeTabIdx).render(g, mouseX, mouseY, partialTick);
+    }
   }
 
   @Override
   public List<? extends GuiEventListener> children () {
-    return List.of(_tabBar);
+    return _containers.isEmpty()
+      ? List.of(_tabBar)
+      : List.of(_tabBar, _containers.get(_activeTabIdx));
   }
 
   @Override
@@ -155,9 +156,13 @@ public class InfoPanel
   }
 
   private void handleSelectTab (int idx) {
+    idx = Math.min(idx, _containers.size() - 1);
+
     _activeTabIdx = idx;
     _tabBar.setActiveTab(idx);
 
-    System.out.println(_entries.get(_tabs.get(idx)));
+    if (!_containers.isEmpty()) {
+      _containers.get(_activeTabIdx).rebuildWidgets();
+    }
   }
 }

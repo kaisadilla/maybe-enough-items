@@ -1,4 +1,4 @@
-package dev.azariadev.mei.util;
+package dev.azariadev.mei.port;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.azariadev.mei.types.Rect;
@@ -11,6 +11,10 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Contains static functions that replace or expand GuiGraphic's
+ * functionalities.
+ */
 public final /*static*/ class GuiDraw {
   private GuiDraw () {}
 
@@ -80,6 +84,10 @@ public final /*static*/ class GuiDraw {
 
   public static void fill (GuiGraphics g, Rect rect, int color) {
     g.fill(rect.left(), rect.top(), rect.right(), rect.bottom(), color);
+  }
+
+  public static void fill (GuiGraphics g, Rect rect, int color, int z) {
+    g.fill(rect.left(), rect.top(), rect.right(), rect.bottom(), z, color);
   }
 
   public static void drawSquare (
@@ -158,6 +166,42 @@ public final /*static*/ class GuiDraw {
       Optional.empty(),
       mouseX,
       mouseY
+    );
+  }
+
+  public static void renderTooltip (
+    GuiGraphics g,
+    ItemStack stack,
+    int mouseX,
+    int mouseY
+  ) {
+    g.renderTooltip(
+      Minecraft.getInstance().font,
+      stack,
+      mouseX,
+      mouseY
+    );
+  }
+
+  /**
+   * Draws the texture given in the bounds given, assuming that the texture's
+   * size is exactly the same as the size of the bounds.
+   * @param g The GuiGraphics object.
+   * @param tex The id of the texture to draw.
+   * @param bounds The portion of the screen to which to draw, assuming the
+   *               texture's width and height match the width and height of
+   *               said portion exactly.
+   */
+  public static void drawTexture (
+    GuiGraphics g,
+    ResourceLocation tex,
+    Rect bounds
+  ) {
+    drawTexture(
+      g,
+      tex,
+      bounds.left(), bounds.top(),
+      bounds.width(), bounds.height()
     );
   }
 

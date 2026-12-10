@@ -2,8 +2,8 @@ package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.gui.elements.Box;
 import dev.azariadev.mei.gui.elements.CenteredString;
+import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.util.GuiDraw;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
@@ -96,7 +96,7 @@ public class PageNavbar extends Box {
       _pageBar.left(),
       0,
       _pageBar.right(),
-      _pageBar.top() - 2
+      box.height()
     ));
 
     rebuildActivePageRectangle();

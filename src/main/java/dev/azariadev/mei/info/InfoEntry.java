@@ -1,7 +1,7 @@
 package dev.azariadev.mei.info;
 
-import dev.azariadev.mei.types.Vec2;
-import net.minecraft.client.gui.components.Renderable;
+import dev.azariadev.mei.gui.components.EntryWidget;
+import dev.azariadev.mei.types.Rect;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -35,7 +35,7 @@ public interface InfoEntry {
   int getDisplayHeight();
 
   /**
-   * Returns a widget that renders this entry.
+   * Builds and returns a widget that renders this entry.
    */
-  Renderable buildWidget (Vec2 topLeft);
+  EntryWidget buildWidget (Rect bounds);
 }

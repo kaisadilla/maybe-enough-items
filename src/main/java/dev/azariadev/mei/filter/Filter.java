@@ -1,8 +1,8 @@
 package dev.azariadev.mei.filter;
 
+import dev.azariadev.mei.api.exceptions.UnreachableError;
 import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.atlas.AtlasItem;
-import dev.azariadev.mei.exceptions.UnreachableError;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;

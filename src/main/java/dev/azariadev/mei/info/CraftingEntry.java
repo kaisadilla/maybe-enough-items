@@ -1,9 +1,9 @@
 package dev.azariadev.mei.info;
 
 import dev.azariadev.mei.gui.components.CraftingEntryWidget;
-import dev.azariadev.mei.types.Vec2;
+import dev.azariadev.mei.gui.components.EntryWidget;
+import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -48,7 +48,7 @@ public record CraftingEntry (
   }
 
   @Override
-  public Renderable buildWidget (Vec2 topLeft) {
-    return new CraftingEntryWidget(topLeft, recipe);
+  public EntryWidget buildWidget (Rect bounds) {
+    return new CraftingEntryWidget(bounds, recipe);
   }
 }

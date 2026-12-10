@@ -61,11 +61,11 @@ public record Rect (
   }
 
   public Rect offsetX (int offset) {
-    return new Rect (left + offset, top, right + offset, bottom);
+    return new Rect(left + offset, top, right + offset, bottom);
   }
 
   public Rect offsetY (int offset) {
-    return new Rect (left, top + offset, right, bottom + offset);
+    return new Rect(left, top + offset, right, bottom + offset);
   }
 
   public Rect offset (int x, int y) {
@@ -73,18 +73,26 @@ public record Rect (
   }
 
   public Rect moveLeftBy (int amount) {
-    return new Rect (left + amount, top, right, bottom);
+    return new Rect(left + amount, top, right, bottom);
   }
 
   public Rect moveTopBy (int amount) {
-    return new Rect (left, top + amount, right, bottom);
+    return new Rect(left, top + amount, right, bottom);
   }
 
   public Rect moveRightBy (int amount) {
-    return new Rect (left, top, right + amount, bottom);
+    return new Rect(left, top, right + amount, bottom);
   }
 
   public Rect moveBottomBy (int amount) {
-    return new Rect (left, top, right, bottom + amount);
+    return new Rect(left, top, right, bottom + amount);
+  }
+
+  /**
+   * Returns a new Rect with the same size, but with its topleft at (0, 0).
+   * @return
+   */
+  public Rect fromZero () {
+    return new Rect(0, 0, width(), height());
   }
 }

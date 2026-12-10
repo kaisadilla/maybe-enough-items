@@ -1,7 +1,7 @@
 package dev.azariadev.mei.screen.widget;
 
+import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.util.GuiDraw;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;

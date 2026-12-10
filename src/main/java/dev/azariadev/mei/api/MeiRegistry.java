@@ -14,7 +14,7 @@ public interface MeiRegistry {
    * Adds a workstation associated to the category given. In MEI's info panel,
    * that workstation will be shown in a horizontal bar below.
    */
-  void addInfoWorkstation (InfoCategory category, ItemStack workstation);
+  void addWorkstation (InfoCategory category, ItemStack workstation);
 
   /**
    * Adds an info entry to MEI.

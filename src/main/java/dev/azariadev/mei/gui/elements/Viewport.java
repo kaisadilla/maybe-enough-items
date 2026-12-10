@@ -1,6 +1,6 @@
 package dev.azariadev.mei.gui.elements;
 
-import dev.azariadev.mei.util.GuiDraw;
+import dev.azariadev.mei.port.GuiDraw;
 import net.minecraft.client.gui.GuiGraphics;
 
 public abstract class Viewport extends Box {

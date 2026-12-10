@@ -21,21 +21,21 @@ public class VanillaPlugin implements MeiPlugin {
 
   public static InfoCategory CRAFTING = new InfoCategory(
     P.getId("minecraft", "crafting"),
-    Component.translatable("mei.info.tab.minecraft.crafting"),
+    Component.translatable("mei.info.tabs.minecraft.crafting"),
     new ItemStack(Items.CRAFTING_TABLE),
     0
   );
 
   public static InfoCategory SMELTING = new InfoCategory(
     P.getId("minecraft", "smelting"),
-    Component.translatable("mei.info.tab.minecraft.smelting"),
+    Component.translatable("mei.info.tabs.minecraft.smelting"),
     new ItemStack(Items.FURNACE),
     0
   );
 
   public static InfoCategory BLASTING = new InfoCategory(
     P.getId("minecraft", "blasting"),
-    Component.translatable("mei.info.tab.minecraft.blasting"),
+    Component.translatable("mei.info.tabs.minecraft.blasting"),
     new ItemStack(Items.BLAST_FURNACE),
     0
   );
@@ -44,6 +44,7 @@ public class VanillaPlugin implements MeiPlugin {
   public void register (MeiRegistry registry) {
     registerCategories(registry);
     registerRecipes(registry);
+    registerWorkstations(registry);
   }
 
   private void registerCategories (MeiRegistry registry) {
@@ -58,12 +59,20 @@ public class VanillaPlugin implements MeiPlugin {
     registerBlastingRecipes(registry);
   }
 
+  private void registerWorkstations (MeiRegistry registry) {
+    registry.addWorkstation(CRAFTING, new ItemStack(Items.CRAFTING_TABLE));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.FURNACE));
+    registry.addWorkstation(BLASTING, new ItemStack(Items.BLAST_FURNACE));
+  }
+
   private void registerCraftingRecipes (MeiRegistry registry) {
     for (var recipe : P.getAllRecipesFor(RecipeType.CRAFTING)) {
       var id = P.getId(recipe);
 
       try {
-        registry.addInfoEntry(new CraftingEntry(CRAFTING, id, recipe));
+        if (recipe.canCraftInDimensions(3, 3)) {
+          registry.addInfoEntry(new CraftingEntry(CRAFTING, id, recipe));
+        }
       }
       catch (Throwable err) {
         LOGGER.error("Failed to parse vanilla recipe '{}'.", id, err);

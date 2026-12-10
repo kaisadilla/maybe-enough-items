@@ -1,9 +1,9 @@
 package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
+import dev.azariadev.mei.api.exceptions.UnreachableError;
 import dev.azariadev.mei.atlas.AtlasEntry;
 import dev.azariadev.mei.atlas.AtlasTab;
-import dev.azariadev.mei.exceptions.UnreachableError;
 import dev.azariadev.mei.filter.Filter;
 import dev.azariadev.mei.types.Rect;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;

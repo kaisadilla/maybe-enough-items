@@ -1,4 +1,4 @@
-package dev.azariadev.mei.exceptions;
+package dev.azariadev.mei.api.exceptions;
 
 public class UnreachableError extends AssertionError {
   public UnreachableError (Class class_) {

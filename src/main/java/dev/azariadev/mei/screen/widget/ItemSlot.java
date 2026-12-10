@@ -1,8 +1,8 @@
 package dev.azariadev.mei.screen.widget;
 
-import dev.azariadev.mei.exceptions.UnreachableError;
+import dev.azariadev.mei.api.exceptions.UnreachableError;
+import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.util.GuiDraw;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

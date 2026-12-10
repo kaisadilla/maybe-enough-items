@@ -1,19 +1,19 @@
 package dev.azariadev.mei.gui.elements;
 
+import dev.azariadev.mei.port.GuiDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
-public class CenteredString extends Widget {
+public class CenteredString extends VisualElement {
   private @Nullable Component _string;
   private int _defaultColor;
   private boolean _centerVertical;
 
-  public CenteredString (Component string, int defaultColor) {
-    super(string);
+  private int _backgroundCol = 0x00000000;
 
+  public CenteredString (Component string, int defaultColor) {
     _string = string;
     _defaultColor = defaultColor;
   }
@@ -30,11 +30,19 @@ public class CenteredString extends Widget {
     _centerVertical = centerVertical;
   }
 
+  public void setBackgroundColor (int color) {
+    _backgroundCol = color;
+  }
+
   @Override
-  protected void renderWidget (
+  public void render (
     GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
     if (_string == null) return;
+
+    if (_backgroundCol != 0x00000000) {
+      GuiDraw.fill(g, bounds(), _backgroundCol);
+    }
 
     var font = Minecraft.getInstance().font;
 
@@ -42,13 +50,8 @@ public class CenteredString extends Widget {
       font,
       _string,
       bounds().centerX(),
-      _centerVertical ? bounds().textVerticalCenter(font) + 2 : 0,
+      _centerVertical ? bounds().textVerticalCenter(font) : 0,
       _defaultColor
     );
-  }
-
-  @Override
-  protected void updateWidgetNarration (NarrationElementOutput out) {
-    defaultButtonNarrationText(out);
   }
 }

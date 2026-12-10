@@ -28,7 +28,7 @@ public class MeiRegistryImpl implements MeiRegistry, MeiProvider {
   }
 
   @Override
-  public void addInfoWorkstation (InfoCategory category, ItemStack workstation) {
+  public void addWorkstation (InfoCategory category, ItemStack workstation) {
     _workstations
       .computeIfAbsent(category, c -> new ArrayList<>())
       .add(workstation);

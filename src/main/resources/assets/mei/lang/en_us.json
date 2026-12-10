@@ -7,7 +7,9 @@
   "mei.item_atlas.groups.collapse_tooltip": "Alt + Click to collapse this group.",
   "mei.item_atlas.tabs.rest": "Other items",
 
-  "mei.info.tab.minecraft.crafting": "Crafting",
-  "mei.info.tab.minecraft.smelting": "Smelting",
-  "mei.info.tab.minecraft.blasting": "Blasting"
+  "mei.info.tabs.minecraft.crafting": "Crafting",
+  "mei.info.tabs.minecraft.smelting": "Smelting",
+  "mei.info.tabs.minecraft.blasting": "Blasting",
+
+  "mei.info.tab.page": "Page %1$s of %2$s"
 }
