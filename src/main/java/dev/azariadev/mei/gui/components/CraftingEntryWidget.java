@@ -83,16 +83,6 @@ public class CraftingEntryWidget extends Widget {
     return alts.length == 0 ? ItemStack.EMPTY : alts[0].copy();
   }
 
-  @Override
-  public int width () {
-    return WIDTH;
-  }
-
-  @Override
-  public int height () {
-    return HEIGHT;
-  }
-
   public void moveTo (Vec2 topLeft) {
     moveTo(topLeft.asTopLeft(WIDTH, HEIGHT));
   }
