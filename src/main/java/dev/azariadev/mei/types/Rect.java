@@ -59,4 +59,32 @@ public record Rect (
       left + padding, top + padding, right - padding, bottom - padding
     );
   }
+
+  public Rect offsetX (int offset) {
+    return new Rect (left + offset, top, right + offset, bottom);
+  }
+
+  public Rect offsetY (int offset) {
+    return new Rect (left, top + offset, right, bottom + offset);
+  }
+
+  public Rect offset (int x, int y) {
+    return new Rect(left + x, top + y, right + x, bottom + y);
+  }
+
+  public Rect moveLeftBy (int amount) {
+    return new Rect (left + amount, top, right, bottom);
+  }
+
+  public Rect moveTopBy (int amount) {
+    return new Rect (left, top + amount, right, bottom);
+  }
+
+  public Rect moveRightBy (int amount) {
+    return new Rect (left, top, right + amount, bottom);
+  }
+
+  public Rect moveBottomBy (int amount) {
+    return new Rect (left, top, right, bottom + amount);
+  }
 }

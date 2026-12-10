@@ -3,7 +3,9 @@ package dev.azariadev.mei;
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.assets.MeiAssetLoader;
 import dev.azariadev.mei.atlas.AtlasCatalog;
+import dev.azariadev.mei.plugin.MeiPluginManager;
 import dev.azariadev.mei.screen.MeiOverlay;
+import dev.azariadev.mei.vanilla.VanillaPlugin;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -12,6 +14,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
@@ -40,6 +43,11 @@ public class Main {
     value = Dist.CLIENT
   )
   public static class ClientModEvents {
+    @SubscribeEvent
+    public static void onClientSetup (FMLClientSetupEvent evt) {
+      MeiPluginManager.registerPlugin(new VanillaPlugin());
+    }
+
     @SubscribeEvent
     public static void onRegisterReloadListeners (
       RegisterClientReloadListenersEvent evt

@@ -38,6 +38,14 @@ public abstract class Box
         child.render(g, localMouseX, localMouseY, partialTick);
       }
     });
+
+    renderInside(g, false, mouseX, mouseY, (localX, localY) -> {
+      for (var child : renderables()) {
+        if (child instanceof WithTooltip withTooltip) {
+          withTooltip.renderTooltip(g, localX, localY, partialTick);
+        }
+      }
+    });
   }
 
   /**
@@ -48,7 +56,21 @@ public abstract class Box
   public void renderInside (
     GuiGraphics g, int mouseX, int mouseY, IntBiConsumer callback
   ) {
-    if (_hideOverflow) GuiDraw.enableScissor(g, _bounds);
+    renderInside(g, _hideOverflow, mouseX, mouseY, callback);
+  }
+
+  /**
+   * Executes the callback given translating draw calls to a new coordinate
+   * system relative to this box's boundaries, and clipping overflow when
+   * needed.
+   */
+  public void renderInside (
+    GuiGraphics g,
+    boolean hideOverflow,
+    int mouseX, int mouseY,
+    IntBiConsumer callback
+  ) {
+    if (hideOverflow) GuiDraw.enableScissor(g, _bounds);
 
     try {
       var outside = !_bounds.contains(mouseX, mouseY);
@@ -63,7 +85,7 @@ public abstract class Box
       );
     }
     finally {
-      if (_hideOverflow) GuiDraw.disableScissor(g);
+      if (hideOverflow) GuiDraw.disableScissor(g);
     }
   }
 

@@ -1,13 +1,14 @@
 package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
+import dev.azariadev.mei.api.Mei;
 import dev.azariadev.mei.exceptions.UnreachableError;
 import dev.azariadev.mei.gui.elements.Box;
-import dev.azariadev.mei.screen.RecipeScreen;
+import dev.azariadev.mei.screen.InfoScreen;
+import dev.azariadev.mei.types.LookupMode;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.GuiDraw;
 import dev.azariadev.mei.util.Helpers;
-import dev.azariadev.mei.util.RecipeUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
@@ -326,12 +327,19 @@ public class ItemGrid extends Box {
       }
 
       if (stack != null) {
-        var recipes = RecipeUtil.producing(stack);
+        var recipes = Mei.provider().getEntries(stack, LookupMode.USING); // TODO: Change
 
         if (!recipes.isEmpty()) {
-          Minecraft.getInstance().setScreen(
-            new RecipeScreen(Minecraft.getInstance().screen, recipes)
-          );
+          var screen = Minecraft.getInstance().screen;
+
+          if (screen instanceof InfoScreen recipeScreen) {
+            recipeScreen.update(recipes);
+          }
+          else {
+            Minecraft.getInstance().setScreen(
+              new InfoScreen(screen, recipes)
+            );
+          }
         }
       }
     }

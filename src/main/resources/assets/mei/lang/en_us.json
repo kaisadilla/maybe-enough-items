@@ -5,5 +5,9 @@
 
   "mei.item_atlas.groups.expand_tooltip": "Alt + Click to expand this group (%1$s entries).",
   "mei.item_atlas.groups.collapse_tooltip": "Alt + Click to collapse this group.",
-  "mei.item_atlas.tabs.rest": "Other items"
+  "mei.item_atlas.tabs.rest": "Other items",
+
+  "mei.info.tab.minecraft.crafting": "Crafting",
+  "mei.info.tab.minecraft.smelting": "Smelting",
+  "mei.info.tab.minecraft.blasting": "Blasting"
 }

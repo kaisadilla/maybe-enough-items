@@ -134,6 +134,20 @@ public final /*static*/ class GuiDraw {
 
   public static void renderTooltip (
     GuiGraphics g,
+    Component tooltip,
+    int mouseX,
+    int mouseY
+  ) {
+    g.renderTooltip(
+      Minecraft.getInstance().font,
+      tooltip,
+      mouseX,
+      mouseY
+    );
+  }
+
+  public static void renderTooltip (
+    GuiGraphics g,
     List<Component> tooltip,
     int mouseX,
     int mouseY
@@ -144,6 +158,53 @@ public final /*static*/ class GuiDraw {
       Optional.empty(),
       mouseX,
       mouseY
+    );
+  }
+
+  /**
+   * Draws the texture given starting at the (x, y) point given in the screen.
+   * @param g The GuiGraphics object.
+   * @param tex The id of the texture to draw.
+   * @param x The x position in the screen of the topleft corner.
+   * @param y The y position in the screen of the topleft corner.
+   * @param texWidth The texture's width.
+   * @param texHeight The texture's height.
+   */
+  public static void drawTexture (
+    GuiGraphics g,
+    ResourceLocation tex,
+    int x, int y,
+    int texWidth, int texHeight
+  ) {
+    g.blit(
+      tex,
+      x, y,
+      0, 0,
+      texWidth, texHeight,
+      texWidth, texHeight
+    );
+  }
+
+  /**
+   * Draws the texture given at the bounds given in the screen.
+   * @param g The GuiGraphics object.
+   * @param tex The id of the texture to draw.
+   * @param bounds The portion of the screen to fill with this texture.
+   * @param texWidth The texture's width.
+   * @param texHeight The texture's height.
+   */
+  public static void drawTexture (
+    GuiGraphics g,
+    ResourceLocation tex,
+    Rect bounds,
+    int texWidth, int texHeight
+  ) {
+    g.blit(
+      tex,
+      bounds.left(), bounds.top(), bounds.width(), bounds.height(),
+      0, 0,
+      texWidth, texHeight,
+      texWidth, texHeight
     );
   }
 
