@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 
 import java.util.List;
 
-public abstract class Box
+public abstract class _LEGACY_Box
   extends AbstractContainerEventHandler
   implements Renderable
 {
@@ -17,19 +17,19 @@ public abstract class Box
 
   private boolean _hideOverflow = false;
 
-  public Box () {
+  public _LEGACY_Box () {
 
   }
 
-  public Box (Rect bounds) {
+  public _LEGACY_Box (Rect bounds) {
     _bounds = bounds;
   }
 
-  public Box (boolean hideOverflow) {
+  public _LEGACY_Box (boolean hideOverflow) {
     _hideOverflow = hideOverflow;
   }
 
-  public Box (Rect bounds, boolean hideOverflow) {
+  public _LEGACY_Box (Rect bounds, boolean hideOverflow) {
     _bounds = bounds;
     _hideOverflow = hideOverflow;
   }
@@ -59,15 +59,15 @@ public abstract class Box
     int localMouseX = localX(mouseX);
     int localMouseY = localY(mouseY);
 
-    for (var child : renderables()) {
-      if (child instanceof WithTooltip withTooltip) {
-        var tooltip = withTooltip.getTooltip(localMouseX, localMouseY);
-
-        if (!tooltip.isEmpty()) {
-          GuiDraw.renderTooltip(g, tooltip, mouseX, mouseY);
-        }
-      }
-    }
+    //for (var child : renderables()) {
+    //  if (child instanceof WithTooltip withTooltip) {
+    //    var tooltip = withTooltip.getTooltip(localMouseX, localMouseY);
+//
+    //    if (!tooltip.isEmpty()) {
+    //      GuiDraw.renderTooltip(g, tooltip, mouseX, mouseY);
+    //    }
+    //  }
+    //}
   }
 
   /**

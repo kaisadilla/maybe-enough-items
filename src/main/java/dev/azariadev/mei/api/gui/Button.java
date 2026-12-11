@@ -1,9 +1,13 @@
-package dev.azariadev.mei.gui.elements;
+package dev.azariadev.mei.api.gui;
 
 import dev.azariadev.mei.types.Rect;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-public class Button extends  net.minecraft.client.gui.components.Button {
+public class Button
+  extends net.minecraft.client.gui.components.Button
+  implements Renderable
+{
   public Button (Rect bounds, Component content, OnPress pressHandler) {
     super(
       bounds.left(), bounds.top(), bounds.width(), bounds.height(),
@@ -22,5 +26,10 @@ public class Button extends  net.minecraft.client.gui.components.Button {
     setY(bounds.top());
     setWidth(bounds.width());
     setHeight(bounds.height());
+  }
+
+  @Override
+  public void render (GuiGraphics g, RenderContext ctx) {
+    render(g, ctx.localMouseX(), ctx.localMouseY(), ctx.partialTick());
   }
 }

@@ -2,8 +2,8 @@ package dev.azariadev.mei.gui.components;
 
 import dev.azariadev.mei.Config;
 import dev.azariadev.mei.api.Mei;
-import dev.azariadev.mei.gui.elements.Widget;
-import dev.azariadev.mei.gui.elements.WithTooltip;
+import dev.azariadev.mei.api.gui.RenderContext;
+import dev.azariadev.mei.api.gui.Widget;
 import dev.azariadev.mei.info.InfoEntry;
 import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.port.P;
@@ -23,7 +23,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MeiSlot extends Widget implements WithTooltip {
+public class MeiSlot extends Widget {
   public static final int ITEM_HOVER_COL = 0x80ffffff;
 
   public static final int ITEM_SIZE = 16;
@@ -66,9 +66,7 @@ public class MeiSlot extends Widget implements WithTooltip {
   }
 
   @Override
-  protected void renderWidget (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
-  ) {
+  protected void renderWidget (GuiGraphics g, RenderContext ctx) {
     if (!_stack.isEmpty()) GuiDraw.renderItem(g, _stack, _x, _y);
 
     if (isHovered) {

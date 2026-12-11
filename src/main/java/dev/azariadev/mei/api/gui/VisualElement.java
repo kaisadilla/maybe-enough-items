@@ -1,8 +1,11 @@
-package dev.azariadev.mei.gui.elements;
+package dev.azariadev.mei.api.gui;
 
 import dev.azariadev.mei.types.Rect;
-import net.minecraft.client.gui.components.Renderable;
 
+/**
+ * A VisualElement is a Renderable class that has defined bounds and can be
+ * moved without having to make a new instance.
+ */
 public abstract class VisualElement implements Renderable {
   private Rect _bounds;
 

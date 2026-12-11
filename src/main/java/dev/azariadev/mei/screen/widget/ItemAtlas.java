@@ -51,7 +51,7 @@ public class ItemAtlas
 
   private Rect _bounds = Rect.EMPTY;
 
-  private TabContainer _tabContainer = new TabContainer(this::handleSelectTab);
+  private ItemAtlasTabContainer _tabContainer = new ItemAtlasTabContainer(this::handleSelectTab);
   private ItemPanel _itemPanel = new ItemPanel();
 
   /**

@@ -3,7 +3,7 @@ package dev.azariadev.mei.screen.widget;
 import dev.azariadev.mei.Config;
 import dev.azariadev.mei.api.Mei;
 import dev.azariadev.mei.api.exceptions.UnreachableError;
-import dev.azariadev.mei.gui.elements.Box;
+import dev.azariadev.mei.gui.elements._LEGACY_Box;
 import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.screen.InfoScreen;
 import dev.azariadev.mei.types.LookupMode;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.IntConsumer;
 
-public class ItemGrid extends Box {
+public class ItemGrid extends _LEGACY_Box {
   record GroupBoundary (int startCol, int startRow, int endCol, int endRow) {}
 
   private int _rows = 0;

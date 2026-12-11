@@ -1,11 +1,16 @@
-package dev.azariadev.mei.gui.elements;
+package dev.azariadev.mei.api.gui;
 
 import dev.azariadev.mei.types.Rect;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 
-public abstract class Widget extends AbstractWidget {
+public abstract class Widget
+  extends AbstractWidget
+  implements Renderable
+{
   private Rect _bounds;
+  private RenderContext _renderCtx = RenderContext.PLACEHOLDER;
 
   public Widget (Rect bounds, Component message) {
     super(
@@ -31,4 +36,19 @@ public abstract class Widget extends AbstractWidget {
     super.setWidth(bounds.width());
     super.setHeight(bounds.height());
   }
+
+  @Override
+  public void render (GuiGraphics g, RenderContext ctx) {
+    _renderCtx = ctx;
+    super.render(g, ctx.localMouseX(), ctx.localMouseY(), ctx.partialTick());
+  }
+
+  @Override
+  protected final void renderWidget (
+    GuiGraphics g, int mouseX, int mouseY, float partialTick
+  ) {
+    renderWidget(g, _renderCtx);
+  }
+
+  protected abstract void renderWidget (GuiGraphics g, RenderContext ctx);
 }

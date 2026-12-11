@@ -1,20 +1,19 @@
 package dev.azariadev.mei.screen.widget;
 
+import dev.azariadev.mei.api.gui.RenderContext;
 import dev.azariadev.mei.atlas.AtlasTab;
 import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-public class ListTab extends Tab {
+public class ListTab extends ItemAtlasTab {
   public ListTab (Rect box, AtlasTab tab, Runnable onSelect) {
     super(box, tab, onSelect);
   }
 
   @Override
-  protected void renderWidget (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
-  ) {
+  protected void renderWidget (GuiGraphics g, RenderContext ctx) {
     int bgColor = isSelected() ? ItemAtlas.TAB_BG_SELECTED_COL
       : isHovered ? ItemAtlas.TAB_BG_HOVER_COL
       : isEmpty() ? ItemAtlas.TAB_BG_EMPTY_COL

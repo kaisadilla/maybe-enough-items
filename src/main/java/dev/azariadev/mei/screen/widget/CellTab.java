@@ -1,5 +1,6 @@
 package dev.azariadev.mei.screen.widget;
 
+import dev.azariadev.mei.api.gui.RenderContext;
 import dev.azariadev.mei.atlas.AtlasTab;
 import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
@@ -7,7 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 
-public class CellTab extends Tab {
+public class CellTab extends ItemAtlasTab {
   public CellTab (Rect box, AtlasTab tab, Runnable onSelect) {
     super(box, tab, onSelect);
 
@@ -17,9 +18,7 @@ public class CellTab extends Tab {
   }
 
   @Override
-  protected void renderWidget (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
-  ) {
+  protected void renderWidget (GuiGraphics g, RenderContext ctx) {
     int bgColor = isSelected() ? ItemAtlas.TAB_BG_SELECTED_COL
       : isHovered ? ItemAtlas.TAB_BG_HOVER_COL
       : isEmpty() ? ItemAtlas.TAB_BG_EMPTY_COL

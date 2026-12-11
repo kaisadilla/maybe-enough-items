@@ -1,16 +1,15 @@
 package dev.azariadev.mei.gui.components;
 
-import dev.azariadev.mei.gui.elements.Box;
-import dev.azariadev.mei.gui.elements.Button;
-import dev.azariadev.mei.gui.elements.CenteredString;
+import dev.azariadev.mei.api.gui.Box;
+import dev.azariadev.mei.api.gui.Button;
+import dev.azariadev.mei.api.gui.CenteredString;
+import dev.azariadev.mei.api.gui.Renderable;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.info.InfoEntry;
 import dev.azariadev.mei.types.Rect;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -94,7 +93,7 @@ public class InfoPanelWidgetContainer extends Box {
   }
 
   @Override
-  public @NonNull List<? extends GuiEventListener> children () {
+  public List<? extends GuiEventListener> eventListeners () {
     return _listeners;
   }
 
@@ -104,14 +103,7 @@ public class InfoPanelWidgetContainer extends Box {
   }
 
   @Override
-  public boolean mouseScrolled (double x, double y, double delta) {
-    System.out.println("a");
-    if (!isMouseOver(x, y)) return false;
-    System.out.println("b");
-
-    if (super.mouseScrolled(x, y, delta)) return true;
-    System.out.println("c");
-
+  public boolean onMouseScrolled (double x, double y, double delta) {
     if (delta > 0) prevPage();
     else if (delta < 0) nextPage();
 

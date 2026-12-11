@@ -1,8 +1,8 @@
 package dev.azariadev.mei.gui.components;
 
 import dev.azariadev.mei.Config;
-import dev.azariadev.mei.gui.elements.Widget;
-import dev.azariadev.mei.gui.elements.WithTooltip;
+import dev.azariadev.mei.api.gui.RenderContext;
+import dev.azariadev.mei.api.gui.Widget;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.port.P;
@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class InfoPanelTab extends Widget implements WithTooltip {
+public class InfoPanelTab extends Widget {
   public static final int TAB_TEX_LEFT_X = 9;
   public static final int TAB_TEX_CENTER_X = 13;
   public static final int TAB_TEX_RIGHT_X = 14;
@@ -73,9 +73,7 @@ public class InfoPanelTab extends Widget implements WithTooltip {
   }
 
   @Override
-  protected void renderWidget (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
-  ) {
+  protected void renderWidget (GuiGraphics g, RenderContext ctx) {
     int leftX = TAB_TEX_LEFT_X;
     int centerX = TAB_TEX_CENTER_X;
     int rightX = TAB_TEX_RIGHT_X;

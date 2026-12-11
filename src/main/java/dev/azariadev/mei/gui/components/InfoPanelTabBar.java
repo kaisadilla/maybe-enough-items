@@ -1,9 +1,9 @@
 package dev.azariadev.mei.gui.components;
 
-import dev.azariadev.mei.gui.elements.Box;
+import dev.azariadev.mei.api.gui.Box;
+import dev.azariadev.mei.api.gui.Renderable;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.types.Rect;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import org.jspecify.annotations.Nullable;
 
@@ -50,7 +50,7 @@ public class InfoPanelTabBar extends Box {
   }
 
   @Override
-  public List<? extends GuiEventListener> children () {
+  public List<? extends GuiEventListener> eventListeners () {
     return _tabs;
   }
 

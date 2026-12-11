@@ -88,6 +88,10 @@ public record Rect (
     return new Rect(left, top, right, bottom + amount);
   }
 
+  public Rect translate (int x, int y) {
+    return new Rect(left + x, top + y, right + x, bottom + y);
+  }
+
   /**
    * Returns a new Rect with the same size, but with its topleft at (0, 0).
    * @return

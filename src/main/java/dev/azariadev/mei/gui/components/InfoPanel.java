@@ -21,7 +21,7 @@ import java.util.Map;
 
 public class InfoPanel
   extends AbstractContainerEventHandler
-  implements Renderable, GuiEventListener, NarratableEntry
+  implements Renderable, NarratableEntry
 {
   // TODO: Move to resource pack.
   public static final int PANEL_LEFT_X = 0;

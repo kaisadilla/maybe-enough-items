@@ -1,23 +1,23 @@
 package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
+import dev.azariadev.mei.api.gui.Renderable;
+import dev.azariadev.mei.api.gui.Viewport;
 import dev.azariadev.mei.atlas.AtlasTab;
-import dev.azariadev.mei.gui.elements.Viewport;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.Math2;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-public class TabContainer extends Viewport {
+public class ItemAtlasTabContainer extends Viewport {
   private List<AtlasTab> _data = List.of();
   private int _activeTabIdx = 0;
 
-  private List<Tab> _tabs = new ArrayList<>();
+  private List<ItemAtlasTab> _tabs = new ArrayList<>();
   private IntConsumer _onSelectTab;
 
   /**
@@ -25,7 +25,7 @@ public class TabContainer extends Viewport {
    */
   private int _totalHeight = 0;
 
-  public TabContainer (IntConsumer onSelectTab) {
+  public ItemAtlasTabContainer (IntConsumer onSelectTab) {
     _onSelectTab = onSelectTab;
   }
 
@@ -58,12 +58,12 @@ public class TabContainer extends Viewport {
   }
 
   @Override
-  public List<? extends GuiEventListener> children () {
+  public List<? extends Renderable> renderables () {
     return _tabs;
   }
 
   @Override
-  public List<? extends Renderable> renderables () {
+  public List<? extends GuiEventListener> eventListeners () {
     return _tabs;
   }
 

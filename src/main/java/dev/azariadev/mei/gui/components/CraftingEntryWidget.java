@@ -1,13 +1,11 @@
 package dev.azariadev.mei.gui.components;
 
-import dev.azariadev.mei.gui.elements.Box;
-import dev.azariadev.mei.gui.elements.Widget;
+import dev.azariadev.mei.api.gui.Box;
+import dev.azariadev.mei.api.gui.Renderable;
 import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.types.Vec2;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -31,10 +29,12 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
   private static final int CRAFTING_OUTPUT_TOPLEFT_X = 97 + 3;
   private static final int CRAFTING_OUTPUT_TOPLEFT_Y = 21 + 3;
 
+  private final Renderable _bg;
   private final List<MeiSlot> _inputSlots;
   private final MeiSlot _outputSlot;
 
-  private final List<Widget> _children;
+  private final List<Renderable> _renderables;
+  private final List<GuiEventListener> _listeners;
 
   private static final ResourceLocation TEX_BG =
     ResourceLocation.fromNamespaceAndPath(
@@ -44,35 +44,32 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
   public CraftingEntryWidget (Rect bounds, CraftingRecipe recipe) {
     super(bounds);
 
+    _bg = (g, ctx) -> GuiDraw.drawTexture(g, TEX_BG, bounds().fromZero());
     _inputSlots = buildInputSlots(recipe);
     _outputSlot = buildOutputSlot(recipe);
 
-    List<Widget> children = new ArrayList<>(_inputSlots.size() + 1);
+    List<Renderable> children = new ArrayList<>(_inputSlots.size() + 1);
+    children.add(_bg);
     children.addAll(_inputSlots);
     children.add(_outputSlot);
 
-    _children = List.copyOf(children);
-  }
+    List<GuiEventListener> listeners = new ArrayList<>(_inputSlots.size() + 1);
+    listeners.addAll(_inputSlots);
+    listeners.add(_outputSlot);
 
-  @Override
-  public void render (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
-  ) {
-    renderInside(g, mouseX, mouseY, (localX, localY) -> {
-      GuiDraw.drawTexture(g, TEX_BG, bounds().fromZero());
-    });
 
-    super.render(g, mouseX, mouseY, partialTick);
+    _renderables = List.copyOf(children);
+    _listeners = List.copyOf(listeners);
   }
 
   @Override
   public List<? extends Renderable> renderables () {
-    return _children;
+    return _renderables;
   }
 
   @Override
-  public List<? extends GuiEventListener> children () {
-    return _children;
+  public List<? extends GuiEventListener> eventListeners () {
+    return _listeners;
   }
 
   private static ItemStack getDisplayStack (Ingredient ingredient) {

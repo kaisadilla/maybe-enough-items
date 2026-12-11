@@ -1,4 +1,4 @@
-package dev.azariadev.mei.gui.elements;
+package dev.azariadev.mei.api.gui;
 
 import dev.azariadev.mei.port.GuiDraw;
 import net.minecraft.client.Minecraft;
@@ -35,9 +35,7 @@ public class CenteredString extends VisualElement {
   }
 
   @Override
-  public void render (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
-  ) {
+  public void render (GuiGraphics g, RenderContext ctx) {
     if (_string == null) return;
 
     if (_backgroundCol != 0x00000000) {
