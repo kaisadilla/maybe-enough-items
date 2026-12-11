@@ -28,8 +28,8 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
   // TODO: Derive this from CraftingEntry?
   private static final int CRAFTING_GRID_TOPLEFT_X = 6;
   private static final int CRAFTING_GRID_TOPLEFT_Y = 6;
-  private static final int CRAFTING_OUTPUT_TOPLEFT_X = 97 + 4;
-  private static final int CRAFTING_OUTPUT_TOPLEFT_Y = 21 + 4;
+  private static final int CRAFTING_OUTPUT_TOPLEFT_X = 97 + 3;
+  private static final int CRAFTING_OUTPUT_TOPLEFT_Y = 21 + 3;
 
   private final List<MeiSlot> _inputSlots;
   private final MeiSlot _outputSlot;
@@ -81,19 +81,6 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
     return alts.length == 0 ? ItemStack.EMPTY : alts[0].copy();
   }
 
-  private MeiSlot buildOutputSlot (CraftingRecipe recipe) {
-    var topLeft = new Vec2(
-      CRAFTING_OUTPUT_TOPLEFT_X, CRAFTING_OUTPUT_TOPLEFT_Y
-    );
-
-    var lvl = Minecraft.getInstance().level;
-    if (lvl == null) return MeiSlot.empty(topLeft);
-
-    var out = recipe.getResultItem(lvl.registryAccess());
-
-    return new MeiSlot(topLeft, out);
-  }
-
   private List<MeiSlot> buildInputSlots (CraftingRecipe recipe) {
     var ingredients = recipe.getIngredients();
     var inputSlots = new ArrayList<MeiSlot>();
@@ -125,8 +112,8 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
 
           inputSlots.add(new MeiSlot(
             new Vec2(
-              CRAFTING_GRID_TOPLEFT_X + (col * 18) + 1,
-              CRAFTING_GRID_TOPLEFT_Y + (row * 18) + 1
+              CRAFTING_GRID_TOPLEFT_X + (col * 18),
+              CRAFTING_GRID_TOPLEFT_Y + (row * 18)
             ),
             stack
           ));
@@ -143,8 +130,8 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
 
         inputSlots.add(new MeiSlot(
           new Vec2(
-            CRAFTING_GRID_TOPLEFT_X + ((i % 3) * 18) + 1,
-            CRAFTING_GRID_TOPLEFT_Y + ((i / 3) * 18) + 1
+            CRAFTING_GRID_TOPLEFT_X + ((i % 3) * 18),
+            CRAFTING_GRID_TOPLEFT_Y + ((i / 3) * 18)
           ),
           stack
         ));
@@ -152,5 +139,18 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
     }
 
     return List.copyOf(inputSlots);
+  }
+
+  private MeiSlot buildOutputSlot (CraftingRecipe recipe) {
+    var topLeft = new Vec2(
+      CRAFTING_OUTPUT_TOPLEFT_X, CRAFTING_OUTPUT_TOPLEFT_Y
+    );
+
+    var lvl = Minecraft.getInstance().level;
+    if (lvl == null) return MeiSlot.empty(topLeft);
+
+    var out = recipe.getResultItem(lvl.registryAccess());
+
+    return new MeiSlot(topLeft, out);
   }
 }

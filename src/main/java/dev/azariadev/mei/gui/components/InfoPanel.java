@@ -139,6 +139,11 @@ public class InfoPanel
   }
 
   @Override
+  public boolean isMouseOver (double x, double y) {
+    return _bounds.contains(x, y);
+  }
+
+  @Override
   public List<? extends GuiEventListener> children () {
     return _containers.isEmpty()
       ? List.of(_tabBar)

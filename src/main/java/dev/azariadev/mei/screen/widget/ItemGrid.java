@@ -327,18 +327,16 @@ public class ItemGrid extends Box {
       }
 
       if (stack != null) {
-        var recipes = Mei.provider().getEntries(stack, LookupMode.USING); // TODO: Change
+        var entries = Mei.provider().getEntries(stack, LookupMode.USING); // TODO: Change
 
-        if (!recipes.isEmpty()) {
+        if (!entries.isEmpty()) {
           var screen = Minecraft.getInstance().screen;
 
-          if (screen instanceof InfoScreen recipeScreen) {
-            recipeScreen.update(recipes);
+          if (screen instanceof InfoScreen infoScreen) {
+            infoScreen.update(entries);
           }
           else {
-            Minecraft.getInstance().setScreen(
-              new InfoScreen(screen, recipes)
-            );
+            Minecraft.getInstance().setScreen(new InfoScreen(screen, entries));
           }
         }
       }

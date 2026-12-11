@@ -54,7 +54,7 @@ public record Rect (
    * Returns a new Rect that is the result of applying the padding given to
    * all sides of this Rect.
    */
-  public Rect withPadding (int padding) {
+  public Rect shrinkBy (int padding) {
     return new Rect(
       left + padding, top + padding, right - padding, bottom - padding
     );

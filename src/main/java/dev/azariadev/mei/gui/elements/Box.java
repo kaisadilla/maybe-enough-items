@@ -56,13 +56,18 @@ public abstract class Box
       }
     });
 
-    renderInside(g, false, mouseX, mouseY, (localX, localY) -> {
-      for (var child : renderables()) {
-        if (child instanceof WithTooltip withTooltip) {
-          withTooltip.renderTooltip(g, localX, localY, partialTick);
+    int localMouseX = localX(mouseX);
+    int localMouseY = localY(mouseY);
+
+    for (var child : renderables()) {
+      if (child instanceof WithTooltip withTooltip) {
+        var tooltip = withTooltip.getTooltip(localMouseX, localMouseY);
+
+        if (!tooltip.isEmpty()) {
+          GuiDraw.renderTooltip(g, tooltip, mouseX, mouseY);
         }
       }
-    });
+    }
   }
 
   /**

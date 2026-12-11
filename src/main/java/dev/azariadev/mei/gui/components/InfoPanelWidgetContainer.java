@@ -98,6 +98,27 @@ public class InfoPanelWidgetContainer extends Box {
     return _listeners;
   }
 
+  @Override
+  public boolean isMouseOver (double x, double y) {
+    return bounds().contains((int)x, (int)y);
+  }
+
+  @Override
+  public boolean mouseScrolled (double x, double y, double delta) {
+    System.out.println("a");
+    if (!isMouseOver(x, y)) return false;
+    System.out.println("b");
+
+    if (super.mouseScrolled(x, y, delta)) return true;
+    System.out.println("c");
+
+    if (delta > 0) prevPage();
+    else if (delta < 0) nextPage();
+
+    // Consume the event, stopping its propagation.
+    return true;
+  }
+
   /**
    * Rebuilds the contents of _pages from _entries.
    */

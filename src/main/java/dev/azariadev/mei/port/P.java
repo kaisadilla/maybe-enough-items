@@ -1,8 +1,11 @@
 package dev.azariadev.mei.port;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 
@@ -31,5 +34,32 @@ public class P {
 
   public static ResourceLocation getId (Recipe<?> recipe) {
     return recipe.getId();
+  }
+
+  public static TooltipFlag getCurrentTooltipFlag () {
+    return Minecraft.getInstance().options.advancedItemTooltips
+      ? TooltipFlag.ADVANCED
+      : TooltipFlag.NORMAL;
+  }
+
+  /**
+   * Returns true if "advanced item tooltips" is currently enabled.
+   */
+  public static boolean showAdvancedItemTooltips () {
+    return Minecraft.getInstance().options.advancedItemTooltips;
+  }
+
+  /**
+   * Changes the component given to have the mod name style (blue and italic)
+   * and returns it.
+   */
+  public static MutableComponent withModNameStyle (MutableComponent component) {
+    return component.withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC);
+  }
+
+  public static MutableComponent withInternalNameStyle (
+    MutableComponent component
+  ) {
+    return component.withStyle(ChatFormatting.DARK_GRAY);
   }
 }

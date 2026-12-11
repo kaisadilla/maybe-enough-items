@@ -43,8 +43,6 @@ public class ItemSlot extends AbstractWidget {
   protected void renderWidget (
     GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
-    if (isHovered) GuiDraw.fill(g, _box, ItemAtlas.ITEM_GRID_HOVER_BG_COL);
-
     if (_entry instanceof GridEntry.Item itemEntry) {
       var stack = itemEntry.item().getStack();
 
@@ -71,6 +69,8 @@ public class ItemSlot extends AbstractWidget {
       }
     }
     else throw new UnreachableError(GridEntry.class);
+
+    if (isHovered) GuiDraw.fill(g, _box, ItemAtlas.ITEM_GRID_HOVER_BG_COL, 400);
   }
 
   public void renderTooltip (
@@ -80,7 +80,7 @@ public class ItemSlot extends AbstractWidget {
 
     if (_entry instanceof GridEntry.Item it) {
       g.renderTooltip(
-        Minecraft.getInstance().font, it.item().getStack(), mouseX, mouseY
+        Minecraft.getInstance().font, it.item().getStack(), (int)Minecraft.getInstance().mouseHandler.xpos(), (int)Minecraft.getInstance().mouseHandler.ypos()
       );
     }
     else if (_entry instanceof GridEntry.GroupItem groupIt) {

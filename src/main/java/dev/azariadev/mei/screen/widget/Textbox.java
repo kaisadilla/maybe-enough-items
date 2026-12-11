@@ -36,7 +36,7 @@ public class Textbox extends EditBox {
 
     GuiDraw.fill(g, _box, 0xff000000);
     super.renderWidget(g, mouseX, mouseY, partialTick);
-    GuiDraw.drawSquare(g, _box.withPadding(1), borderColor, 1);
+    GuiDraw.drawSquare(g, _box.shrinkBy(1), borderColor, 1);
   }
 
   @Override

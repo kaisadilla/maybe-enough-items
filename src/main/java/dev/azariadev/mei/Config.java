@@ -82,15 +82,25 @@ public class Config {
       "tab bar.")
     .defineInRange("tab-bar-cell-columns", 3, 1, Integer.MAX_VALUE);
 
+  private static final BooleanValue DISPLAY_MODS_IN_TOOLTIPS = BUILDER
+    .comment(
+      " If true, tooltips will display the mod the element belongs to."
+    )
+    .define("display-mods-in-tooltips", true);
+
+
   public static final ForgeConfigSpec SPEC = BUILDER.build();
 
   private static boolean _useAssetTabs = false;
   private static boolean _overrideCreativeTabs = false;
   private static @Nullable List<ResourceLocation> _tabs = null;
   private static boolean _addRestTab = true;
+
   private static int _atlasColumns = 9;
   private static TabBarStyle _tabBarStyle = TabBarStyle.LIST;
   private static int _tabBarCellColumns = 3;
+
+  private static boolean _displayModsInTooltips = true;
 
   public static boolean useAssetTabs () {
     return _useAssetTabs;
@@ -120,6 +130,10 @@ public class Config {
     return _tabBarCellColumns;
   }
 
+  public static boolean displayModsInTooltips () {
+    return _displayModsInTooltips;
+  }
+
   @SubscribeEvent
   static void onLoad (final ModConfigEvent event) {
     var tabs = TABS.get().stream()
@@ -134,6 +148,7 @@ public class Config {
     _atlasColumns = ATLAS_COLUMNS.get();
     _tabBarStyle = TabBarStyle.parse(TAB_BAR_STYLE.get());
     _tabBarCellColumns = TAB_BAR_CELL_COLUMNS.get();
+    _displayModsInTooltips = DISPLAY_MODS_IN_TOOLTIPS.get();
   }
 
   private static boolean validateTabName (final Object obj) {

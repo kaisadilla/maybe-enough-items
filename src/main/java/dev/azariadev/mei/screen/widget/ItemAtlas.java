@@ -39,7 +39,7 @@ public class ItemAtlas
 
   public static final int ITEM_GRID_ODD_BG_COL = 0x2c8d8d8d; // = 0x2c3d3d3d;
   public static final int ITEM_GRID_EVEN_BG_COL = 0x203d3d3d; // = 0x2c8d8d8d;
-  public static final int ITEM_GRID_HOVER_BG_COL = 0x40ffffff;
+  public static final int ITEM_GRID_HOVER_BG_COL = 0x80ffffff;
 
   public static final int ITEM_GRID_GROUP_BG_COL = 0x30ffffff;
   public static final int ITEM_GRID_GROUP_BORDER_COL = 0x40ffffff;
@@ -107,7 +107,7 @@ public class ItemAtlas
       space.right(),
       space.bottom()
     );
-    var itemPanelInnerRect = itemPanelRect.withPadding(ITEM_PANEL_PADDING);
+    var itemPanelInnerRect = itemPanelRect.shrinkBy(ITEM_PANEL_PADDING);
 
     var tabsRect = getTabBarRect(space, itemPanelRect.left());
 

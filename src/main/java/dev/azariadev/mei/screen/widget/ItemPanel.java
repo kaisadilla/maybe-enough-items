@@ -27,7 +27,7 @@ public class ItemPanel
    */
   private int _activePageIdx = 0;
 
-  private Rect _box = Rect.EMPTY;
+  private Rect _bounds = Rect.EMPTY;
   private List<GridEntry> _entries = List.of();
 
   private final PageNavbar _pageNavbar = new PageNavbar();
@@ -75,7 +75,7 @@ public class ItemPanel
   }
 
   public void moveTo (Rect box) {
-    _box = box;
+    _bounds = box;
 
     var navbarRect = new Rect(
       box.left(),
@@ -122,7 +122,7 @@ public class ItemPanel
 
   @Override
   public boolean isMouseOver (double x, double y) {
-    return _box.contains((int)x, (int)y);
+    return _bounds.contains((int)x, (int)y);
   }
 
   @Override
