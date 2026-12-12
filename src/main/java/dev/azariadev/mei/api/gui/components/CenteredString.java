@@ -1,6 +1,6 @@
-package dev.azariadev.mei.api.gui;
+package dev.azariadev.mei.api.gui.components;
 
-import dev.azariadev.mei.port.GuiDraw;
+import dev.azariadev.mei.api.gui.GuiDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

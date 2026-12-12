@@ -1,4 +1,4 @@
-package dev.azariadev.mei.api.gui;
+package dev.azariadev.mei.api.gui.components;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

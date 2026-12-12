@@ -1,6 +1,6 @@
 package dev.azariadev.mei.screen.widget;
 
-import dev.azariadev.mei.api.gui.Widget;
+import dev.azariadev.mei.api.gui.components.Widget;
 import dev.azariadev.mei.atlas.AtlasTab;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.gui.narration.NarrationElementOutput;

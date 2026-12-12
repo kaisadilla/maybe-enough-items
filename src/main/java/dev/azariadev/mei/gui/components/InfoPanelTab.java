@@ -1,10 +1,10 @@
 package dev.azariadev.mei.gui.components;
 
 import dev.azariadev.mei.Config;
-import dev.azariadev.mei.api.gui.RenderContext;
-import dev.azariadev.mei.api.gui.Widget;
+import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.components.RenderContext;
+import dev.azariadev.mei.api.gui.components.Widget;
 import dev.azariadev.mei.info.InfoCategory;
-import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.port.P;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.ChatFormatting;

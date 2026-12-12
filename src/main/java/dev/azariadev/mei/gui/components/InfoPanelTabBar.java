@@ -1,7 +1,7 @@
 package dev.azariadev.mei.gui.components;
 
-import dev.azariadev.mei.api.gui.Box;
-import dev.azariadev.mei.api.gui.Renderable;
+import dev.azariadev.mei.api.gui.components.Box;
+import dev.azariadev.mei.api.gui.components.Renderable;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.gui.components.events.GuiEventListener;

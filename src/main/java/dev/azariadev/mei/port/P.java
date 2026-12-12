@@ -2,6 +2,7 @@ package dev.azariadev.mei.port;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
@@ -61,5 +62,36 @@ public class P {
     MutableComponent component
   ) {
     return component.withStyle(ChatFormatting.DARK_GRAY);
+  }
+
+  /**
+   * Changes the component given to have the style of hotkey information (these
+   * are things like "Ctrl to show more" or "Alt+Click to collapse").
+   * @param component
+   * @return
+   */
+  public static MutableComponent withHotkeyInfoStyle (
+    MutableComponent component
+  ) {
+    return component
+      .withStyle(ChatFormatting.ITALIC)
+      .withStyle(ChatFormatting.GRAY);
+  }
+
+  public static MutableComponent componentFromId (
+    ResourceLocation id, String type
+  ) {
+    return Component.translatable(id.toLanguageKey(type));
+  }
+
+  /**
+   * Given a component, returns a copy of it that has its styling removed.
+   */
+  public static Component unstyled (Component styled) {
+    var unstyled = Component.empty();
+    
+    styled.toFlatList().forEach(unstyled::append);
+    
+    return unstyled;
   }
 }

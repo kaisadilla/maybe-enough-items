@@ -1,8 +1,8 @@
 package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
-import dev.azariadev.mei.api.gui.Renderable;
-import dev.azariadev.mei.api.gui.Viewport;
+import dev.azariadev.mei.api.gui.components.Renderable;
+import dev.azariadev.mei.api.gui.components.Viewport;
 import dev.azariadev.mei.atlas.AtlasTab;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.util.Math2;

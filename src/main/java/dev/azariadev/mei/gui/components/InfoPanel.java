@@ -1,9 +1,9 @@
 package dev.azariadev.mei.gui.components;
 
 import dev.azariadev.mei.api.Mei;
+import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.info.InfoEntry;
-import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.port.P;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.gui.GuiGraphics;

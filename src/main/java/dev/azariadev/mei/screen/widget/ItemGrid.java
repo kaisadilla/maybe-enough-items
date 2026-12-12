@@ -1,21 +1,16 @@
 package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.Config;
-import dev.azariadev.mei.api.Mei;
 import dev.azariadev.mei.api.exceptions.UnreachableError;
-import dev.azariadev.mei.api.gui.Box;
-import dev.azariadev.mei.api.gui.Renderable;
-import dev.azariadev.mei.gui.components.MeiSlot;
-import dev.azariadev.mei.port.GuiDraw;
-import dev.azariadev.mei.screen.InfoScreen;
-import dev.azariadev.mei.types.LookupMode;
+import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.components.*;
+import dev.azariadev.mei.port.P;
 import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.util.Helpers;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +26,7 @@ public class ItemGrid extends Box {
   private @Nullable IntConsumer _collapseGroupHandler = null;
 
 
-  private final List<ItemSlot> _slotInfo = new ArrayList<>();
+  private final List<SlotInfo> _slotInfo = new ArrayList<>();
   private final List<MeiSlot> _slots = new ArrayList<>();
   private final List<Renderable> _background = new ArrayList<>();
 
@@ -62,15 +57,11 @@ public class ItemGrid extends Box {
       int itemX = col * ItemAtlas.SLOT_SIZE;
       int itemY = row * ItemAtlas.SLOT_SIZE;
 
-      _slotInfo.add(new ItemSlot(
+      _slotInfo.add(new SlotInfo(
         new Rect(
-          itemX,
-          itemY,
-          itemX + ItemAtlas.SLOT_SIZE,
-          itemY + ItemAtlas.SLOT_SIZE
+          itemX, itemY, itemX + ItemAtlas.SLOT_SIZE, itemY + ItemAtlas.SLOT_SIZE
         ),
-        entry,
-        () -> handleClickSlot(entry)
+        entry
       ));
     }
 
@@ -86,20 +77,20 @@ public class ItemGrid extends Box {
     _slots.clear();
 
     for (int row = 0; row < _rows; row++) {
-      final int y = row * ItemAtlas.SLOT_SIZE;
-
       for (int col = 0; col < _columns; col++) {
-        final int x = col * ItemAtlas.SLOT_SIZE;
-
-        var slot = getSlotAt(col, row);
+        var slot = getSlotInfoAt(col, row);
         if (slot == null) continue;
 
         _slots.add(slot.buildMeiSlot(
           idx -> {
-            if (_expandGroupHandler != null) _expandGroupHandler.accept(idx);
+            if (_expandGroupHandler != null) {
+              _expandGroupHandler.accept(idx);
+            }
           },
           idx -> {
-            if (_collapseGroupHandler != null) _collapseGroupHandler.accept(idx);
+            if (_collapseGroupHandler != null) {
+              _collapseGroupHandler.accept(idx);
+            }
           }
         ));
       }
@@ -186,7 +177,7 @@ public class ItemGrid extends Box {
       for (int col = 0; col < _columns; col++) {
         final int x = col * ItemAtlas.SLOT_SIZE;
 
-        var slot = getSlotAt(col, row);
+        var slot = getSlotInfoAt(col, row);
 
         // Slots that are empty or belong to independent items.
         if (slot == null || slot.getEntry() instanceof GridEntry.Item) {
@@ -318,52 +309,85 @@ public class ItemGrid extends Box {
     return _renderables;
   }
 
-  private @Nullable ItemSlot getSlotAt (int col, int row) {
+  private @Nullable SlotInfo getSlotInfoAt (int col, int row) {
     int idx = (row * _columns) + col;
     if (idx >= _slotInfo.size()) return null;
 
     return _slotInfo.get(idx);
   }
 
-  private void handleClickSlot (GridEntry entry) {
-    if (Screen.hasAltDown()) {
-      if (entry instanceof GridEntry.CollapsedGroup collapsed) {
-        Helpers.playClickSound();
-        if (_expandGroupHandler != null) {
-          _expandGroupHandler.accept(collapsed.groupIndex());
-        }
-      }
-      else if (entry instanceof GridEntry.GroupItem groupItem) {
-        Helpers.playClickSound();
-        if (_collapseGroupHandler != null) {
-          _collapseGroupHandler.accept(groupItem.groupIndex());
-        }
-      }
+  private class SlotInfo {
+    private Rect _bounds;
+    private GridEntry _entry;
+
+    public SlotInfo (Rect box, GridEntry entry) {
+      _bounds = box;
+      _entry = entry;
     }
-    else {
-      @Nullable ItemStack stack = null;
 
-      if (entry instanceof GridEntry.Item it) {
-        stack = it.item().getStack();
+    public GridEntry getEntry () {
+      return _entry;
+    }
+
+    public MeiSlot buildMeiSlot (
+      IntConsumer expandHandler, IntConsumer collapseHandler
+    ) {
+      MeiSlot slot;
+
+      if (_entry instanceof GridEntry.Item itemEntry) {
+        var stack = itemEntry.item().getStack();
+
+        slot = new ItemMeiSlot(_bounds, stack);
       }
-      else if (entry instanceof GridEntry.GroupItem it) {
-        stack = it.item().getStack();
-      }
+      else if (_entry instanceof GridEntry.GroupItem groupItemEntry) {
+        var stack = groupItemEntry.item().getStack();
 
-      if (stack != null) {
-        var entries = Mei.provider().getEntries(stack, LookupMode.USING); // TODO: Change
+        slot = new ItemMeiSlot(_bounds, stack);
 
-        if (!entries.isEmpty()) {
-          var screen = Minecraft.getInstance().screen;
-
-          if (screen instanceof InfoScreen infoScreen) {
-            infoScreen.update(entries);
+        slot.setClickHandler(btn -> {
+          if (Screen.hasAltDown() && btn == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            collapseHandler.accept(groupItemEntry.groupIndex());
+            return true;
           }
-          else {
-            Minecraft.getInstance().setScreen(new InfoScreen(screen, entries));
-          }
-        }
+
+          return false;
+        });
+
+        slot.setTooltipSupplier(() -> {
+          var tooltip = slot.getDefaultTooltip();
+
+          tooltip.add(Component.empty());
+          tooltip.add(P.withHotkeyInfoStyle(
+            Component.translatable("mei.item_atlas.groups.collapse_tooltip")
+          ));
+
+          return tooltip;
+        });
       }
+      else if (_entry instanceof GridEntry.CollapsedGroup group) {
+        slot = new AtlasGroupMeiSlot(_bounds, group.group());
+
+        slot.setClickHandler(btn -> {
+          if (Screen.hasAltDown() && btn == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            expandHandler.accept(group.groupIndex());
+            return true;
+          }
+
+          return false;
+        });
+
+        slot.setTooltipSupplier(() -> List.of(
+          Component.translatable("mei.item_atlas.group.TODO"),
+          P.withHotkeyInfoStyle(Component.translatable(
+            "mei.item_atlas.groups.expand_tooltip",
+            group.group().items().size()
+          ))
+        ));
+      }
+      else throw new UnreachableError(GridEntry.class);
+
+      slot.setBackgroundPadding(0);
+      return slot;
     }
   }
 }

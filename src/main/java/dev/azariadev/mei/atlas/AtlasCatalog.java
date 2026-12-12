@@ -7,6 +7,7 @@ import dev.azariadev.mei.assets.DataException;
 import dev.azariadev.mei.assets.MeiAssets;
 import dev.azariadev.mei.events.AtlasCatalogUpdateEvent;
 import dev.azariadev.mei.events.MeiAssetsUpdateEvent;
+import dev.azariadev.mei.port.P;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -151,7 +152,7 @@ public class AtlasCatalog {
 
       var creativeIcon = tab.getIconItem();
 
-      var name = tab.getDisplayName();
+      var name = P.unstyled(tab.getDisplayName());
       var icon = creativeIcon == null
         ? DEFAULT_TAB_ICON
         : AtlasItem.from(creativeIcon).orElse(DEFAULT_TAB_ICON);

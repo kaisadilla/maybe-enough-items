@@ -1,6 +1,6 @@
-package dev.azariadev.mei.api.gui;
+package dev.azariadev.mei.api.gui.components;
 
-import dev.azariadev.mei.port.GuiDraw;
+import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

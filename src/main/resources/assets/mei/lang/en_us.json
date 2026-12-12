@@ -1,4 +1,6 @@
 {
+  "mei.groups.base_stone_overworld": "Base stone (Overworld)",
+
   "mei.item_atlas.page": "Page %1$s of %2$s",
   "mei.item_atlas.search": "Search the atlas...",
   "mei.item_atlas.search_hint": "Search the atlas...",

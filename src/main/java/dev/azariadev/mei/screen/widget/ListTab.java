@@ -1,8 +1,8 @@
 package dev.azariadev.mei.screen.widget;
 
-import dev.azariadev.mei.api.gui.RenderContext;
+import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.components.RenderContext;
 import dev.azariadev.mei.atlas.AtlasTab;
-import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

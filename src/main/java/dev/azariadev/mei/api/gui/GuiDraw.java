@@ -1,4 +1,4 @@
-package dev.azariadev.mei.port;
+package dev.azariadev.mei.api.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.azariadev.mei.types.Rect;

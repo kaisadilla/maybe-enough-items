@@ -1,4 +1,4 @@
-package dev.azariadev.mei.api.gui;
+package dev.azariadev.mei.api.gui.components;
 
 public abstract class Viewport extends Box {
   private int _scrollX = 0;

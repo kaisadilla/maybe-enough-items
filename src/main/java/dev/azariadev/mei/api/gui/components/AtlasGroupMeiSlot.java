@@ -1,0 +1,69 @@
+package dev.azariadev.mei.api.gui.components;
+
+import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.atlas.AtlasGroup;
+import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.types.Vec2;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class AtlasGroupMeiSlot extends MeiSlot {
+  public static final int ITEM_SIZE = 16;
+
+  private final AtlasGroup _group;
+
+  private int _x = 0;
+  private int _y = 0;
+
+  public AtlasGroupMeiSlot (Rect bounds, AtlasGroup group) {
+    super(bounds, group.displayName());
+
+    _group = group;
+
+    recalculateGroupOffsets();
+  }
+
+  public AtlasGroupMeiSlot (Vec2 topLeft, AtlasGroup group) {
+    this(topLeft.asTopLeft(ITEM_SIZE + 2, ITEM_SIZE + 2), group);
+  }
+
+  @Override
+  public void moveTo (Rect bounds) {
+    super.moveTo(bounds);
+
+    recalculateGroupOffsets();
+  }
+
+  @Override
+  public List<Component> getDefaultTooltip () {
+    var tooltip = new ArrayList<Component>();
+
+    tooltip.add(_group.displayName());
+
+    return tooltip;
+  }
+
+  @Override
+  protected void renderContent (GuiGraphics g, RenderContext ctx) {
+    if (_group.items().size() > 1) {
+      var it = _group.items().get(1);
+      GuiDraw.renderItem(g, it.getStack(), _x + 1, _y - 1);
+    }
+
+    if (!_group.items().isEmpty()) {
+      var it = _group.items().get(0);
+
+      GuiDraw.withZ(g, 200, () -> {
+        GuiDraw.renderItem(g, it.getStack(), _x - 1, _y + 1);
+      });
+    }
+  }
+
+  private void recalculateGroupOffsets () {
+    _x = bounds().left() + (bounds().width() - ITEM_SIZE) / 2;
+    _y = bounds().top() + (bounds().height() - ITEM_SIZE) / 2;
+  }
+}

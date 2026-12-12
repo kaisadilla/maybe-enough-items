@@ -1,6 +1,6 @@
 package dev.azariadev.mei.gui.elements;
 
-import dev.azariadev.mei.port.GuiDraw;
+import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.types.IntBiConsumer;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.gui.GuiGraphics;

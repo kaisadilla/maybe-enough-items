@@ -1,8 +1,10 @@
 package dev.azariadev.mei.gui.components;
 
-import dev.azariadev.mei.api.gui.Box;
-import dev.azariadev.mei.api.gui.Renderable;
-import dev.azariadev.mei.port.GuiDraw;
+import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.components.Box;
+import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
+import dev.azariadev.mei.api.gui.components.MeiSlot;
+import dev.azariadev.mei.api.gui.components.Renderable;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.types.Vec2;
 import net.minecraft.client.Minecraft;
@@ -107,7 +109,7 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
             }
           }
 
-          inputSlots.add(new MeiSlot(
+          inputSlots.add(new ItemMeiSlot(
             new Vec2(
               CRAFTING_GRID_TOPLEFT_X + (col * 18),
               CRAFTING_GRID_TOPLEFT_Y + (row * 18)
@@ -123,7 +125,7 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
           ? getDisplayStack(ingredients.get(i))
           : ItemStack.EMPTY;
 
-        inputSlots.add(new MeiSlot(
+        inputSlots.add(new ItemMeiSlot(
           new Vec2(
             CRAFTING_GRID_TOPLEFT_X + ((i % 3) * 18),
             CRAFTING_GRID_TOPLEFT_Y + ((i / 3) * 18)
@@ -146,6 +148,6 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
 
     var out = recipe.getResultItem(lvl.registryAccess());
 
-    return new MeiSlot(topLeft, out);
+    return new ItemMeiSlot(topLeft, out);
   }
 }

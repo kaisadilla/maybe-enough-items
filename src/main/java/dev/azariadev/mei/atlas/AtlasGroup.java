@@ -4,7 +4,9 @@ import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.assets.DataException;
 import dev.azariadev.mei.assets.GroupAsset;
 import dev.azariadev.mei.assets.GroupMember;
+import dev.azariadev.mei.port.P;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,8 +28,10 @@ public final class AtlasGroup {
 
   private final AtlasItem _icon;
   private volatile List<AtlasItem> _items = List.of();
+  private Component _displayName;
 
-  private AtlasGroup (AtlasItem icon) {
+  private AtlasGroup (Component displayName, AtlasItem icon) {
+    _displayName = displayName;
     _icon = icon;
   }
 
@@ -39,12 +43,16 @@ public final class AtlasGroup {
     return _items;
   }
 
+  public Component displayName () {
+    return _displayName;
+  }
+
   /**
    * Builds an AtlasTab from the information contained in the definition given.
    */
   public static AtlasGroup from (GroupAsset def) throws DataException {
     var icon = AtlasItem.from(def.icon());
-    var atlas = new AtlasGroup(icon);
+    var atlas = new AtlasGroup(P.componentFromId(def.id(), "mei.groups"), icon);
     atlas.rebuildItemArray(def.members());
 
     return atlas;

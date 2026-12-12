@@ -1,9 +1,9 @@
 package dev.azariadev.mei.screen.widget;
 
-import dev.azariadev.mei.api.gui.Box;
-import dev.azariadev.mei.api.gui.Button;
-import dev.azariadev.mei.api.gui.CenteredString;
-import dev.azariadev.mei.api.gui.Renderable;
+import dev.azariadev.mei.api.gui.components.Box;
+import dev.azariadev.mei.api.gui.components.Button;
+import dev.azariadev.mei.api.gui.components.CenteredString;
+import dev.azariadev.mei.api.gui.components.Renderable;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
