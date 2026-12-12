@@ -82,9 +82,10 @@ public abstract class Box
     if (_hideOverflow) GuiDraw.enableScissor(g, _bounds);
 
     try {
-      GuiDraw.withTranslation(g, _bounds.left(), _bounds.top(), () -> {
+      renderRelative(g, () -> {
         for (var r : renderables()) {
           r.render(g, childrenCtx);
+          g.flush();
         }
       });
     }
@@ -108,9 +109,9 @@ public abstract class Box
   }
 
   protected void renderRelative (
-    GuiGraphics g, RenderContext ctx, Runnable callback
+    GuiGraphics g, Runnable callback
   ) {
-    // TODO: Implement
+    GuiDraw.withTranslation(g, _bounds.left(), _bounds.top(), callback);
   }
 
   @Override

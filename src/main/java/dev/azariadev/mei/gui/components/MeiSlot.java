@@ -22,17 +22,24 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntPredicate;
+import java.util.function.Supplier;
 
 public class MeiSlot extends Widget {
-  public static final int ITEM_HOVER_COL = 0x80ffffff;
-
   public static final int ITEM_SIZE = 16;
 
   private final ItemStack _stack;
   private final @Nullable Component _modName;
+
+  private int _backgroundPadding = 1;
+  private int _hoverBackgroundCol = 0x80ffffff;
+  private Supplier<List<Component>> _itemTooltipSupplier =
+    () -> getDefaultItemTooltip();
+
+  private IntPredicate _onClick = btn -> false;
+
   private int _x;
   private int _y;
-
   private int _lastMouseBtn = -1;
 
   public MeiSlot (Rect bounds, ItemStack stack) {
@@ -57,6 +64,56 @@ public class MeiSlot extends Widget {
     return new MeiSlot(topLeft, ItemStack.EMPTY);
   }
 
+  /**
+   * Sets the padding between the bounds of the slot and the background
+   * rendered inside it. This controls, for example, the size of the background
+   * square rendered when you hover over the slot without changing the slot's
+   * actual size.
+   * @param val
+   */
+  public void setBackgroundPadding (int val) {
+    _backgroundPadding = val;
+  }
+
+  public void setHoverBackgroundColor (int val) {
+    _hoverBackgroundCol = val;
+  }
+
+  /**
+   * Sets a custom function to provide the tooltip shown when hovering over this
+   * slot.
+   * @param supplier
+   */
+  public void setTooltipSupplier (Supplier<List<Component>> supplier) {
+    _itemTooltipSupplier = supplier;
+  }
+
+  /**
+   * Sets a function that triggers when the slot is clicked. If this handler
+   * returns true, the default click behavior for the slot is prevented.
+   * @param handler
+   */
+  public void setClickHandler (IntPredicate handler) {
+    _onClick = handler;
+  }
+
+  /**
+   * Returns the default tooltip for this slot's item.
+   * @return
+   */
+  public List<Component> getDefaultItemTooltip () {
+    var tooltip = new ArrayList<>(_stack.getTooltipLines(
+      Minecraft.getInstance().player,
+      P.getCurrentTooltipFlag()
+    ));
+
+    if (Config.displayModsInTooltips() && _modName != null) {
+      tooltip.add(_modName);
+    }
+
+    return tooltip;
+  }
+
   @Override
   public void moveTo (Rect bounds) {
     super.moveTo(bounds);
@@ -70,7 +127,9 @@ public class MeiSlot extends Widget {
     if (!_stack.isEmpty()) GuiDraw.renderItem(g, _stack, _x, _y);
 
     if (isHovered) {
-      GuiDraw.fill(g, bounds().shrinkBy(1), ITEM_HOVER_COL, 200);
+      GuiDraw.fill(
+        g, bounds().shrinkBy(_backgroundPadding), _hoverBackgroundCol, 200
+      );
     }
   }
 
@@ -83,7 +142,7 @@ public class MeiSlot extends Widget {
   public List<Component> getTooltip (int mouseX, int mouseY) {
     if (!isHovered || _stack.isEmpty()) return List.of();
 
-    return getItemTooltip();
+    return _itemTooltipSupplier.get();
   }
 
   @Override
@@ -97,6 +156,9 @@ public class MeiSlot extends Widget {
   @Override
   public void onClick (double x, double y) {
     if (_stack.isEmpty()) return;
+
+    // Run the click handler and, if it returns true, cancel default behavior.
+    if (_onClick.test(_lastMouseBtn)) return;
 
     List<InfoEntry> entries = switch (_lastMouseBtn) {
       case GLFW.GLFW_MOUSE_BUTTON_LEFT ->
@@ -122,19 +184,6 @@ public class MeiSlot extends Widget {
   protected boolean isValidClickButton (int btn) {
     return btn == GLFW.GLFW_MOUSE_BUTTON_LEFT
       || btn == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
-  }
-
-  private List<Component> getItemTooltip () {
-    var tooltip = new ArrayList<>(_stack.getTooltipLines(
-      Minecraft.getInstance().player,
-      P.getCurrentTooltipFlag()
-    ));
-
-    if (Config.displayModsInTooltips() && _modName != null) {
-      tooltip.add(_modName);
-    }
-
-    return tooltip;
   }
 
   private static @Nullable Component getModNameTooltip (ItemStack stack) {

@@ -118,8 +118,6 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
       }
     }
     else {
-      int slot = 0;
-
       for (int i = 0; i < 9; i++) {
         var stack = i < ingredients.size()
           ? getDisplayStack(ingredients.get(i))

@@ -1,5 +1,6 @@
 package dev.azariadev.mei.screen.widget;
 
+import dev.azariadev.mei.api.gui.Textbox;
 import dev.azariadev.mei.filter.Filter;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.ChatFormatting;

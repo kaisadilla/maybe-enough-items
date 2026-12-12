@@ -38,7 +38,7 @@ public class PageNavbarLine extends VisualElement {
 
   @Override
   public void render (GuiGraphics g, RenderContext ctx) {
-    if (_renderWithoutPages && _pages < 2) return;
+    if (!_renderWithoutPages && _pages < 2) return;
 
     GuiDraw.fill(g, bounds(), 0x20ffffff);
     _activePageLine.render(g, ctx);

@@ -1,6 +1,7 @@
 package dev.azariadev.mei.screen.widget;
 
 import dev.azariadev.mei.api.exceptions.UnreachableError;
+import dev.azariadev.mei.gui.components.MeiSlot;
 import dev.azariadev.mei.port.GuiDraw;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.ChatFormatting;
@@ -11,12 +12,15 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 public class ItemSlot extends AbstractWidget {
-  private Rect _box;
+  private Rect _bounds;
   private GridEntry _entry;
   private Runnable _onClick;
 
@@ -26,13 +30,13 @@ public class ItemSlot extends AbstractWidget {
       Component.translatable("TODO ")
     );
 
-    _box = box;
+    _bounds = box;
     _entry = entry;
     _onClick = onClick;
   }
 
   public Rect getBox () {
-    return _box;
+    return _bounds;
   }
 
   public GridEntry getEntry () {
@@ -46,31 +50,31 @@ public class ItemSlot extends AbstractWidget {
     if (_entry instanceof GridEntry.Item itemEntry) {
       var stack = itemEntry.item().getStack();
 
-      GuiDraw.renderItem(g, stack, _box.left() + 1, _box.top() + 1);
+      GuiDraw.renderItem(g, stack, _bounds.left() + 1, _bounds.top() + 1);
     }
     else if (_entry instanceof GridEntry.GroupItem groupItemEntry) {
       var stack = groupItemEntry.item().getStack();
 
       GuiDraw.renderItem(
-        g, stack, _box.left() + 1, _box.top() + 1
+        g, stack, _bounds.left() + 1, _bounds.top() + 1
       );
     }
     else if (_entry instanceof GridEntry.CollapsedGroup group) {
       var items = group.group().items();
       if (items.size() > 1) {
         GuiDraw.renderItem(
-          g, items.get(1).getStack(), _box.left() + 2, _box.top()
+          g, items.get(1).getStack(), _bounds.left() + 2, _bounds.top()
         );
       }
       if (!items.isEmpty()) {
         GuiDraw.withZ(g, 200, () -> GuiDraw.renderItem(
-          g, items.get(0).getStack(), _box.left(), _box.top() + 2
+          g, items.get(0).getStack(), _bounds.left(), _bounds.top() + 2
         ));
       }
     }
     else throw new UnreachableError(GridEntry.class);
 
-    if (isHovered) GuiDraw.fill(g, _box, ItemAtlas.ITEM_GRID_HOVER_BG_COL, 400);
+    if (isHovered) GuiDraw.fill(g, _bounds, ItemAtlas.ITEM_GRID_HOVER_BG_COL, 400);
   }
 
   public void renderTooltip (
@@ -90,6 +94,85 @@ public class ItemSlot extends AbstractWidget {
       renderCollapsedGroupTooltip(g, group, mouseX, mouseY);
     }
     else throw new UnreachableError(GridEntry.class);
+  }
+
+  public MeiSlot buildMeiSlot (
+    IntConsumer expandHandler, IntConsumer collapseHandler
+  ) {
+    MeiSlot slot;
+
+    if (_entry instanceof GridEntry.Item itemEntry) {
+      var stack = itemEntry.item().getStack();
+
+      slot = new MeiSlot(_bounds, stack);
+    }
+    else if (_entry instanceof GridEntry.GroupItem groupItemEntry) {
+      var stack = groupItemEntry.item().getStack();
+
+      slot = new MeiSlot(_bounds, stack);
+
+      slot.setClickHandler(btn -> {
+        if (Screen.hasAltDown() && btn == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+          collapseHandler.accept(groupItemEntry.groupIndex());
+          return true;
+        }
+
+        return false;
+      });
+
+      slot.setTooltipSupplier(() -> {
+        var tooltip = slot.getDefaultItemTooltip();
+
+        tooltip.add(Component.empty());
+        tooltip.add(
+          Component.translatable("mei.item_atlas.groups.collapse_tooltip")
+            .withStyle(ChatFormatting.ITALIC)
+            .withStyle(ChatFormatting.GRAY)
+        );
+
+        return tooltip;
+      });
+    }
+    else if (_entry instanceof GridEntry.CollapsedGroup group) {
+      var items = group.group().items();
+
+      slot = new MeiSlot(_bounds, items.isEmpty() ? ItemStack.EMPTY : items.get(0).getStack()); // TODO group slot.
+
+      slot.setClickHandler(btn -> {
+        if (Screen.hasAltDown() && btn == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+          expandHandler.accept(group.groupIndex());
+          return true;
+        }
+
+        return false;
+      });
+
+      slot.setTooltipSupplier(() -> List.of(
+        Component.translatable("mei.item_atlas.group.TODO"),
+        Component.translatable(
+            "mei.item_atlas.groups.expand_tooltip",
+            group.group().items().size()
+          )
+          .withStyle(ChatFormatting.ITALIC)
+          .withStyle(ChatFormatting.GRAY)
+      ));
+
+      //var items = group.group().items();
+      //if (items.size() > 1) {
+      //  GuiDraw.renderItem(
+      //    g, items.get(1).getStack(), _bounds.left() + 2, _bounds.top()
+      //  );
+      //}
+      //if (!items.isEmpty()) {
+      //  GuiDraw.withZ(g, 200, () -> GuiDraw.renderItem(
+      //    g, items.get(0).getStack(), _bounds.left(), _bounds.top() + 2
+      //  ));
+      //}
+    }
+    else throw new UnreachableError(GridEntry.class);
+
+    slot.setBackgroundPadding(0);
+    return slot;
   }
 
   @Override
