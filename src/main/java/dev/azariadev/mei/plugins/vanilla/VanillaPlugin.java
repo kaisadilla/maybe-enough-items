@@ -1,14 +1,16 @@
-package dev.azariadev.mei.vanilla;
+package dev.azariadev.mei.plugins.vanilla;
 
 import com.mojang.logging.LogUtils;
-import dev.azariadev.mei.api.MeiRegistry;
+import dev.azariadev.mei.api.MeiWritableRegistry;
 import dev.azariadev.mei.info.CraftingEntry;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.plugin.MeiPlugin;
 import dev.azariadev.mei.port.P;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.slf4j.Logger;
 
@@ -41,37 +43,51 @@ public class VanillaPlugin implements MeiPlugin {
   );
 
   @Override
-  public void register (MeiRegistry registry) {
+  public void registerConverters (MeiWritableRegistry registry, RegistryAccess access) {
+    registry.addIngredientConverter(
+      Ingredient.class, new IngredientConverter()
+    );
+  }
+
+  @Override
+  public void register (MeiWritableRegistry registry, RegistryAccess access) {
     registerCategories(registry);
-    registerRecipes(registry);
+    registerRecipes(registry, access);
     registerWorkstations(registry);
   }
 
-  private void registerCategories (MeiRegistry registry) {
+  private void registerCategories (MeiWritableRegistry registry) {
     registry.addInfoCategory(CRAFTING);
     registry.addInfoCategory(SMELTING);
     registry.addInfoCategory(BLASTING);
   }
 
-  private void registerRecipes (MeiRegistry registry) {
-    registerCraftingRecipes(registry);
+  private void registerRecipes (
+    MeiWritableRegistry registry, RegistryAccess access
+  ) {
+    registerCraftingRecipes(registry, access);
     registerSmeltingRecipes(registry);
     registerBlastingRecipes(registry);
   }
 
-  private void registerWorkstations (MeiRegistry registry) {
+  private void registerWorkstations (MeiWritableRegistry registry) {
     registry.addWorkstation(CRAFTING, new ItemStack(Items.CRAFTING_TABLE));
     registry.addWorkstation(SMELTING, new ItemStack(Items.FURNACE));
     registry.addWorkstation(BLASTING, new ItemStack(Items.BLAST_FURNACE));
   }
 
-  private void registerCraftingRecipes (MeiRegistry registry) {
+  private void registerCraftingRecipes (
+    MeiWritableRegistry registry, RegistryAccess access
+  ) {
     for (var recipe : P.getAllRecipesFor(RecipeType.CRAFTING)) {
       var id = P.getId(recipe);
 
       try {
         if (recipe.canCraftInDimensions(3, 3)) {
-          registry.addInfoEntry(new CraftingEntry(CRAFTING, id, recipe));
+          registry.addInfoEntry(new CraftingEntry(access, registry, recipe));
+        }
+        else {
+          LOGGER.warn("Ignored recipe '{}'.", id);
         }
       }
       catch (Throwable err) {
@@ -80,7 +96,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerSmeltingRecipes (MeiRegistry registry) {
+  private void registerSmeltingRecipes (MeiWritableRegistry registry) {
     for (var recipe : P.getAllRecipesFor(RecipeType.SMELTING)) {
       var id = P.getId(recipe);
 
@@ -93,7 +109,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerBlastingRecipes (MeiRegistry registry) {
+  private void registerBlastingRecipes (MeiWritableRegistry registry) {
     for (var recipe : P.getAllRecipesFor(RecipeType.BLASTING)) {
       var id = P.getId(recipe);
 

@@ -1,25 +1,57 @@
 package dev.azariadev.mei.registry;
 
-import dev.azariadev.mei.api.MeiProvider;
-import dev.azariadev.mei.api.MeiRegistry;
+import com.mojang.logging.LogUtils;
+import dev.azariadev.mei.api.MeiWritableRegistry;
+import dev.azariadev.mei.api.info.ItemStackResource;
+import dev.azariadev.mei.api.info.MeiResource;
+import dev.azariadev.mei.api.registry.MeiIngredientConverter;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.info.InfoEntry;
 import dev.azariadev.mei.types.LookupMode;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.apache.commons.lang3.NotImplementedException;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
-public class MeiRegistryImpl implements MeiRegistry, MeiProvider {
+public class MeiRegistryImpl implements MeiWritableRegistry {
+  private static final Logger LOGGER = LogUtils.getLogger();
+
   private final List<InfoCategory> _categories;
   private final List<InfoEntry> _entries;
   private final HashMap<InfoCategory, List<ItemStack>> _workstations;
+  private final HashMap<Class<? extends Ingredient>, MeiIngredientConverter<?>>
+    _ingredientConverters;
+
+  private final Map<ItemStackResource, List<InfoEntry>> _byInput =
+    new Object2ObjectOpenCustomHashMap<>(new ItemStackResource.HashStrategy());
+
+  private final Map<ItemStackResource, List<InfoEntry>> _byOutput =
+    new Object2ObjectOpenCustomHashMap<>(new ItemStackResource.HashStrategy());
 
   public MeiRegistryImpl () {
     _categories = new ArrayList<>();
     _entries = new ArrayList<>();
     _workstations = new HashMap<>();
+    _ingredientConverters = new HashMap<>();
+  }
+
+  @Override
+  public <T extends Ingredient> void addIngredientConverter (
+    Class<T> ingredientType, MeiIngredientConverter<T> converter
+  ) {
+    var old = _ingredientConverters.put(ingredientType, converter);
+    if (old == null) return;
+
+    LOGGER.info(
+      "{} replaced {} as the MeiIngredientConverter for {}.",
+      converter.getClass().getName(),
+      old.getClass().getName(),
+      ingredientType.getName()
+    );
   }
 
   @Override
@@ -41,7 +73,57 @@ public class MeiRegistryImpl implements MeiRegistry, MeiProvider {
 
   @Override
   public void bake () {
-    // TODO: Nothing for now.
+    _byInput.clear();
+    _byOutput.clear();
+
+    Map<InfoCategory, List<InfoEntry>> byCat = new HashMap<>();
+
+    for (var entry : _entries) {
+      var cat = entry.category();
+      byCat.computeIfAbsent(cat, c -> new ArrayList<>()).add(entry);
+    }
+
+    var byInput =
+      new Object2ObjectOpenCustomHashMap<ItemStackResource, Set<InfoEntry>>(
+        new ItemStackResource.HashStrategy()
+      );
+    var byOutput =
+      new Object2ObjectOpenCustomHashMap<ItemStackResource, Set<InfoEntry>>(
+        new ItemStackResource.HashStrategy()
+      );
+
+    for (var cat : _categories) {
+      var entries = byCat.get(cat);
+      if (entries == null) continue;
+
+      for (var entry : entries) {
+        for (var resource : entry.getInputs()) {
+          for (var stack : resource.getStacks()) {
+            byInput
+              .computeIfAbsent(stack.clone(), s -> new LinkedHashSet<>())
+              .add(entry);
+
+            System.out.println("Registered by input " + entry.id());
+          }
+        }
+
+        for (var resource : entry.getOutputs()) {
+          byOutput
+            .computeIfAbsent(
+              new ItemStackResource(resource), s -> new LinkedHashSet<>()
+            )
+            .add(entry);
+        }
+      }
+    }
+
+    for (var entry : byInput.object2ObjectEntrySet()) {
+      _byInput.put(entry.getKey(), List.copyOf(entry.getValue()));
+    }
+
+    for (var entry : byOutput.object2ObjectEntrySet()) {
+      _byOutput.put(entry.getKey(), List.copyOf(entry.getValue()));
+    }
   }
 
   @Override
@@ -50,32 +132,49 @@ public class MeiRegistryImpl implements MeiRegistry, MeiProvider {
   }
 
   @Override
-  public List<InfoEntry> getEntries (ItemStack item, LookupMode mode) {
-    // TODO: This is a quick dirty implementation, replaced with baked recipes.
+  public @Nullable MeiResource convert (Ingredient ingredient) {
+    if (ingredient instanceof MeiResource mi) return mi;
 
-    List<InfoEntry> entries = new ArrayList<>();
+    for (
+      Class<?> type = ingredient.getClass();
+      type != null && Ingredient.class.isAssignableFrom(type);
+      type = type.getSuperclass()
+    ) {
+      var conv = _ingredientConverters.get(type);
 
-    for (var entry : _entries) {
-      switch (mode) {
-        case PRODUCING -> {
-          var outputs = entry.getOutputs();
-
-          if (outputs.stream().anyMatch(it -> ItemStack.isSameItem(item, it))) {
-            entries.add(entry);
-          }
-        }
-        case USING -> {
-          var inputs = entry.getInputs();
-
-          if (inputs.stream().anyMatch(ing -> ing.test(item))) {
-            entries.add(entry);
-          }
-        }
-        case ABOUT -> {
-        }
+      if (conv != null) {
+        return convertWithoutWarning(
+          type.asSubclass(Ingredient.class), conv, ingredient
+        );
       }
     }
 
-    return entries;
+    return null;
+  }
+
+  /**
+   * The paradigm of boilerplate, a function that simply calls convert() while
+   * promising Java that the generic type of the converter matches the type of
+   * the ingredient we are feeding it. The kind of thing any decent type system
+   * could just express naturally.
+   */
+  private static <T extends Ingredient> MeiResource convertWithoutWarning (
+    Class<T> type, MeiIngredientConverter<?> converter, Ingredient ingredient
+  ) {
+    @SuppressWarnings("unchecked")
+    MeiIngredientConverter<T> conv = (MeiIngredientConverter<T>) converter;
+
+    return conv.convert(type.cast(ingredient));
+  }
+
+  @Override
+  public List<InfoEntry> getEntries (ItemStack item, LookupMode mode) {
+    var res = new ItemStackResource(item);
+
+    return switch (mode) {
+      case PRODUCING -> _byOutput.getOrDefault(res, List.of());
+      case USING -> _byInput.getOrDefault(res, List.of());
+      case ABOUT -> throw new NotImplementedException();
+    };
   }
 }

@@ -5,15 +5,14 @@ import dev.azariadev.mei.api.gui.components.Box;
 import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
 import dev.azariadev.mei.api.gui.components.MeiSlot;
 import dev.azariadev.mei.api.gui.components.Renderable;
+import dev.azariadev.mei.api.info.MeiResource;
+import dev.azariadev.mei.info.CraftingEntry;
 import dev.azariadev.mei.types.Rect;
 import dev.azariadev.mei.types.Vec2;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.crafting.IShapedRecipe;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,12 +42,12 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
       "mei", "textures/gui/info_crafting.png"
     );
 
-  public CraftingEntryWidget (Rect bounds, CraftingRecipe recipe) {
+  public CraftingEntryWidget (Rect bounds, CraftingEntry entry) {
     super(bounds);
 
     _bg = (g, ctx) -> GuiDraw.drawTexture(g, TEX_BG, bounds().fromZero());
-    _inputSlots = buildInputSlots(recipe);
-    _outputSlot = buildOutputSlot(recipe);
+    _inputSlots = buildInputSlots(entry);
+    _outputSlot = buildOutputSlot(entry);
 
     List<Renderable> children = new ArrayList<>(_inputSlots.size() + 1);
     children.add(_bg);
@@ -74,19 +73,19 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
     return _listeners;
   }
 
-  private static ItemStack getDisplayStack (Ingredient ingredient) {
-    var alts = ingredient.getItems();
+  private static ItemStack getDisplayStack (MeiResource resource) {
+    var alts = resource.getStacks();
 
-    return alts.length == 0 ? ItemStack.EMPTY : alts[0].copy();
+    return alts.isEmpty() ? ItemStack.EMPTY : alts.get(0).toVanillaStack();
   }
 
-  private List<MeiSlot> buildInputSlots (CraftingRecipe recipe) {
-    var ingredients = recipe.getIngredients();
+  private List<MeiSlot> buildInputSlots (CraftingEntry entry) {
+    var ingredients = entry.getInputs();
     var inputSlots = new ArrayList<MeiSlot>();
 
-    if (recipe instanceof IShapedRecipe<?> shaped) {
-      int width = shaped.getRecipeWidth();
-      int height = shaped.getRecipeHeight();
+    if (entry.shaped()) {
+      int width = entry.width();
+      int height = entry.height();
 
       int offsetX = (3 - width) / 2;
       int offsetY = (3 - height) / 2;
@@ -138,7 +137,7 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
     return List.copyOf(inputSlots);
   }
 
-  private MeiSlot buildOutputSlot (CraftingRecipe recipe) {
+  private MeiSlot buildOutputSlot (CraftingEntry entry) {
     var topLeft = new Vec2(
       CRAFTING_OUTPUT_TOPLEFT_X, CRAFTING_OUTPUT_TOPLEFT_Y
     );
@@ -146,8 +145,9 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
     var lvl = Minecraft.getInstance().level;
     if (lvl == null) return MeiSlot.empty(topLeft);
 
-    var out = recipe.getResultItem(lvl.registryAccess());
+    var out = entry.getOutputs();
+    var stack = out.isEmpty() ? ItemStack.EMPTY : out.get(0);
 
-    return new ItemMeiSlot(topLeft, out);
+    return new ItemMeiSlot(topLeft, stack);
   }
 }

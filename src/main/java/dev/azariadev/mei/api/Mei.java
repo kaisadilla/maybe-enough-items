@@ -8,13 +8,13 @@ import dev.azariadev.mei.registry.MeiRegistryImpl;
 public /*static*/ final class Mei {
   private Mei () {}
 
-  private static MeiProvider _provider = new MeiRegistryImpl();
+  private static MeiRegistry _registry = new MeiRegistryImpl();
 
-  public static MeiProvider provider () {
-    return _provider;
+  public static MeiRegistry registry () {
+    return _registry;
   }
 
-  public static void updateProvider (MeiProvider provider) {
-    _provider = provider;
+  public static void updateRegistry (MeiRegistry provider) {
+    _registry = provider;
   }
 }

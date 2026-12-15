@@ -1,10 +1,10 @@
 package dev.azariadev.mei.info;
 
+import dev.azariadev.mei.api.info.MeiResource;
 import dev.azariadev.mei.gui.components.EntryWidget;
 import dev.azariadev.mei.types.Rect;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ public interface InfoEntry {
   /**
    * A list of ingredients that participate in this entry as input.
    */
-  List<Ingredient> getInputs();
+  List<MeiResource> getInputs();
 
   /**
    * A list of item stacks produced by this entry.

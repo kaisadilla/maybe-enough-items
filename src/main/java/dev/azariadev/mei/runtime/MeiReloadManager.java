@@ -5,6 +5,7 @@ import dev.azariadev.mei.Main;
 import dev.azariadev.mei.api.Mei;
 import dev.azariadev.mei.plugin.MeiPluginManager;
 import dev.azariadev.mei.registry.MeiRegistryImpl;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RecipesUpdatedEvent;
@@ -32,6 +33,7 @@ public /*static*/ class MeiReloadManager {
   private static int _syncMask = 0;
 
   private static @Nullable RecipeManager _recipeMgr;
+  private static @Nullable RegistryAccess _registryAccess;
 
   @SubscribeEvent
   public static void onRecipesUpdated (RecipesUpdatedEvent evt) {
@@ -45,27 +47,44 @@ public /*static*/ class MeiReloadManager {
   public static void onTagsUpdated (TagsUpdatedEvent evt) {
     if (EffectiveSide.get().isServer()) return;
 
+    _registryAccess = evt.getRegistryAccess();
+
     _syncMask |= TAGS_UPDATED;
     tryRebuildRegistry();
   }
 
   private static void tryRebuildRegistry () {
     if (_syncMask != ALL_UPDATED) return;
-    if (_recipeMgr == null) return;
+    if (_recipeMgr == null || _registryAccess == null) return;
 
     _syncMask = 0;
 
-    rebuildRegistry(_recipeMgr);
+    rebuildRegistry(_recipeMgr, _registryAccess);
   }
 
-  private static void rebuildRegistry (RecipeManager mgr) {
+  private static void rebuildRegistry (
+    RecipeManager mgr, RegistryAccess access
+  ) {
     LOGGER.info("Rebuilding MEI registry.");
 
     var registry = new MeiRegistryImpl();
 
     for (var plugin : MeiPluginManager.getPlugins()) {
       try {
-        plugin.register(registry);
+        plugin.registerConverters(registry, access);
+      }
+      catch (Exception err) {
+        LOGGER.error(
+          "Failed to register converters for MEI plugin '{}'.",
+          plugin.getClass().getName(),
+          err
+        );
+      }
+    }
+
+    for (var plugin : MeiPluginManager.getPlugins()) {
+      try {
+        plugin.register(registry, access);
       }
       catch (Exception err) {
         LOGGER.error(
@@ -78,6 +97,6 @@ public /*static*/ class MeiReloadManager {
 
     registry.bake();
 
-    Mei.updateProvider(registry);
+    Mei.updateRegistry(registry);
   }
 }

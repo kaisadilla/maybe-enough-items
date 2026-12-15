@@ -1,29 +1,31 @@
 package dev.azariadev.mei.api;
 
+import dev.azariadev.mei.api.info.MeiResource;
 import dev.azariadev.mei.info.InfoCategory;
 import dev.azariadev.mei.info.InfoEntry;
+import dev.azariadev.mei.types.LookupMode;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 public interface MeiRegistry {
   /**
-   * Adds a category. Each category is a different tab in MEI's info panel.
+   * Returns all categories registered in the registry.
    */
-  void addInfoCategory (InfoCategory category);
+  List<InfoCategory> categories ();
 
   /**
-   * Adds a workstation associated to the category given. In MEI's info panel,
-   * that workstation will be shown in a horizontal bar below.
+   * Converts the ingredient given into a MeiIngredient, using registered
+   * converters.
    */
-  void addWorkstation (InfoCategory category, ItemStack workstation);
+  @Nullable MeiResource convert (Ingredient ingredient);
 
   /**
-   * Adds an info entry to MEI.
+   * Returns all entries related to the item stack given.
+   * @param item The item stack to use as a reference.
+   * @param mode The manner in which entries will be selected.
    */
-  void addInfoEntry (InfoEntry entry);
-
-  /**
-   * Computes additional info. This should be called after all available data
-   * has been added to the registry.
-   */
-  void bake ();
+  List<InfoEntry> getEntries (ItemStack item, LookupMode mode);
 }

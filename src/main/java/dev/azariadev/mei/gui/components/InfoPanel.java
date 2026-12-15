@@ -67,7 +67,7 @@ public class InfoPanel
         .add(entry);
     }
 
-    var categories = Mei.provider().categories().stream()
+    var categories = Mei.registry().categories().stream()
       .filter(cat -> !byCategory.getOrDefault(cat, List.of()).isEmpty())
       .toList();
 
