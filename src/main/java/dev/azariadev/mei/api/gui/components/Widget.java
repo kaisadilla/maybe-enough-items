@@ -1,6 +1,6 @@
 package dev.azariadev.mei.api.gui.components;
 
-import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;

@@ -1,11 +1,11 @@
 package dev.azariadev.mei;
 
 import com.mojang.logging.LogUtils;
-import dev.azariadev.mei.assets.MeiAssetLoader;
-import dev.azariadev.mei.atlas.AtlasCatalog;
-import dev.azariadev.mei.plugin.MeiPluginManager;
+import dev.azariadev.mei.mei.assets.MeiAssetLoader;
+import dev.azariadev.mei.mei.atlas.AtlasCatalog;
+import dev.azariadev.mei.mei.plugins.MeiPluginManager;
+import dev.azariadev.mei.mei.screen.MeiOverlay;
 import dev.azariadev.mei.plugins.vanilla.VanillaPlugin;
-import dev.azariadev.mei.screen.MeiOverlay;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.common.MinecraftForge;

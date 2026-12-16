@@ -1,9 +1,9 @@
 package dev.azariadev.mei.api;
 
+import dev.azariadev.mei.api.info.InfoCategory;
+import dev.azariadev.mei.api.info.InfoEntry;
 import dev.azariadev.mei.api.info.MeiResource;
-import dev.azariadev.mei.info.InfoCategory;
-import dev.azariadev.mei.info.InfoEntry;
-import dev.azariadev.mei.types.LookupMode;
+import dev.azariadev.mei.api.types.LookupMode;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jspecify.annotations.Nullable;

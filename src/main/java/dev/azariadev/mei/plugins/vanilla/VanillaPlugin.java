@@ -2,10 +2,10 @@ package dev.azariadev.mei.plugins.vanilla;
 
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.api.MeiWritableRegistry;
-import dev.azariadev.mei.info.CraftingEntry;
-import dev.azariadev.mei.info.InfoCategory;
-import dev.azariadev.mei.plugin.MeiPlugin;
-import dev.azariadev.mei.port.P;
+import dev.azariadev.mei.api.info.InfoCategory;
+import dev.azariadev.mei.api.plugins.MeiPlugin;
+import dev.azariadev.mei.api.port.P;
+import dev.azariadev.mei.plugins.vanilla.info.CraftingEntry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;

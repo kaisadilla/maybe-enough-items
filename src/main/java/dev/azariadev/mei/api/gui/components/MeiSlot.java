@@ -1,8 +1,8 @@
 package dev.azariadev.mei.api.gui.components;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
-import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.types.Vec2;
+import dev.azariadev.mei.api.types.Rect;
+import dev.azariadev.mei.api.types.Vec2;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;

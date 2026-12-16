@@ -1,7 +1,7 @@
 package dev.azariadev.mei.api.gui.components;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
-import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -10,6 +10,13 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
+/**
+ * An extensible class to draw to the screen. Box defines a rectangle in the
+ * screen that considers "its area", then draws its elements relative to that
+ * rectangle (optionally hiding overflow). Box also passes down GUI events to
+ * its children and decides whether a tooltip should be shown. Boxes can handle
+ * any Renderable, including other Boxes.
+ */
 public abstract class Box
   extends AbstractContainerEventHandler
   implements net.minecraft.client.gui.components.Renderable, Renderable
@@ -85,7 +92,7 @@ public abstract class Box
       renderRelative(g, () -> {
         for (var r : renderables()) {
           r.render(g, childrenCtx);
-          g.flush();
+          //g.flush();
         }
       });
     }

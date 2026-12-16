@@ -1,9 +1,9 @@
 package dev.azariadev.mei.api.gui.components;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
-import dev.azariadev.mei.atlas.AtlasGroup;
-import dev.azariadev.mei.types.Rect;
-import dev.azariadev.mei.types.Vec2;
+import dev.azariadev.mei.api.types.Rect;
+import dev.azariadev.mei.api.types.Vec2;
+import dev.azariadev.mei.mei.atlas.AtlasGroup;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 

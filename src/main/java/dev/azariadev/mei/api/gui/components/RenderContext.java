@@ -1,6 +1,6 @@
 package dev.azariadev.mei.api.gui.components;
 
-import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.api.types.Rect;
 
 /**
  * @param screenMouseX The absolute x position of the mouse.

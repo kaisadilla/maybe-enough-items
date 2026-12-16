@@ -1,8 +1,8 @@
 package dev.azariadev.mei.api;
 
+import dev.azariadev.mei.api.info.InfoCategory;
+import dev.azariadev.mei.api.info.InfoEntry;
 import dev.azariadev.mei.api.registry.MeiIngredientConverter;
-import dev.azariadev.mei.info.InfoCategory;
-import dev.azariadev.mei.info.InfoEntry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 

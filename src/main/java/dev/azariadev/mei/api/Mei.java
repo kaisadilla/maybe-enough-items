@@ -1,9 +1,9 @@
 package dev.azariadev.mei.api;
 
-import dev.azariadev.mei.registry.MeiRegistryImpl;
+import dev.azariadev.mei.mei.registry.MeiRegistryImpl;
 
 /**
- * The central container for Mei resources.
+ * The central namespace for MEI's publicly available data.
  */
 public /*static*/ final class Mei {
   private Mei () {}
@@ -14,7 +14,11 @@ public /*static*/ final class Mei {
     return _registry;
   }
 
-  public static void updateRegistry (MeiRegistry provider) {
-    _registry = provider;
+  /**
+   * Replaces the current MEI registry with the one provided. This method is
+   * designed to be used by MeiReloadManager. No one else is expected to use it.
+   */
+  public static void updateRegistry (MeiRegistry registry) {
+    _registry = registry;
   }
 }

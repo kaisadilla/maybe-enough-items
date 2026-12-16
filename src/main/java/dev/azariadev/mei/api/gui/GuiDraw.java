@@ -1,7 +1,7 @@
 package dev.azariadev.mei.api.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

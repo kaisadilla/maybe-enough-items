@@ -9,6 +9,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * Represents a regular Minecraft item stack, with its item type, NBT data and
+ * amount.
+ */
 public class ItemStackResource implements MeiResource {
   private final @Nullable Item _item;
   private final @Nullable CompoundTag _nbt;
@@ -43,7 +47,7 @@ public class ItemStackResource implements MeiResource {
   }
 
   @Override
-  public ItemStackResource clone () {
+  public ItemStackResource copy () {
     return new ItemStackResource(_item, _nbt, _amount);
   }
 

@@ -5,10 +5,15 @@ import net.minecraft.world.item.ItemStack;
 import javax.annotation.Nullable;
 import java.util.List;
 
+/**
+ * A MeiResource represents a resource of any type. MeiResources are the basic
+ * unit of MEI's info system. An example of a MeiResource is an ingredient in
+ * a vanilla's recipe.
+ */
 public interface MeiResource {
   MeiResource EMPTY = new ItemStackResource(null, null, 1);
 
-  MeiResource clone ();
+  MeiResource copy ();
 
   /**
    * Returns all different stacks that represent variations of this ingredient.

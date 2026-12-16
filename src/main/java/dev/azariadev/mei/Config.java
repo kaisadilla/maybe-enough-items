@@ -1,6 +1,6 @@
 package dev.azariadev.mei;
 
-import dev.azariadev.mei.types.TabBarStyle;
+import dev.azariadev.mei.api.types.TabBarStyle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;

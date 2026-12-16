@@ -1,10 +1,10 @@
 package dev.azariadev.mei.api.gui.components;
 
-import dev.azariadev.mei.types.Rect;
+import dev.azariadev.mei.api.types.Rect;
 
 /**
  * A VisualElement is a Renderable class that has defined bounds and can be
- * moved without having to make a new instance.
+ * moved without having to make a new instance of it.
  */
 public abstract class VisualElement implements Renderable {
   private Rect _bounds;
