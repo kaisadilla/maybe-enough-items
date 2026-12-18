@@ -4,6 +4,7 @@ import dev.azariadev.mei.Config;
 import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.api.gui.components.RenderContext;
 import dev.azariadev.mei.api.gui.components.Widget;
+import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.info.InfoCategory;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
@@ -106,10 +107,10 @@ public class InfoPanelTab extends Widget {
   }
 
   @Override
-  public List<Component> getTooltip (int mouseX, int mouseY) {
-    if (!isHovered) return List.of();
+  public MeiTooltip getTooltip (int mouseX, int mouseY) {
+    if (!isHovered) return MeiTooltip.EMPTY;
 
-    return _tooltip;
+    return MeiTooltip.simple(_tooltip);
   }
 
   @Override

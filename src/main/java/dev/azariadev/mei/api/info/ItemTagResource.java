@@ -1,9 +1,12 @@
 package dev.azariadev.mei.api.info;
 
+import dev.azariadev.mei.api.gui.components.MeiSlot;
+import dev.azariadev.mei.api.gui.components.TagMeiSlot;
+import dev.azariadev.mei.api.port.P;
+import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -15,17 +18,9 @@ public class ItemTagResource implements MeiResource {
   public ItemTagResource (TagKey<Item> tag) {
     _tag = tag;
 
-    var registryTags = ForgeRegistries.ITEMS.tags();
-    if (registryTags == null) {
-      _items = List.of();
-    }
-    else {
-      _items = registryTags
-        .getTag(tag)
-        .stream()
-        .map(it -> new ItemStackResource(it, null, 1))
-        .toList();
-    }
+    _items = P.getItemsFromItemTag(tag).stream()
+      .map(it -> new ItemStackResource(it, null, 1))
+      .toList();
   }
 
   private ItemTagResource (TagKey<Item> tag, List<ItemStackResource> items) {
@@ -51,10 +46,13 @@ public class ItemTagResource implements MeiResource {
 
   @Override
   public boolean test (@Nullable ItemStack stack) {
-    for (var it : _items) {
-      if (it.test(stack)) return true;
-    }
+    return stack != null
+      && !stack.isEmpty()
+      && stack.is(_tag);
+  }
 
-    return false;
+  @Override
+  public MeiSlot buildMeiSlot (Rect bounds) {
+    return new TagMeiSlot(bounds, _tag);
   }
 }

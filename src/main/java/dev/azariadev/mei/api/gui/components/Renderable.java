@@ -1,9 +1,7 @@
 package dev.azariadev.mei.api.gui.components;
 
+import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-
-import java.util.List;
 
 public interface Renderable {
   /**
@@ -20,7 +18,7 @@ public interface Renderable {
    * @param mouseX The position of the mouse relative to this component.
    * @param mouseY The position of the mouse relative to this component.
    */
-  default List<Component> getTooltip (int mouseX, int mouseY) {
-    return List.of();
+  default MeiTooltip getTooltip (int mouseX, int mouseY) {
+    return MeiTooltip.EMPTY;
   }
 }

@@ -1,5 +1,8 @@
 package dev.azariadev.mei.api.info;
 
+import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
+import dev.azariadev.mei.api.gui.components.MeiSlot;
+import dev.azariadev.mei.api.types.Rect;
 import it.unimi.dsi.fastutil.Hash;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
@@ -79,6 +82,11 @@ public class ItemStackResource implements MeiResource {
     if (isEmpty()) return false;
 
     return _item == stack.getItem();
+  }
+
+  @Override
+  public MeiSlot buildMeiSlot (Rect bounds) {
+    return new ItemMeiSlot(bounds, toVanillaStack());
   }
 
   /**

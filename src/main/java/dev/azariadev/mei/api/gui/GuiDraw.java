@@ -1,13 +1,18 @@
 package dev.azariadev.mei.api.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.datafixers.util.Either;
 import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +22,8 @@ import java.util.Optional;
  */
 public final /*static*/ class GuiDraw {
   private GuiDraw () {}
+
+  private static final int MAX_TOOLTIP_TEXT_WIDTH = 200;
 
   /**
    * Applies the callback given at the z-index given.
@@ -171,6 +178,22 @@ public final /*static*/ class GuiDraw {
 
   public static void renderTooltip (
     GuiGraphics g,
+    List<Component> tooltip,
+    TooltipComponent extraComponent,
+    int mouseX,
+    int mouseY
+  ) {
+    g.renderTooltip(
+      Minecraft.getInstance().font,
+      tooltip,
+      Optional.of(extraComponent),
+      mouseX,
+      mouseY
+    );
+  }
+
+  public static void renderTooltip (
+    GuiGraphics g,
     ItemStack stack,
     int mouseX,
     int mouseY
@@ -180,6 +203,37 @@ public final /*static*/ class GuiDraw {
       stack,
       mouseX,
       mouseY
+    );
+  }
+
+  public static void renderComplexTooltip (
+    GuiGraphics g,
+    List<Either<Component, TooltipComponent>> elements,
+    int mouseX,
+    int mouseY
+  ) {
+    var font = Minecraft.getInstance().font;
+
+    List<ClientTooltipComponent> components = new ArrayList<>();
+
+    for (var element : elements) {
+      element.ifLeft(txt -> font.split(txt, MAX_TOOLTIP_TEXT_WIDTH).stream()
+        .map(ClientTooltipComponent::create)
+        .forEach(components::add)
+      );
+
+      element.ifRight(
+        comp -> components.add(ClientTooltipComponent.create(comp))
+      );
+    }
+
+    if (components.isEmpty()) return;
+
+    g.renderTooltipInternal(
+      font,
+      components,
+      mouseX, mouseY,
+      DefaultTooltipPositioner.INSTANCE
     );
   }
 

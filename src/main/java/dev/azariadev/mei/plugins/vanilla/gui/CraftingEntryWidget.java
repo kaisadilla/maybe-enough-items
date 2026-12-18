@@ -3,6 +3,7 @@ package dev.azariadev.mei.plugins.vanilla.gui;
 import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.api.gui.components.*;
 import dev.azariadev.mei.api.info.MeiResource;
+import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
 import dev.azariadev.mei.plugins.vanilla.info.CraftingEntry;
@@ -35,9 +36,7 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
   private final List<GuiEventListener> _listeners;
 
   private static final ResourceLocation TEX_BG =
-    ResourceLocation.fromNamespaceAndPath(
-      "mei", "textures/gui/info_crafting.png"
-    );
+    P.getId("mei", "textures/gui/info_crafting.png");
 
   public CraftingEntryWidget (Rect bounds, CraftingEntry entry) {
     super(bounds);
@@ -70,12 +69,6 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
     return _listeners;
   }
 
-  private static ItemStack getDisplayStack (MeiResource resource) {
-    var alts = resource.getStacks();
-
-    return alts.isEmpty() ? ItemStack.EMPTY : alts.get(0).toVanillaStack();
-  }
-
   private List<MeiSlot> buildInputSlots (CraftingEntry entry) {
     var ingredients = entry.getInputs();
     var inputSlots = new ArrayList<MeiSlot>();
@@ -92,7 +85,7 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
           int recipeCol = col - offsetX;
           int recipeRow = row - offsetY;
 
-          var stack = ItemStack.EMPTY;
+          var res = MeiResource.EMPTY;
 
           if (
             recipeCol >= 0 && recipeCol < width
@@ -101,33 +94,27 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
             int idx = recipeRow * width + recipeCol;
 
             if (idx < ingredients.size()) {
-              stack = getDisplayStack(ingredients.get(idx));
+              res = ingredients.get(idx);
             }
           }
 
-          inputSlots.add(new ItemMeiSlot(
-            new Vec2(
-              CRAFTING_GRID_TOPLEFT_X + (col * 18),
-              CRAFTING_GRID_TOPLEFT_Y + (row * 18)
-            ),
-            stack
-          ));
+          inputSlots.add(res.buildMeiSlot(new Vec2(
+            CRAFTING_GRID_TOPLEFT_X + (col * 18),
+            CRAFTING_GRID_TOPLEFT_Y + (row * 18)
+          )));
         }
       }
     }
     else {
       for (int i = 0; i < 9; i++) {
-        var stack = i < ingredients.size()
-          ? getDisplayStack(ingredients.get(i))
-          : ItemStack.EMPTY;
+        var res = i < ingredients.size()
+          ? ingredients.get(i)
+          : MeiResource.EMPTY;
 
-        inputSlots.add(new ItemMeiSlot(
-          new Vec2(
-            CRAFTING_GRID_TOPLEFT_X + ((i % 3) * 18),
-            CRAFTING_GRID_TOPLEFT_Y + ((i / 3) * 18)
-          ),
-          stack
-        ));
+        inputSlots.add(res.buildMeiSlot(new Vec2(
+          CRAFTING_GRID_TOPLEFT_X + ((i % 3) * 18),
+          CRAFTING_GRID_TOPLEFT_Y + ((i / 3) * 18)
+        )));
       }
     }
 

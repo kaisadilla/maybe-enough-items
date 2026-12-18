@@ -1,11 +1,11 @@
 package dev.azariadev.mei.api.gui.components;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -78,7 +78,7 @@ public abstract class Box
     var tooltip = getTooltip(mouseX, mouseY);
 
     if (!tooltip.isEmpty()) {
-      GuiDraw.renderTooltip(g, tooltip, mouseX, mouseY);
+      tooltip.draw(g, mouseX, mouseY, partialTick);
     }
   }
 
@@ -92,7 +92,6 @@ public abstract class Box
       renderRelative(g, () -> {
         for (var r : renderables()) {
           r.render(g, childrenCtx);
-          //g.flush();
         }
       });
     }
@@ -102,7 +101,7 @@ public abstract class Box
   }
 
   @Override
-  public List<Component> getTooltip (int mouseX, int mouseY) {
+  public MeiTooltip getTooltip (int mouseX, int mouseY) {
     var localMouseX = localX(mouseX);
     var localMouseY = localY(mouseY);
 
@@ -112,7 +111,7 @@ public abstract class Box
       if (!tooltip.isEmpty()) return tooltip;
     }
 
-    return List.of();
+    return MeiTooltip.EMPTY;
   }
 
   protected void renderRelative (

@@ -1,6 +1,7 @@
 package dev.azariadev.mei.api.gui.components;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,16 +11,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.List;
 import java.util.function.IntPredicate;
 import java.util.function.Supplier;
 
 public abstract class MeiSlot extends Widget {
+  public static final int ITEM_SIZE = 16;
+
   private int _backgroundPadding = 1;
   private int _hoverBackgroundCol = 0x80ffffff;
   private boolean _disableClickSound = false;
 
-  private Supplier<List<Component>> _tooltipSupplier =
+  private Supplier<MeiTooltip> _tooltipSupplier =
     () -> getDefaultTooltip();
 
   private IntPredicate _onClick = btn -> false;
@@ -59,7 +61,7 @@ public abstract class MeiSlot extends Widget {
    * Sets a custom function to provide the tooltip shown when hovering over this
    * slot.
    */
-  public void setTooltipSupplier (Supplier<List<Component>> supplier) {
+  public void setTooltipSupplier (Supplier<MeiTooltip> supplier) {
     _tooltipSupplier = supplier;
   }
 
@@ -81,7 +83,7 @@ public abstract class MeiSlot extends Widget {
   /**
    * Returns the default tooltip for this slot.
    */
-  public abstract List<Component> getDefaultTooltip();
+  public abstract MeiTooltip getDefaultTooltip();
 
   /**
    * Renders this slot's content. This is called during the process of rendering
@@ -113,8 +115,8 @@ public abstract class MeiSlot extends Widget {
   }
 
   @Override
-  public List<Component> getTooltip (int mouseX, int mouseY) {
-    if (!isHovered || isEmpty()) return List.of();
+  public MeiTooltip getTooltip (int mouseX, int mouseY) {
+    if (!isHovered || isEmpty()) return MeiTooltip.EMPTY;
 
     return _tooltipSupplier.get();
   }

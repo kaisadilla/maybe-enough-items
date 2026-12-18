@@ -1,5 +1,6 @@
 package dev.azariadev.mei.mei.gui.elements;
 
+import dev.azariadev.mei.api.gui.components.FilterTextbox;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.mei.filter.Filter;
 import net.minecraft.client.Minecraft;

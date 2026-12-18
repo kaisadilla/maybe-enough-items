@@ -4,6 +4,7 @@ import dev.azariadev.mei.Config;
 import dev.azariadev.mei.api.exceptions.UnreachableError;
 import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.api.gui.components.*;
+import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.client.gui.GuiGraphics;
@@ -387,12 +388,14 @@ public class ItemGrid extends Box {
           return false;
         });
 
-        slot.setTooltipSupplier(() -> List.of(
-          Component.translatable("mei.item_atlas.group.TODO"),
-          P.withHotkeyInfoStyle(Component.translatable(
-            "mei.item_atlas.groups.expand_tooltip",
-            group.group().items().size()
-          ))
+        slot.setTooltipSupplier(() -> MeiTooltip.simple(
+          List.of(
+            Component.translatable("mei.item_atlas.group.TODO"),
+            P.withHotkeyInfoStyle(Component.translatable(
+              "mei.item_atlas.groups.expand_tooltip",
+              group.group().items().size()
+            ))
+          )
         ));
       }
       else throw new UnreachableError(GridEntry.class);

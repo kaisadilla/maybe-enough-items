@@ -1,6 +1,7 @@
 package dev.azariadev.mei.api.gui.components;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
 import dev.azariadev.mei.mei.atlas.AtlasGroup;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class AtlasGroupMeiSlot extends MeiSlot {
   public static final int ITEM_SIZE = 16;
@@ -38,12 +38,11 @@ public class AtlasGroupMeiSlot extends MeiSlot {
   }
 
   @Override
-  public List<Component> getDefaultTooltip () {
+  public MeiTooltip getDefaultTooltip () {
     var tooltip = new ArrayList<Component>();
-
     tooltip.add(_group.displayName());
 
-    return tooltip;
+    return MeiTooltip.simple(tooltip);
   }
 
   @Override

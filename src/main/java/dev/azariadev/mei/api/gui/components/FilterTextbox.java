@@ -1,6 +1,5 @@
-package dev.azariadev.mei.mei.gui.elements;
+package dev.azariadev.mei.api.gui.components;
 
-import dev.azariadev.mei.api.gui.components.Textbox;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.mei.filter.Filter;
 import net.minecraft.ChatFormatting;

@@ -5,10 +5,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -50,6 +56,7 @@ public class P {
     return Minecraft.getInstance().options.advancedItemTooltips;
   }
 
+  // region Component formatting
   /**
    * Changes the component given to have the mod name style (blue and italic)
    * and returns it.
@@ -58,10 +65,18 @@ public class P {
     return component.withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC);
   }
 
+  /**
+   * Changes the component given to have the style of internal ids (dark gray)
+   * and returns it.
+   */
   public static MutableComponent withInternalNameStyle (
     MutableComponent component
   ) {
     return component.withStyle(ChatFormatting.DARK_GRAY);
+  }
+
+  public static MutableComponent withTagStyle (MutableComponent component) {
+    return component.withStyle(ChatFormatting.GOLD);
   }
 
   /**
@@ -77,11 +92,28 @@ public class P {
       .withStyle(ChatFormatting.ITALIC)
       .withStyle(ChatFormatting.GRAY);
   }
+  // endregion Component formatting
 
+  /**
+   * Returns a component containing the localized name that belongs to the id
+   * given.
+   * @param type A prefix to append to the language key.
+   */
   public static MutableComponent componentFromId (
     ResourceLocation id, String type
   ) {
-    return Component.translatable(id.toLanguageKey(type));
+    return Component.translatable(
+      id.toLanguageKey(type).replace('/', '.')
+    );
+  }
+
+  /**
+   * Returns the display name for the item tag given.
+   */
+  public static MutableComponent getItemTagDisplayName (TagKey<Item> tagKey) {
+    return Component.translatable(
+      tagKey.location().toLanguageKey("tag.item").replace('/', '.')
+    );
   }
 
   /**
@@ -94,4 +126,49 @@ public class P {
     
     return unstyled;
   }
+
+  /**
+   * Given a tag, returns the list of items currently contained by that tag.
+   */
+  public static List<Item> getItemsFromItemTag (TagKey<Item> tag) {
+    var registryTags = ForgeRegistries.ITEMS.tags();
+    if (registryTags == null) return List.of();
+
+    return registryTags
+      .getTag(tag)
+      .stream()
+      .toList();
+  }
+
+  // region Get mod name.
+
+  /**
+   * Returns the display name, formatted, of the mod the item belongs to.
+   */
+  public static @Nullable Component getModName (ItemStack stack) {
+    var modId = stack.getItem().getCreatorModId(stack);
+    if (modId == null) return null;
+
+    var modName = ModList.get()
+      .getModContainerById(modId)
+      .map(c -> c.getModInfo().getDisplayName())
+      .orElse(modId);
+
+    return P.withModNameStyle(Component.literal(modName));
+  }
+
+  /**
+   * Returns the display name, formatted, of the mod the tag belongs to.
+   */
+  public static MutableComponent getModName (TagKey<?> tag) {
+    var ns = tag.location().getNamespace();
+
+    var modName = ModList.get()
+      .getModContainerById(ns)
+      .map(c -> c.getModInfo().getDisplayName())
+      .orElse(ns);
+
+    return P.withModNameStyle(Component.literal(modName));
+  }
+  // endregion Get mod name.
 }

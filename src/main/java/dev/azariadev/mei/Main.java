@@ -1,6 +1,8 @@
 package dev.azariadev.mei;
 
 import com.mojang.logging.LogUtils;
+import dev.azariadev.mei.api.gui.tooltip.ClientItemGridTooltip;
+import dev.azariadev.mei.api.gui.tooltip.ItemGridTooltip;
 import dev.azariadev.mei.mei.assets.MeiAssetLoader;
 import dev.azariadev.mei.mei.atlas.AtlasCatalog;
 import dev.azariadev.mei.mei.plugins.MeiPluginManager;
@@ -8,6 +10,7 @@ import dev.azariadev.mei.mei.screen.MeiOverlay;
 import dev.azariadev.mei.plugins.vanilla.VanillaPlugin;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.BusBuilder;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -55,6 +58,13 @@ public class Main {
       LOGGER.debug("Registering reload listeners.");
 
       evt.registerReloadListener(new MeiAssetLoader());
+    }
+
+    @SubscribeEvent
+    public static void onRegisterTooltipFactories (
+      RegisterClientTooltipComponentFactoriesEvent evt
+    ) {
+      evt.register(ItemGridTooltip.class, ClientItemGridTooltip::new);
     }
   }
 }

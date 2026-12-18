@@ -3,6 +3,7 @@ package dev.azariadev.mei.api.gui.components;
 import dev.azariadev.mei.Config;
 import dev.azariadev.mei.api.Mei;
 import dev.azariadev.mei.api.gui.GuiDraw;
+import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.info.InfoEntry;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.LookupMode;
@@ -13,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.ModList;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ItemMeiSlot extends MeiSlot {
-  public static final int ITEM_SIZE = 16;
 
   private final ItemStack _stack;
   private final @Nullable Component _modName;
@@ -33,7 +32,7 @@ public class ItemMeiSlot extends MeiSlot {
     super(bounds, stack.getDisplayName());
 
     _stack = stack;
-    _modName = getModNameComponent(_stack);
+    _modName = P.getModName(_stack);
 
     recalculateItemOffsets();
   }
@@ -50,7 +49,7 @@ public class ItemMeiSlot extends MeiSlot {
   }
 
   @Override
-  public List<Component> getDefaultTooltip () {
+  public MeiTooltip getDefaultTooltip () {
     var tooltip = new ArrayList<>(_stack.getTooltipLines(
       Minecraft.getInstance().player,
       P.getCurrentTooltipFlag()
@@ -60,7 +59,7 @@ public class ItemMeiSlot extends MeiSlot {
       tooltip.add(_modName);
     }
 
-    return tooltip;
+    return MeiTooltip.simple(tooltip);
   }
 
   @Override
@@ -93,17 +92,6 @@ public class ItemMeiSlot extends MeiSlot {
   @Override
   protected void renderContent (GuiGraphics g, RenderContext ctx) {
     if (!_stack.isEmpty()) GuiDraw.renderItem(g, _stack, _x, _y);
-  }
-
-  private static @Nullable Component getModNameComponent (ItemStack stack) {
-    var modId = stack.getItem().getCreatorModId(stack);
-    if (modId == null) return null;
-
-    var modName = ModList.get()
-      .getModContainerById(modId).map(c -> c.getModInfo().getDisplayName())
-      .orElse(modId);
-
-    return P.withModNameStyle(Component.literal(modName));
   }
 
   private void recalculateItemOffsets () {

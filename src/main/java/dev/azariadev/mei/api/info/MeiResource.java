@@ -1,5 +1,9 @@
 package dev.azariadev.mei.api.info;
 
+import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
+import dev.azariadev.mei.api.gui.components.MeiSlot;
+import dev.azariadev.mei.api.types.Rect;
+import dev.azariadev.mei.api.types.Vec2;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -38,4 +42,17 @@ public interface MeiResource {
    * Returns true if the stack given matches this resource.
    */
   boolean test (@Nullable ItemStack stack);
+
+  /**
+   * Produces a MeiSlot that represents this resource.
+   * @param bounds
+   * @return
+   */
+  MeiSlot buildMeiSlot (Rect bounds);
+
+  default MeiSlot buildMeiSlot (Vec2 topLeft) {
+    return buildMeiSlot(topLeft.asTopLeft(
+      MeiSlot.ITEM_SIZE + 2, MeiSlot.ITEM_SIZE + 2
+    ));
+  }
 }

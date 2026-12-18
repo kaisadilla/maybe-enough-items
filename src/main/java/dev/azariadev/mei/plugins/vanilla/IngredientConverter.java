@@ -3,9 +3,10 @@ package dev.azariadev.mei.plugins.vanilla;
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.api.info.ItemStackResource;
 import dev.azariadev.mei.api.info.ItemTagResource;
+import dev.azariadev.mei.api.info.ListResource;
 import dev.azariadev.mei.api.info.MeiResource;
+import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.registry.MeiIngredientConverter;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.crafting.MultiItemValue;
 import org.slf4j.Logger;
@@ -18,6 +19,8 @@ public class IngredientConverter implements MeiIngredientConverter<Ingredient> {
 
   @Override
   public MeiResource convert (Ingredient ingredient) {
+    if (ingredient.isEmpty()) return MeiResource.EMPTY;
+
     var vals = ingredient.values;
 
     List<MeiResource> resources = new ArrayList<>();
@@ -32,26 +35,37 @@ public class IngredientConverter implements MeiIngredientConverter<Ingredient> {
       }
       else if (val instanceof Ingredient.TagValue tagValue) {
         var tag = tagValue.tag;
+
+        var items = P.getItemsFromItemTag(tag);
+        if (items.size() == 1) {
+          resources.add(new ItemStackResource(items.get(0), null, 1));
+        }
+
         resources.add(new ItemTagResource(tag));
       }
-      else if (val instanceof MultiItemValue) {
-
+      else if (val instanceof MultiItemValue multiItemValue) {
+        multiItemValue.getItems().stream()
+          .map(ItemStackResource::new)
+          .forEach(resources::add);
       }
       else {
         LOGGER.error(
           "Unidentified ingredient value type: {}.", val.getClass().getName()
         );
 
-        // TODO: fallback - use getItems() and make a list out of them.
+        // As a fallback, we add the item stacks it produces as regular item
+        // stack resources.
+        val.getItems().stream()
+          .map(ItemStackResource::new)
+          .forEach(resources::add);
       }
     }
 
-    // TODO: If resources.size() == 1, return it, else return a listresource.
-
-    var stacks = ingredient.getItems();
-
-    return new ItemStackResource(
-      stacks.length > 0 ? stacks[0] : ItemStack.EMPTY
-    );
+    if (resources.size() == 1) {
+      return resources.get(0);
+    }
+    else {
+      return new ListResource(resources);
+    }
   }
 }
