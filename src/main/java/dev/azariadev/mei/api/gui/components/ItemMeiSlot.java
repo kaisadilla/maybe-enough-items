@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ItemMeiSlot extends MeiSlot {
@@ -50,10 +49,7 @@ public class ItemMeiSlot extends MeiSlot {
 
   @Override
   public MeiTooltip getDefaultTooltip () {
-    var tooltip = new ArrayList<>(_stack.getTooltipLines(
-      Minecraft.getInstance().player,
-      P.getCurrentTooltipFlag()
-    ));
+    var tooltip = P.getStackTooltip(_stack);
 
     if (Config.displayModsInTooltips() && _modName != null) {
       tooltip.add(_modName);

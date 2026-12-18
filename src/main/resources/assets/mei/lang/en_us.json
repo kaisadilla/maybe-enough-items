@@ -15,6 +15,8 @@
 
   "mei.info.tab.page": "Page %1$s of %2$s",
 
+  "mei.slot.list.tooltip.any_of": "Any of:",
+
   "tag.item.minecraft.logs": "Logs",
   "tag.item.minecraft.oak_logs": "Oak Logs",
   "tag.item.minecraft.birch_logs": "Birch Logs",

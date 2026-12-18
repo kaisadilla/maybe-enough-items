@@ -16,6 +16,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -140,8 +141,14 @@ public class P {
       .toList();
   }
 
-  // region Get mod name.
+  public static List<Component> getStackTooltip (ItemStack stack) {
+    return new ArrayList<>(stack.getTooltipLines(
+      Minecraft.getInstance().player,
+      P.getCurrentTooltipFlag()
+    ));
+  }
 
+  // region Get mod name.
   /**
    * Returns the display name, formatted, of the mod the item belongs to.
    */

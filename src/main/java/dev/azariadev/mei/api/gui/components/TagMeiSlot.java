@@ -82,8 +82,9 @@ public class TagMeiSlot extends MeiSlot {
 
   @Override
   protected void renderContent (GuiGraphics g, RenderContext ctx) {
-    if (!_stack.isEmpty()) GuiDraw.renderItem(g, _stack, _x, _y);
+    if (_stack.isEmpty()) return;
 
+    GuiDraw.renderItem(g, _stack, _x, _y);
     GuiDraw.withZ(g, 200, () -> GuiDraw.drawTexture(
       g,
       TEX_WIDGETS,

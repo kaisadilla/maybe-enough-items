@@ -84,6 +84,9 @@ public class VanillaPlugin implements MeiPlugin {
 
       try {
         if (recipe.canCraftInDimensions(3, 3)) {
+          if (recipe.getResultItem(access).is(Items.TORCH)) {
+            System.out.println("Hello");
+          }
           registry.addInfoEntry(new CraftingEntry(access, registry, recipe));
         }
         else {

@@ -1,6 +1,6 @@
 package dev.azariadev.mei.api.info;
 
-import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
+import dev.azariadev.mei.api.gui.components.ListMeiSlot;
 import dev.azariadev.mei.api.gui.components.MeiSlot;
 import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.world.item.ItemStack;
@@ -52,6 +52,9 @@ public class ListResource implements MeiResource {
 
   @Override
   public MeiSlot buildMeiSlot (Rect bounds) {
-    return new ItemMeiSlot(bounds, getStacks().get(0).toVanillaStack());
+    return new ListMeiSlot(
+      bounds,
+      getStacks().stream().map(ItemStackResource::toVanillaStack).toList()
+    );
   }
 }

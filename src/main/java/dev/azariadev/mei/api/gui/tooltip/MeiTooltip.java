@@ -48,6 +48,18 @@ public class MeiTooltip {
     _components.add(Either.right(component));
   }
 
+  public void add (List<Component> components) {
+    for (var c : components) {
+      add(c);
+    }
+  }
+
+  public void addComplex (List<TooltipComponent> components) {
+    for (var c : components) {
+      add(c);
+    }
+  }
+
   public boolean isEmpty () {
     return _components.isEmpty();
   }

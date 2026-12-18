@@ -40,8 +40,9 @@ public class IngredientConverter implements MeiIngredientConverter<Ingredient> {
         if (items.size() == 1) {
           resources.add(new ItemStackResource(items.get(0), null, 1));
         }
-
-        resources.add(new ItemTagResource(tag));
+        else {
+          resources.add(new ItemTagResource(tag));
+        }
       }
       else if (val instanceof MultiItemValue multiItemValue) {
         multiItemValue.getItems().stream()
