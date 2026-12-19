@@ -9,11 +9,17 @@
   "mei.item_atlas.groups.collapse_tooltip": "Alt + Click to collapse this group.",
   "mei.item_atlas.tabs.rest": "Other items",
 
-  "mei.info.tabs.minecraft.crafting": "Crafting",
-  "mei.info.tabs.minecraft.smelting": "Smelting",
-  "mei.info.tabs.minecraft.blasting": "Blasting",
+  "mei.info.categories.minecraft.crafting": "Crafting",
+  "mei.info.categories.minecraft.smelting": "Smelting",
+  "mei.info.categories.minecraft.blasting": "Blasting",
+  "mei.info.categories.minecraft.smoking": "Smoking",
+  "mei.info.categories.minecraft.campfire_cooking": "Campfire Cooking",
+  "mei.info.categories.minecraft.stonecutting": "Stonecutting",
+  "mei.info.categories.minecraft.smithing": "Smithing",
 
   "mei.info.tab.page": "Page %1$s of %2$s",
+
+  "mei.info.tab.widget.minecraft.smelting.xp": "%s XP",
 
   "mei.slot.list.tooltip.any_of": "Any of:",
 

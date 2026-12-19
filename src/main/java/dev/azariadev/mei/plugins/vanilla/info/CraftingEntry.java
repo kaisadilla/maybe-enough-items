@@ -39,9 +39,7 @@ public class CraftingEntry implements InfoEntry {
    * @throws IllegalStateException
    */
   public CraftingEntry (
-    RegistryAccess access,
-    MeiRegistry registry,
-    CraftingRecipe recipe
+    MeiRegistry registry, RegistryAccess access, CraftingRecipe recipe
   ) throws IllegalStateException {
     _id = P.getId(recipe);
 
@@ -71,7 +69,7 @@ public class CraftingEntry implements InfoEntry {
       _inputs = ingredients.stream()
         .filter(ing -> !ing.isEmpty())
         .map(registry::convert)
-        .map(res -> res == null ? MeiResource.EMPTY : res)
+        .map(res -> res != null ? res : MeiResource.EMPTY)
         .toList();
     }
   }

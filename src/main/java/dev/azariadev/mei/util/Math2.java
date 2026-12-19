@@ -1,6 +1,6 @@
 package dev.azariadev.mei.util;
 
-public class Math2 {
+public final /*static*/ class Math2 {
   private Math2 () {}
 
   public static int clamp (int val, int min, int max) {

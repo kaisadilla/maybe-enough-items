@@ -23,7 +23,15 @@ import java.util.List;
  * A class containing common methods that are likely to change between game
  * versions.
  */
-public class P {
+public final /*static*/ class P {
+  private P () {}
+
+  /**
+   * The amount of nanoseconds in a Minecraft tick.
+   */
+  public static final long NANOS_PER_TICK = 50_000_000L;
+  public static final long NANOS_PER_SECOND = 1_000_000_000L;
+
   public static <
     C extends Container, T extends Recipe<C>
   > List<T> getAllRecipesFor (
@@ -178,4 +186,18 @@ public class P {
     return P.withModNameStyle(Component.literal(modName));
   }
   // endregion Get mod name.
+
+  // region Animations
+  public static double getAnimationProgressFromTicks (int durationInTicks) {
+    long duration = Math.max(1, durationInTicks) * P.NANOS_PER_TICK;
+
+    return (System.nanoTime() % duration) / (double)duration;
+  }
+
+  public static double getAnimationProgressFromSeconds (double seconds) {
+    double duration = seconds * P.NANOS_PER_SECOND;
+
+    return (System.nanoTime() % duration) / duration;
+  }
+  // endregion Animations
 }

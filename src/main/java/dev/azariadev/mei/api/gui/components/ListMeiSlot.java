@@ -7,7 +7,6 @@ import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -58,10 +57,9 @@ public class ListMeiSlot extends MeiSlot {
   public MeiTooltip getDefaultTooltip () {
     var tooltip = new MeiTooltip();
 
-    tooltip.add(
+    tooltip.add(P.withHotkeyInfoStyle(
       Component.translatable("mei.slot.list.tooltip.any_of")
-        .withStyle(ChatFormatting.ITALIC)
-    );
+    ));
 
     tooltip.add(new ItemGridTooltip(_stacks));
 

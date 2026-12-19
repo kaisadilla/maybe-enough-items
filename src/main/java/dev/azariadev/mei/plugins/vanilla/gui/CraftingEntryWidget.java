@@ -7,7 +7,6 @@ import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
 import dev.azariadev.mei.plugins.vanilla.info.CraftingEntry;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -25,35 +24,37 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
   // TODO: Derive this from CraftingEntry?
   private static final int CRAFTING_GRID_TOPLEFT_X = 6;
   private static final int CRAFTING_GRID_TOPLEFT_Y = 6;
-  private static final int CRAFTING_OUTPUT_TOPLEFT_X = 97 + 3;
-  private static final int CRAFTING_OUTPUT_TOPLEFT_Y = 21 + 3;
-
-  private final Renderable _bg;
-  private final List<MeiSlot> _inputSlots;
-  private final MeiSlot _outputSlot;
-
-  private final List<Renderable> _renderables;
-  private final List<GuiEventListener> _listeners;
+  private static final int CRAFTING_OUTPUT_TOPLEFT_X = 96 + 4;
+  private static final int CRAFTING_OUTPUT_TOPLEFT_Y = 20 + 4;
 
   private static final ResourceLocation TEX_BG =
     P.getId("mei", "textures/gui/info_crafting.png");
 
+  private final List<Renderable> _renderables;
+  private final List<GuiEventListener> _listeners;
+
   public CraftingEntryWidget (Rect bounds, CraftingEntry entry) {
     super(bounds);
 
-    _bg = (g, ctx) -> GuiDraw.drawTexture(g, TEX_BG, bounds().fromZero());
-    _inputSlots = buildInputSlots(entry);
-    _outputSlot = buildOutputSlot(entry);
+    Renderable bg = (g, ctx) -> GuiDraw.drawTexture(
+      g,
+      TEX_BG,
+      bounds().fromZero(),
+      0, 0,
+      bounds().width(), bounds().height(),
+      128, 128
+    );
+    var inputSlots = buildInputSlots(entry);
+    var outputSlot = buildOutputSlot(entry);
 
-    List<Renderable> children = new ArrayList<>(_inputSlots.size() + 1);
-    children.add(_bg);
-    children.addAll(_inputSlots);
-    children.add(_outputSlot);
+    List<Renderable> children = new ArrayList<>(inputSlots.size() + 1);
+    children.add(bg);
+    children.addAll(inputSlots);
+    children.add(outputSlot);
 
-    List<GuiEventListener> listeners = new ArrayList<>(_inputSlots.size() + 1);
-    listeners.addAll(_inputSlots);
-    listeners.add(_outputSlot);
-
+    List<GuiEventListener> listeners = new ArrayList<>(inputSlots.size() + 1);
+    listeners.addAll(inputSlots);
+    listeners.add(outputSlot);
 
     _renderables = List.copyOf(children);
     _listeners = List.copyOf(listeners);
@@ -125,9 +126,6 @@ public class CraftingEntryWidget extends Box implements EntryWidget {
     var topLeft = new Vec2(
       CRAFTING_OUTPUT_TOPLEFT_X, CRAFTING_OUTPUT_TOPLEFT_Y
     );
-
-    var lvl = Minecraft.getInstance().level;
-    if (lvl == null) return MeiSlot.empty(topLeft);
 
     var out = entry.getOutputs();
     var stack = out.isEmpty() ? ItemStack.EMPTY : out.get(0);
