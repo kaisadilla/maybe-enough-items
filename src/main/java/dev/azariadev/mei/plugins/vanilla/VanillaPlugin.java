@@ -17,6 +17,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import org.slf4j.Logger;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -71,9 +73,26 @@ public class VanillaPlugin implements MeiPlugin {
   public static InfoCategory SMITHING = new InfoCategory(
     P.getId("minecraft", "smithing"),
     Component.translatable("mei.info.categories.minecraft.smithing"),
-    new ItemStack(Items.STONECUTTER),
+    new ItemStack(Items.SMITHING_TABLE),
     0
   );
+
+  // MISSING:
+  // BREWING
+  // GRINDING?
+  // ANVIL_REPAIRING?
+  // WORLD_INTERACTION
+  // FUEL?
+  // COMPOSTING
+  // INFO
+  // TAG
+  // STATUS EFFECTS
+  // TRADES
+  // PROFESSIONS?
+  // MOB DROPS
+  // CHEST LOOT
+  // ORE GEN?
+  // BREEDING
 
   @Override
   public void registerConverters (MeiWritableRegistry registry, RegistryAccess access) {
@@ -212,16 +231,16 @@ public class VanillaPlugin implements MeiPlugin {
   private void registerSmithingRecipes (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
+    // We first collect all of them so we register transform recipes before
+    // trim ones, as they are more interesting.
+    List<SmithingTransformRecipe> transforms = new ArrayList<>();
+    List<SmithingTrimRecipe> trims = new ArrayList<>();
     for (var recipe : P.getAllRecipesFor(RecipeType.SMITHING)) {
       if (recipe instanceof SmithingTransformRecipe transformRecipe) {
-        registerEntry(
-          registry,
-          recipe,
-          () -> new SmithingEntry(registry, access, SMITHING, transformRecipe)
-        );
+        transforms.add(transformRecipe);
       }
       else if (recipe instanceof SmithingTrimRecipe trimRecipe) {
-
+        trims.add(trimRecipe);
       }
       else {
         LOGGER.warn(
@@ -229,6 +248,22 @@ public class VanillaPlugin implements MeiPlugin {
           P.getId(recipe),
           recipe.getClass().getName()
         );
+      }
+    }
+
+    for (var recipe : transforms) {
+      registerEntry(
+        registry,
+        recipe,
+        () -> new SmithingEntry(registry, access, SMITHING, recipe)
+      );
+    }
+
+    for (var recipe : trims) {
+      var entries = SmithingEntry.generateTrimSamples(access, SMITHING, recipe);
+
+      for (var entry : entries) {
+        registry.addInfoEntry(entry);
       }
     }
   }
