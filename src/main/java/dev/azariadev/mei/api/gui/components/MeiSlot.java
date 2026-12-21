@@ -9,7 +9,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.IntPredicate;
 import java.util.function.Supplier;
@@ -26,8 +25,6 @@ public abstract class MeiSlot extends Widget {
     () -> getDefaultTooltip();
 
   private IntPredicate _onClick = btn -> false;
-
-  private int _lastMouseBtn = -1;
 
   public MeiSlot (Rect bounds, Component message) {
     super(bounds, message);
@@ -123,26 +120,18 @@ public abstract class MeiSlot extends Widget {
   }
 
   @Override
-  public boolean mouseClicked (double x, double y, int btn) {
-    if (isEmpty()) return false;
-
-    _lastMouseBtn = btn;
-    return super.mouseClicked(x, y, btn);
-  }
-
-  @Override
-  public final void onClick (double x, double y) {
+  public final void onClick (int btn, double x, double y) {
     if (isEmpty()) return;
 
     // Run the click handler and, if it returns true, cancel default behavior.
-    if (_onClick.test(_lastMouseBtn)) return;
+    if (_onClick.test(btn)) return;
 
-    onClickCallback(_lastMouseBtn, x, y);
+    onClickCallback(btn, x, y);
   }
 
   @Override
   public void playDownSound (SoundManager mgr) {
-    if (_disableClickSound == false) super.playDownSound(mgr);
+    if (!_disableClickSound) super.playDownSound(mgr);
   }
 
   /**
@@ -150,10 +139,4 @@ public abstract class MeiSlot extends Widget {
    * wasn't cancelled.
    */
   protected void onClickCallback (int button, double x, double y) {}
-
-  @Override
-  protected boolean isValidClickButton (int btn) {
-    return btn == GLFW.GLFW_MOUSE_BUTTON_LEFT
-      || btn == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
-  }
 }

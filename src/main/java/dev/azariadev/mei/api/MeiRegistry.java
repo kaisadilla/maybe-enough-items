@@ -27,7 +27,12 @@ public interface MeiRegistry {
    * @param item The item stack to use as a reference.
    * @param mode The manner in which entries will be selected.
    */
-  List<InfoEntry> getEntries (ItemStack item, LookupMode mode);
+  List<InfoEntry> getEntriesForItem (ItemStack item, LookupMode mode);
+
+  /**
+   * Returns all entries that belong to the category given.
+   */
+  List<InfoEntry> getEntriesForCategory (InfoCategory category);
 
   /**
    * Returns all items registered as workstations for the info category given.

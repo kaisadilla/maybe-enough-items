@@ -6,6 +6,7 @@ import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -145,7 +146,7 @@ public class InfoPanelWorkstationRow extends Box {
 
         _renderables.add(buildSlotBgRendereable(x));
 
-        slots.add(new ItemMeiSlot(new Vec2(x, 3), _workstations.get(i)));
+        slots.add(buildMeiSlot(_workstations.get(i), x));
       }
 
       _renderables.addAll(slots);
@@ -220,9 +221,7 @@ public class InfoPanelWorkstationRow extends Box {
     for (int i = 0; i < _slotCount; i++) {
       int x = _slotStartX + (i * MeiSlot.DEFAULT_SLOT_SIZE);
 
-      var slot = new ItemMeiSlot(
-        new Vec2(x, 3), _workstations.get(_itemOffset + i)
-      );
+      var slot = buildMeiSlot(_workstations.get(_itemOffset + i), x);
 
       _renderables.add(slot);
       _listeners.add(slot);
@@ -241,6 +240,25 @@ public class InfoPanelWorkstationRow extends Box {
       SLOT_X, SLOT_Y, SLOT_WIDTH, SLOT_HEIGHT,
       256, 256
     );
+  }
+
+  /**
+   * Builds a MeiSlot with the stack given to be rendered in the row at the x
+   * position given.
+   */
+  private static ItemMeiSlot buildMeiSlot (ItemStack stack, int x) {
+    var slot = new ItemMeiSlot(new Vec2(x, 3), stack);
+    slot.setTooltipSupplier(() -> {
+      var tooltip = slot.getDefaultTooltip();
+
+      tooltip.prepend(P.withHotkeyInfoStyle(
+        Component.translatable("mei.info.tab.workstations.can_be_applied_at")
+      ));
+
+      return tooltip;
+    });
+
+    return slot;
   }
 
   private void prevOffset () {

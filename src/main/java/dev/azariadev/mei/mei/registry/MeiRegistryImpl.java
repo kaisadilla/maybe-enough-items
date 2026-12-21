@@ -32,6 +32,9 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
   private final Map<ItemStackResource, List<InfoEntry>> _byOutput =
     new Object2ObjectOpenCustomHashMap<>(new ItemStackResource.HashStrategy());
 
+  private final Map<InfoCategory, List<InfoEntry>> _byCategory =
+    new HashMap<>();
+
   public MeiRegistryImpl () {
     _categories = new ArrayList<>();
     _entries = new ArrayList<>();
@@ -75,6 +78,7 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
   public void bake () {
     _byInput.clear();
     _byOutput.clear();
+    _byCategory.clear();
 
     Map<InfoCategory, List<InfoEntry>> byCat = new HashMap<>();
 
@@ -97,6 +101,8 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
       if (entries == null) continue;
 
       for (var entry : entries) {
+        _byCategory.computeIfAbsent(cat, c -> new ArrayList<>()).add(entry);
+
         for (var resource : entry.getInputs()) {
           for (var stack : resource.getStacks()) {
             byInput
@@ -168,7 +174,7 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
   }
 
   @Override
-  public List<InfoEntry> getEntries (ItemStack item, LookupMode mode) {
+  public List<InfoEntry> getEntriesForItem (ItemStack item, LookupMode mode) {
     var res = new ItemStackResource(item);
 
     return switch (mode) {
@@ -176,6 +182,11 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
       case USING -> _byInput.getOrDefault(res, List.of());
       case ABOUT -> throw new NotImplementedException();
     };
+  }
+
+  @Override
+  public List<InfoEntry> getEntriesForCategory (InfoCategory category) {
+    return _byCategory.getOrDefault(category, List.of());
   }
 
   @Override

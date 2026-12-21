@@ -67,9 +67,9 @@ public class ItemMeiSlot extends MeiSlot {
   protected void onClickCallback (int button, double x, double y) {
     List<InfoEntry> entries = switch (button) {
       case GLFW.GLFW_MOUSE_BUTTON_LEFT ->
-        Mei.registry().getEntries(_stack, LookupMode.PRODUCING);
+        Mei.registry().getEntriesForItem(_stack, LookupMode.PRODUCING);
       case GLFW.GLFW_MOUSE_BUTTON_RIGHT ->
-        Mei.registry().getEntries(_stack, LookupMode.USING);
+        Mei.registry().getEntriesForItem(_stack, LookupMode.USING);
       default -> List.of();
     };
 

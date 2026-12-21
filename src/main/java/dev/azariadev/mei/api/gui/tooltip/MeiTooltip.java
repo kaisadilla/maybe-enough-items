@@ -60,6 +60,22 @@ public class MeiTooltip {
     }
   }
 
+  public void addAt (int index, Component component) {
+    _components.add(index, Either.left(component));
+  }
+
+  public void addAt (int index, TooltipComponent component) {
+    _components.add(index, Either.right(component));
+  }
+
+  public void prepend (Component component) {
+    addAt(0, component);
+  }
+
+  public void prepend (TooltipComponent component) {
+    addAt(0, component);
+  }
+
   public boolean isEmpty () {
     return _components.isEmpty();
   }

@@ -47,7 +47,7 @@ public abstract class ItemAtlasTab extends Widget {
   }
 
   @Override
-  public void onClick (double x, double y) {
+  public void onLeftClick (double x, double y) {
     _onSelect.run();
   }
 

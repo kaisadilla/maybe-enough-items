@@ -101,9 +101,8 @@ public class TextureButton extends Widget {
   }
 
   @Override
-  public final void onClick (double x, double y) {
+  public final void onLeftClick (double x, double y) {
     _clickHandler.accept(_lastMouseBtn);
-    System.out.println("Clicked texturebutton!");
   }
 
   @Override
