@@ -1,10 +1,8 @@
 package dev.azariadev.mei.plugins.vanilla.gui;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
-import dev.azariadev.mei.api.gui.components.Box;
-import dev.azariadev.mei.api.gui.components.EntryWidget;
-import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
-import dev.azariadev.mei.api.gui.components.Renderable;
+import dev.azariadev.mei.api.gui.components.*;
+import dev.azariadev.mei.api.gui.textures.Texture;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
@@ -21,27 +19,21 @@ import java.util.List;
 public class CookingEntryWidget extends Box implements EntryWidget {
   private static final float FIRE_DURATION = 4F;
 
-  private static final int INPUT_TOPLEFT_X = 6;
-  private static final int INPUT_TOPLEFT_Y = 10;
-  private static final int OUTPUT_TOPLEFT_X = 62 + 4;
-  private static final int OUTPUT_TOPLEFT_Y = 6 + 4;
-
-  private static final int TEX_ARROW_TOPLEFT_X = 94;
-  private static final int TEX_ARROW_TOPLEFT_Y = 0;
-  private static final int BG_ARROW_TOPLEFT_X = 30;
-  private static final int BG_ARROW_TOPLEFT_Y = 10;
-  private static final int ARROW_WIDTH = 24;
-  private static final int ARROW_HEIGHT = 17;
-
-  private static final int TEX_FIRE_TOPLEFT_X = 94;
-  private static final int TEX_FIRE_TOPLEFT_Y = 17;
-  private static final int BG_FIRE_TOPLEFT_X = 8;
-  private static final int BG_FIRE_TOPLEFT_Y = 30;
-  private static final int FIRE_WIDTH = 14;
-  private static final int FIRE_HEIGHT = 14;
+  private static final Vec2 INPUT_TOPLEFT = new Vec2(6, 10);
+  private static final Vec2 OUTPUT_TOPLEFT = new Vec2(62 + 4, 6 + 4);
 
   private static final ResourceLocation TEX_BG =
     P.getId("mei", "textures/gui/info_cooking.png");
+
+  private static final Texture ARROW_TEX = new Texture(
+    TEX_BG, 94, 0, 24, 17, 128, 128
+  );
+  private static final Rect ARROW_BG = ARROW_TEX.bounds(new Vec2(30, 10));
+
+  private static final Texture FIRE_TEX = new Texture(
+    TEX_BG, 94, 17, 14, 14, 128, 128
+  );
+  private static final Rect FIRE_BG = FIRE_TEX.bounds(new Vec2(8, 30));
 
   private final List<Renderable> _renderables;
   private final List<GuiEventListener> _listeners;
@@ -49,7 +41,7 @@ public class CookingEntryWidget extends Box implements EntryWidget {
   public CookingEntryWidget (Rect bounds, CookingEntry entry) {
     super(bounds);
 
-    var cookingTime = entry.cookingTime();
+    var cookingTime = P.ticksToSeconds(entry.cookingTime());
 
     Renderable bg = (g, ctx) -> GuiDraw.drawTexture(
       g,
@@ -60,44 +52,16 @@ public class CookingEntryWidget extends Box implements EntryWidget {
       128, 128
     );
 
-    Renderable arrow = (g, ctx) -> {
-      var prog = P.getAnimationProgressFromTicks(cookingTime);
-      int filledWidth = (int)(ARROW_WIDTH * prog);
-
-      GuiDraw.drawTexture(
-        g,
-        TEX_BG,
-        BG_ARROW_TOPLEFT_X, BG_ARROW_TOPLEFT_Y,
-        filledWidth, ARROW_HEIGHT,
-        TEX_ARROW_TOPLEFT_X, TEX_ARROW_TOPLEFT_Y,
-        filledWidth, ARROW_HEIGHT,
-        128, 128
-      );
-    };
-
-    Renderable fire = (g, ctx) -> {
-      var prog = P.getAnimationProgressFromSeconds(FIRE_DURATION);
-      int yOffset = (int)(FIRE_HEIGHT * prog);
-
-      GuiDraw.drawTexture(
-        g,
-        TEX_BG,
-        BG_FIRE_TOPLEFT_X, BG_FIRE_TOPLEFT_Y + yOffset,
-        FIRE_WIDTH, FIRE_HEIGHT - yOffset,
-        TEX_FIRE_TOPLEFT_X, TEX_FIRE_TOPLEFT_Y + yOffset,
-        FIRE_WIDTH, FIRE_HEIGHT - yOffset,
-        128, 128
-      );
-    };
-
-    var inputSlot = entry.input().buildMeiSlot(
-      new Vec2(INPUT_TOPLEFT_X, INPUT_TOPLEFT_Y)
+    var arrow = new AnimatedVisualElement(
+      ARROW_TEX, ARROW_BG, cookingTime, true, false, false
     );
 
-    var outputSlot = new ItemMeiSlot(
-      new Vec2(OUTPUT_TOPLEFT_X, OUTPUT_TOPLEFT_Y),
-      entry.output()
+    var fire = new AnimatedVisualElement(
+      FIRE_TEX, FIRE_BG, FIRE_DURATION, false, true, true
     );
+
+    var inputSlot = entry.input().buildMeiSlot(INPUT_TOPLEFT);
+    var outputSlot = new ItemMeiSlot(OUTPUT_TOPLEFT, entry.output());
 
     List<Renderable> renderables = new ArrayList<>();
     renderables.add(bg);
