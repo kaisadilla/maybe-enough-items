@@ -1,5 +1,6 @@
 package dev.azariadev.mei.api.info;
 
+import dev.azariadev.mei.api.MeiRegistry;
 import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
 import dev.azariadev.mei.api.gui.components.MeiSlot;
 import dev.azariadev.mei.api.types.Rect;
@@ -21,6 +22,14 @@ public class ItemStackResource implements MeiResource {
   private final @Nullable CompoundTag _nbt;
   private final int _amount;
 
+  public ItemStackResource (
+    @Nullable Item item, @Nullable CompoundTag nbt, int amount
+  ) {
+    _item = item;
+    _nbt = nbt == null ? null : nbt.copy();
+    _amount = amount;
+  }
+
   public ItemStackResource (ItemStack stack) {
     this(stack, stack.getCount());
   }
@@ -29,12 +38,8 @@ public class ItemStackResource implements MeiResource {
     this(stack.getItem(), stack.getTag(), amount);
   }
 
-  public ItemStackResource (
-    @Nullable Item item, @Nullable CompoundTag nbt, int amount
-  ) {
-    _item = item;
-    _nbt = nbt == null ? null : nbt.copy();
-    _amount = amount;
+  public ItemStackResource (Item item) {
+    this(item, null, 1);
   }
 
   public @Nullable Item item () {
@@ -94,18 +99,29 @@ public class ItemStackResource implements MeiResource {
    * of indexing. This comparison returns true if both stacks are of the same
    * item.
    */
-  public boolean isIndexEqualTo (ItemStackResource other) {
-    return _item == other._item;
+  public boolean isIndexEqualTo (MeiRegistry registry, ItemStackResource other) {
+    for (var comparison : registry.indexComparisons()) {
+      if (!comparison.areEqual(this, other)) return false;
+    }
+
+    return true;
   }
 
-  public int getIndexHashCode () {
-    return _item == null ? 0 : System.identityHashCode(_item);
+  public int getIndexHashCode (MeiRegistry registry) {
+    int hash = 0;
+
+    for (var comparison : registry.indexComparisons()) {
+      hash = (31 * hash) + comparison.getHash(this);
+    }
+
+    return hash;
   }
 
   public static class HashStrategy implements Hash.Strategy<ItemStackResource> {
-    @Override
-    public int hashCode (ItemStackResource res) {
-      return res == null ? 0 : res.getIndexHashCode();
+    private final MeiRegistry _registry;
+
+    public HashStrategy (MeiRegistry currentRegistry) {
+      _registry = currentRegistry;
     }
 
     @Override
@@ -113,7 +129,12 @@ public class ItemStackResource implements MeiResource {
       if (a == b) return true;
       if (a == null || b == null) return false;
 
-      return a.isIndexEqualTo(b);
+      return a.isIndexEqualTo(_registry, b);
+    }
+
+    @Override
+    public int hashCode (ItemStackResource res) {
+      return res == null ? 0 : res.getIndexHashCode(_registry);
     }
   }
 }

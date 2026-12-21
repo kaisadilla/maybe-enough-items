@@ -4,17 +4,25 @@ import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.api.MeiWritableRegistry;
 import dev.azariadev.mei.api.info.InfoCategory;
 import dev.azariadev.mei.api.info.InfoEntry;
+import dev.azariadev.mei.api.info.ItemStackResource;
+import dev.azariadev.mei.api.info.MeiResource;
 import dev.azariadev.mei.api.plugins.MeiPlugin;
 import dev.azariadev.mei.api.port.P;
-import dev.azariadev.mei.plugins.vanilla.info.CookingEntry;
-import dev.azariadev.mei.plugins.vanilla.info.CraftingEntry;
-import dev.azariadev.mei.plugins.vanilla.info.SmithingEntry;
-import dev.azariadev.mei.plugins.vanilla.info.StonecuttingEntry;
+import dev.azariadev.mei.plugins.vanilla.comparisons.ItemIndexComparison;
+import dev.azariadev.mei.plugins.vanilla.comparisons.PotionIndexComparison;
+import dev.azariadev.mei.plugins.vanilla.info.*;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.*;
+import net.minecraftforge.common.brewing.BrewingRecipe;
+import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -77,8 +85,14 @@ public class VanillaPlugin implements MeiPlugin {
     0
   );
 
+  public static InfoCategory BREWING = new InfoCategory(
+    P.getId("minecraft", "brewing"),
+    Component.translatable("mei.info.categories.minecraft.brewing"),
+    new ItemStack(Items.BREWING_STAND),
+    0
+  );
+
   // MISSING:
-  // BREWING
   // GRINDING?
   // ANVIL_REPAIRING?
   // WORLD_INTERACTION
@@ -106,6 +120,7 @@ public class VanillaPlugin implements MeiPlugin {
     registerCategories(registry);
     registerRecipes(registry, access);
     registerWorkstations(registry);
+    registerComparisons(registry);
   }
 
   private void registerCategories (MeiWritableRegistry registry) {
@@ -116,6 +131,7 @@ public class VanillaPlugin implements MeiPlugin {
     registry.addInfoCategory(CAMPFIRE_COOKING);
     registry.addInfoCategory(STONECUTTING);
     registry.addInfoCategory(SMITHING);
+    registry.addInfoCategory(BREWING);
   }
 
   private void registerRecipes (
@@ -128,6 +144,7 @@ public class VanillaPlugin implements MeiPlugin {
     registerCampfireCookingRecipes(registry, access);
     registerStonecuttingRecipes(registry, access);
     registerSmithingRecipes(registry, access);
+    registerBrewingRecipes(registry, access);
   }
 
   private void registerWorkstations (MeiWritableRegistry registry) {
@@ -138,6 +155,12 @@ public class VanillaPlugin implements MeiPlugin {
     registry.addWorkstation(CAMPFIRE_COOKING, new ItemStack(Items.CAMPFIRE));
     registry.addWorkstation(STONECUTTING, new ItemStack(Items.STONECUTTER));
     registry.addWorkstation(SMITHING, new ItemStack(Items.SMITHING_TABLE));
+    registry.addWorkstation(BREWING, new ItemStack(Items.BREWING_STAND));
+  }
+
+  private void registerComparisons (MeiWritableRegistry registry) {
+    registry.addIndexComparison(new ItemIndexComparison());
+    registry.addIndexComparison(new PotionIndexComparison());
   }
 
   private void registerCraftingRecipes (
@@ -266,6 +289,219 @@ public class VanillaPlugin implements MeiPlugin {
         registry.addInfoEntry(entry);
       }
     }
+  }
+
+  private void registerBrewingRecipes (
+    MeiWritableRegistry registry, RegistryAccess access
+  ) {
+    var fuel = new ItemStackResource(Items.BLAZE_POWDER);
+
+    // Generate brewing entries that illustrate the result of applying one
+    // ingredient to a potion.
+    for (var container : PotionBrewing.ALLOWED_CONTAINERS) {
+      for (var stack : container.getItems()) {
+        var itemId = P.getId(stack.getItem());
+        if (itemId == null) {
+          LOGGER.error(
+            "Skipped brewing stack '{}' as it's unregistered.", stack
+          );
+          continue;
+        }
+
+        var potionSubId = P.getSubId(itemId);
+
+        for (PotionBrewing.Mix<Potion> mix : PotionBrewing.POTION_MIXES) {
+          if (mix.ingredient.getItems().length <= 0) continue;
+
+          var mixRes = registry.convert(mix.ingredient);
+          if (mixRes == null) {
+            LOGGER.error("Skipped brewing mix '{}' as it's unrecognized.", mix);
+            continue;
+          }
+
+          try {
+            var input = mix.from.get();
+            var output = mix.to.get();
+
+            var inputStack = P.setPotion(stack.copy(), input);
+            var outputStack = P.setPotion(stack.copy(), output);
+
+            var ingSubId = P.getSubId(P.getIdOrThrow(
+              mix.ingredient.getItems()[0].getItem()
+            ));
+            var inputSubId = P.getSubId(P.getIdOrThrow(input));
+            var outputSubId = P.getSubId(P.getIdOrThrow(output));
+
+            var sid = P.getSyntheticId(
+              "mei",
+              "brewing/" + potionSubId +
+                "/" + ingSubId +
+                "/" + inputSubId +
+                "/" + outputSubId
+            );
+
+            registry.addInfoEntry(new BrewingEntry(
+              sid,
+              BREWING,
+              fuel,
+              new ItemStackResource(inputStack),
+              mixRes,
+              new ItemStackResource(outputStack)
+            ));
+          }
+          catch (Exception ex) {
+            LOGGER.error(
+              "Failed to register potion mix '{}' due to an error: {}",
+              mix,
+              ex
+            );
+          }
+        }
+      }
+    }
+
+    // Generate brewing entries that illustrate transforming one container
+    // into another.
+    for (var mix : PotionBrewing.CONTAINER_MIXES) {
+      var mixRes = registry.convert(mix.ingredient);
+      if (mixRes == null) {
+        LOGGER.error( "Skipped brewing mix '{}' as it's unrecognized.", mix);
+        continue;
+      }
+
+      try {
+        if (mix.ingredient.getItems().length <= 0) continue;
+
+        var input = mix.from.get();
+        var output = mix.to.get();
+
+        var inputStack = new ItemStack(input);
+        var outputStack = new ItemStack(output);
+
+        var ingSubId = P.getSubId(P.getIdOrThrow(
+          mix.ingredient.getItems()[0].getItem()
+        ));
+        var inputSubId = P.getSubId(P.getIdOrThrow(input));
+        var outputSubId = P.getSubId(P.getIdOrThrow(output));
+
+        if (mix.from.get() instanceof PotionItem) {
+          for (var registryEntry : ForgeRegistries.POTIONS.getEntries()) {
+            var pot = registryEntry.getValue();
+
+            if (pot == Potions.EMPTY || !PotionBrewing.isBrewablePotion(pot)) {
+              continue;
+            }
+
+            registry.addInfoEntry(buildBrewingEntry(
+              pot,
+              fuel,
+              mixRes,
+              inputStack,
+              outputStack,
+              ingSubId,
+              inputSubId,
+              outputSubId
+            ));
+          }
+        }
+        else {
+          registry.addInfoEntry(buildBrewingEntry(
+            Potions.AWKWARD,
+            fuel,
+            mixRes,
+            inputStack,
+            outputStack,
+            ingSubId,
+            inputSubId,
+            outputSubId
+          ));
+        }
+      }
+      catch (Exception ex) {
+        LOGGER.error(
+          "Failed to register potion mix '{}' due to an error: {}",
+          mix,
+          ex
+        );
+      }
+    }
+
+    // Generate brewing entries for Forge's brewing recipes.
+    for (var recipe : BrewingRecipeRegistry.getRecipes()) {
+      if (!(recipe instanceof BrewingRecipe brewingRecipe)) continue;
+
+      for (var stack : brewingRecipe.getInput().getItems()) {
+        try {
+          var ing = brewingRecipe.getIngredient();
+
+          var input = new ItemStackResource(stack);
+
+          var meiIngredient = registry.convert(ing);
+          if (meiIngredient == null) {
+            throw new Exception("Failed to convert ingredient.");
+          }
+
+          var output = new ItemStackResource(
+            brewingRecipe.getOutput(stack, ing.getItems()[0])
+          );
+
+          var sid = P.getSyntheticId(
+            "mei",
+            "brewing/forge/" +
+              P.getSubId(P.getIdOrThrow(input.item())) +
+              "/" + P.getSubId(P.getIdOrThrow(ing.getItems()[0].getItem())) +
+              "/" + P.getSubId(P.getIdOrThrow(output.item()))
+          );
+
+          registry.addInfoEntry(new BrewingEntry(
+            sid,
+            BREWING,
+            fuel,
+            input,
+            meiIngredient,
+            output
+          ));
+        }
+        catch (Exception ex) {
+          LOGGER.error(
+            "Failed to register forge brewing recipe '{}' due to an error: {}",
+            recipe,
+            ex
+          );
+        }
+      }
+    }
+  }
+
+  private static BrewingEntry buildBrewingEntry (
+    Potion potion,
+    MeiResource fuel,
+    MeiResource ingredient,
+    ItemStack input,
+    ItemStack output,
+    String ingredientSubId,
+    String inputSubId,
+    String outputSubId
+  ) {
+    var inputStack = P.setPotion(input.copy(), potion);
+    var outputStack = P.setPotion(output.copy(), potion);
+
+    var sid = P.getSyntheticId(
+      "mei",
+      "brewing/item/" + P.getSubId(P.getIdOrThrow(potion)) +
+        "/" + ingredientSubId +
+        "/" + inputSubId +
+        "/" + outputSubId
+    );
+
+    return new BrewingEntry(
+      sid,
+      BREWING,
+      fuel,
+      new ItemStackResource(inputStack),
+      ingredient,
+      new ItemStackResource(outputStack)
+    );
   }
 
   /**

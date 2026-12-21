@@ -10,8 +10,8 @@ import net.minecraft.world.item.crafting.Recipe;
 import java.util.List;
 
 public interface InfoEntry {
-  InfoCategory category();
   ResourceLocation id();
+  InfoCategory category();
 
   /**
    * A list of ingredients that participate in this entry as input.

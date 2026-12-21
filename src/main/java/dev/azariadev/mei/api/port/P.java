@@ -11,6 +11,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.fml.ModList;
@@ -19,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * A class containing common methods that are likely to change between game
@@ -33,6 +36,84 @@ public final /*static*/ class P {
   public static final long NANOS_PER_TICK = 50_000_000L;
   public static final long NANOS_PER_SECOND = 1_000_000_000L;
 
+  // region ResourceLocation
+  public static ResourceLocation getId (String namespace, String path) {
+    return ResourceLocation.fromNamespaceAndPath(namespace, path);
+  }
+
+  public static @Nullable ResourceLocation getId (Item item) {
+    return ForgeRegistries.ITEMS.getKey(item);
+  }
+
+  public static ResourceLocation getIdOrThrow (@Nullable Item item) {
+    Objects.requireNonNull(item);
+
+    var id = P.getId(item);
+
+    if (id == null) {
+      throw new IllegalStateException("Unregistered item: " + item);
+    }
+
+    return id;
+  }
+
+  public static ResourceLocation getId (Recipe<?> recipe) {
+    return recipe.getId();
+  }
+
+  public static @Nullable ResourceLocation getId (Potion potion) {
+    return ForgeRegistries.POTIONS.getKey(potion);
+  }
+
+  public static ResourceLocation getIdOrThrow (@Nullable Potion potion) {
+    Objects.requireNonNull(potion);
+
+    var id = P.getId(potion);
+
+    if (id == null) {
+      throw new IllegalStateException("Unregistered potion: " + potion);
+    }
+
+    return id;
+  }
+
+  /**
+   * Builds a synthetic (pseudo) id (sid). This is an id that doesn't actually
+   * exist in the game. Currently, this adopts EMI standard of
+   * namespace:/location.
+   * Use this method to create sids as it will automatically build sids with
+   * whatever the current standard of this mod is.
+   */
+  public static ResourceLocation getSyntheticId (
+    String namespace, String path
+  ) {
+    return P.getId(namespace, "/" + path);
+  }
+
+  /**
+   * Transforms the id given into a path fragment. For example,
+   * "minecraft:oak_log" is transformed into "minecraft/oak_log".
+   */
+  public static String getSubId (ResourceLocation id) {
+    return id.getNamespace() + "/" + id.getPath();
+  }
+  // endregion ResourceLocation
+
+  // region Tags
+  /**
+   * Given a tag, returns the list of items currently contained by that tag.
+   */
+  public static List<Item> getItemsFromItemTag (TagKey<Item> tag) {
+    var registryTags = ForgeRegistries.ITEMS.tags();
+    if (registryTags == null) return List.of();
+
+    return registryTags
+      .getTag(tag)
+      .stream()
+      .toList();
+  }
+  // endregion Tags
+
   public static <
     C extends Container, T extends Recipe<C>
   > List<T> getAllRecipesFor (
@@ -45,14 +126,7 @@ public final /*static*/ class P {
     return lvl.getRecipeManager().getAllRecipesFor(type);
   }
 
-  public static ResourceLocation getId (String namespace, String path) {
-    return ResourceLocation.fromNamespaceAndPath(namespace, path);
-  }
-
-  public static ResourceLocation getId (Recipe<?> recipe) {
-    return recipe.getId();
-  }
-
+  // region Tooltips
   public static TooltipFlag getCurrentTooltipFlag () {
     return Minecraft.getInstance().options.advancedItemTooltips
       ? TooltipFlag.ADVANCED
@@ -65,6 +139,49 @@ public final /*static*/ class P {
   public static boolean showAdvancedItemTooltips () {
     return Minecraft.getInstance().options.advancedItemTooltips;
   }
+
+  public static List<Component> getStackTooltip (ItemStack stack) {
+    return new ArrayList<>(stack.getTooltipLines(
+      Minecraft.getInstance().player,
+      P.getCurrentTooltipFlag()
+    ));
+  }
+  // endregion Tooltips
+
+  // region Components
+  /**
+   * Returns a component containing the localized name that belongs to the id
+   * given.
+   * @param type A prefix to append to the language key.
+   */
+  public static MutableComponent componentFromId (
+    ResourceLocation id, String type
+  ) {
+    return Component.translatable(
+      id.toLanguageKey(type).replace('/', '.')
+    );
+  }
+
+  /**
+   * Returns the display name for the item tag given.
+   */
+  public static MutableComponent getItemTagDisplayName (TagKey<Item> tagKey) {
+    return Component.translatable(
+      tagKey.location().toLanguageKey("tag.item").replace('/', '.')
+    );
+  }
+
+  /**
+   * Given a component, returns a copy of it that has its styling removed.
+   */
+  public static Component unstyled (Component styled) {
+    var unstyled = Component.empty();
+
+    styled.toFlatList().forEach(unstyled::append);
+
+    return unstyled;
+  }
+  // endregion Components
 
   // region Component formatting
   /**
@@ -104,60 +221,7 @@ public final /*static*/ class P {
   }
   // endregion Component formatting
 
-  /**
-   * Returns a component containing the localized name that belongs to the id
-   * given.
-   * @param type A prefix to append to the language key.
-   */
-  public static MutableComponent componentFromId (
-    ResourceLocation id, String type
-  ) {
-    return Component.translatable(
-      id.toLanguageKey(type).replace('/', '.')
-    );
-  }
-
-  /**
-   * Returns the display name for the item tag given.
-   */
-  public static MutableComponent getItemTagDisplayName (TagKey<Item> tagKey) {
-    return Component.translatable(
-      tagKey.location().toLanguageKey("tag.item").replace('/', '.')
-    );
-  }
-
-  /**
-   * Given a component, returns a copy of it that has its styling removed.
-   */
-  public static Component unstyled (Component styled) {
-    var unstyled = Component.empty();
-    
-    styled.toFlatList().forEach(unstyled::append);
-    
-    return unstyled;
-  }
-
-  /**
-   * Given a tag, returns the list of items currently contained by that tag.
-   */
-  public static List<Item> getItemsFromItemTag (TagKey<Item> tag) {
-    var registryTags = ForgeRegistries.ITEMS.tags();
-    if (registryTags == null) return List.of();
-
-    return registryTags
-      .getTag(tag)
-      .stream()
-      .toList();
-  }
-
-  public static List<Component> getStackTooltip (ItemStack stack) {
-    return new ArrayList<>(stack.getTooltipLines(
-      Minecraft.getInstance().player,
-      P.getCurrentTooltipFlag()
-    ));
-  }
-
-  // region Get mod name.
+  // region Get mod name
   /**
    * Returns the display name, formatted, of the mod the item belongs to.
    */
@@ -186,7 +250,7 @@ public final /*static*/ class P {
 
     return P.withModNameStyle(Component.literal(modName));
   }
-  // endregion Get mod name.
+  // endregion Get mod name
 
   // region Animations
   /**
@@ -222,4 +286,14 @@ public final /*static*/ class P {
     return (Util.getNanos() % duration) / duration;
   }
   // endregion Animations
+
+  // region Potions
+
+  /**
+   * Sets the potion type given to the stack given.
+   */
+  public static ItemStack setPotion (ItemStack stack, Potion potion) {
+    return PotionUtils.setPotion(stack, potion);
+  }
+  // endregion Potions
 }

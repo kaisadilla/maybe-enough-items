@@ -1,5 +1,6 @@
 package dev.azariadev.mei.api;
 
+import dev.azariadev.mei.api.info.IndexComparison;
 import dev.azariadev.mei.api.info.InfoCategory;
 import dev.azariadev.mei.api.info.InfoEntry;
 import dev.azariadev.mei.api.info.MeiResource;
@@ -15,6 +16,11 @@ public interface MeiRegistry {
    * Returns all categories registered in the registry.
    */
   List<InfoCategory> categories ();
+
+  /**
+   * Returns all index comparisons registered.
+   */
+  List<IndexComparison> indexComparisons ();
 
   /**
    * Converts the ingredient given into a MeiIngredient, using registered

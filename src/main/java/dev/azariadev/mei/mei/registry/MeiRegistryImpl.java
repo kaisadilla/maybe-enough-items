@@ -2,10 +2,7 @@ package dev.azariadev.mei.mei.registry;
 
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.api.MeiWritableRegistry;
-import dev.azariadev.mei.api.info.InfoCategory;
-import dev.azariadev.mei.api.info.InfoEntry;
-import dev.azariadev.mei.api.info.ItemStackResource;
-import dev.azariadev.mei.api.info.MeiResource;
+import dev.azariadev.mei.api.info.*;
 import dev.azariadev.mei.api.registry.MeiIngredientConverter;
 import dev.azariadev.mei.api.types.LookupMode;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
@@ -25,12 +22,17 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
   private final HashMap<InfoCategory, List<ItemStack>> _workstations;
   private final HashMap<Class<? extends Ingredient>, MeiIngredientConverter<?>>
     _ingredientConverters;
+  private final List<IndexComparison> _comparisons;
 
   private final Map<ItemStackResource, List<InfoEntry>> _byInput =
-    new Object2ObjectOpenCustomHashMap<>(new ItemStackResource.HashStrategy());
+    new Object2ObjectOpenCustomHashMap<>(
+      new ItemStackResource.HashStrategy(this)
+    );
 
   private final Map<ItemStackResource, List<InfoEntry>> _byOutput =
-    new Object2ObjectOpenCustomHashMap<>(new ItemStackResource.HashStrategy());
+    new Object2ObjectOpenCustomHashMap<>(
+      new ItemStackResource.HashStrategy(this)
+    );
 
   private final Map<InfoCategory, List<InfoEntry>> _byCategory =
     new HashMap<>();
@@ -40,6 +42,7 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
     _entries = new ArrayList<>();
     _workstations = new HashMap<>();
     _ingredientConverters = new HashMap<>();
+    _comparisons = new ArrayList<>();
   }
 
   @Override
@@ -75,6 +78,11 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
   }
 
   @Override
+  public void addIndexComparison (IndexComparison comparison) {
+    _comparisons.add(comparison);
+  }
+
+  @Override
   public void bake () {
     _byInput.clear();
     _byOutput.clear();
@@ -89,11 +97,11 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
 
     var byInput =
       new Object2ObjectOpenCustomHashMap<ItemStackResource, Set<InfoEntry>>(
-        new ItemStackResource.HashStrategy()
+        new ItemStackResource.HashStrategy(this)
       );
     var byOutput =
       new Object2ObjectOpenCustomHashMap<ItemStackResource, Set<InfoEntry>>(
-        new ItemStackResource.HashStrategy()
+        new ItemStackResource.HashStrategy(this)
       );
 
     for (var cat : _categories) {
@@ -135,6 +143,11 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
   @Override
   public List<InfoCategory> categories () {
     return List.copyOf(_categories);
+  }
+
+  @Override
+  public List<IndexComparison> indexComparisons () {
+    return _comparisons;
   }
 
   @Override

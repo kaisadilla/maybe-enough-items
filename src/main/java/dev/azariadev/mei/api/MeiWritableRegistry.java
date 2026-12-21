@@ -1,5 +1,6 @@
 package dev.azariadev.mei.api;
 
+import dev.azariadev.mei.api.info.IndexComparison;
 import dev.azariadev.mei.api.info.InfoCategory;
 import dev.azariadev.mei.api.info.InfoEntry;
 import dev.azariadev.mei.api.registry.MeiIngredientConverter;
@@ -34,6 +35,12 @@ public interface MeiWritableRegistry extends MeiRegistry {
    * Adds an info entry to MEI.
    */
   void addInfoEntry (InfoEntry entry);
+
+  /**
+   * Adds a comparison to MEI's indexation system. Registered comparisons are
+   * cumulative, meaning they cannot override each other.
+   */
+  void addIndexComparison (IndexComparison comparison);
 
   /**
    * Computes additional info. This should be called after all available data
