@@ -265,6 +265,7 @@ public class AtlasCatalog {
       }
     }
 
+    @SuppressWarnings("NullAway") // TODO: why would an icon be an atlas item anyway.
     var restIcon = new AtlasItem(
       ForgeRegistries.ITEMS.getKey(Items.CHEST),
       new ItemStack(Items.CHEST)

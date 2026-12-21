@@ -73,7 +73,7 @@ public class InfoScreen extends Screen implements MeiOverlayTarget {
 
   @Override
   public void onClose () {
-    minecraft.setScreen(_prevScreen);
+    if (minecraft != null) minecraft.setScreen(_prevScreen);
   }
 
   @Override

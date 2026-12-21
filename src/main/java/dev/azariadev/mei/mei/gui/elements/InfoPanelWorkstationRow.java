@@ -1,12 +1,7 @@
 package dev.azariadev.mei.mei.gui.elements;
 
 import dev.azariadev.mei.api.gui.GuiDraw;
-import dev.azariadev.mei.api.gui.components.Box;
-import dev.azariadev.mei.api.gui.components.ItemMeiSlot;
-import dev.azariadev.mei.api.gui.components.MeiSlot;
-import dev.azariadev.mei.api.gui.components.Renderable;
-import dev.azariadev.mei.api.gui.components.buttons.NextSmallestButton;
-import dev.azariadev.mei.api.gui.components.buttons.PrevSmallestButton;
+import dev.azariadev.mei.api.gui.components.*;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
@@ -44,8 +39,8 @@ public class InfoPanelWorkstationRow extends Box {
     P.getId("mei", "textures/gui/widgets.png");
 
   private final List<ItemStack> _workstations;
-  private @Nullable PrevSmallestButton _prevBtn = null;
-  private @Nullable NextSmallestButton _nextBtn = null;
+  private @Nullable TextureButton _prevBtn = null;
+  private @Nullable TextureButton _nextBtn = null;
 
   /**
    * When we can't fit all workstations in the row, this indicates the index
@@ -53,7 +48,8 @@ public class InfoPanelWorkstationRow extends Box {
    */
   private int _itemOffset = 0;
   /**
-   * The amount of slots visible in the row.
+   * The amount of slots visible in the row. This value being zero is used as
+   * a flag that this row isn't scrollable.
    */
   private int _slotCount = 0;
   /**
@@ -93,12 +89,18 @@ public class InfoPanelWorkstationRow extends Box {
   }
 
   @Override
-  public boolean onMouseScrolled (double x, double y, double delta) {
+  protected boolean onMouseScrolled (double x, double y, double delta) {
+    if (!isScrollable()) return false;
+
     if (delta > 0) prevOffset();
     else if (delta < 0) nextOffset();
 
     // Consume the event, stopping its propagation.
     return true;
+  }
+
+  private boolean isScrollable () {
+    return _slotCount > 0;
   }
 
   private void rebuild () {
@@ -123,6 +125,8 @@ public class InfoPanelWorkstationRow extends Box {
     // process is straightforward: we draw the row's frame and the slots inside
     // it starting from the left.
     if (_workstations.size() < maxSlots) {
+      _slotCount = 0; // This flags the row as non-scrollable.
+
       int frameWidth = _workstations.size() * MeiSlot.DEFAULT_SLOT_SIZE + 5;
 
       _renderables.add((g, ctx) -> GuiDraw.drawTextureNineSliced(
@@ -182,8 +186,12 @@ public class InfoPanelWorkstationRow extends Box {
         _staticRenderables.add(buildSlotBgRendereable(x));
       }
 
-      _prevBtn = new PrevSmallestButton(new Vec2(prevX, 6), b -> prevOffset());
-      _nextBtn = new NextSmallestButton(new Vec2(nextX, 6), b -> nextOffset());
+      _prevBtn = TextureButton.prevSmallestButton(
+        new Vec2(prevX, 6), btn -> prevOffset()
+      );
+      _nextBtn = TextureButton.nextSmallestButton(
+        new Vec2(nextX, 6), btn -> nextOffset()
+      );
 
       rebuildScrollableContent();
     }
@@ -197,16 +205,15 @@ public class InfoPanelWorkstationRow extends Box {
     _listeners.clear();
 
     _renderables.addAll(_staticRenderables);
-    _renderables.add(_prevBtn);
-    _renderables.add(_nextBtn);
-
-    _listeners.add(_prevBtn);
-    _listeners.add(_nextBtn);
 
     if (_prevBtn != null) {
+      _renderables.add(_prevBtn);
+      _listeners.add(_prevBtn);
       _prevBtn.setDisabled(_itemOffset <= 0);
     }
     if (_nextBtn != null) {
+      _renderables.add(_nextBtn);
+      _listeners.add(_nextBtn);
       _nextBtn.setDisabled(_itemOffset >= _workstations.size() - _slotCount);
     }
 

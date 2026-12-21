@@ -100,7 +100,7 @@ public class InfoPanelWidgetContainer extends Box {
   }
 
   @Override
-  public boolean onMouseScrolled (double x, double y, double delta) {
+  protected boolean onMouseScrolled (double x, double y, double delta) {
     if (delta > 0) prevPage();
     else if (delta < 0) nextPage();
 

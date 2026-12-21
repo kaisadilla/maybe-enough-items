@@ -80,7 +80,7 @@ public class ItemMeiSlot extends MeiSlot {
     if (screen instanceof InfoScreen infoScreen) {
       infoScreen.update(entries);
     }
-    else {
+    else if (screen != null) {
       Minecraft.getInstance().setScreen(new InfoScreen(screen, entries));
     }
   }

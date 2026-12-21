@@ -57,8 +57,10 @@ public class CraftingEntry implements InfoEntry {
       }
 
       _inputs = ingredients.stream()
-        .map(registry::convert)
-        .map(res -> res == null ? MeiResource.EMPTY : res)
+        .map(ing -> {
+          var res = registry.convert(ing);
+          return res != null ? res : MeiResource.EMPTY;
+        })
         .toList();
     }
     else {
@@ -68,8 +70,10 @@ public class CraftingEntry implements InfoEntry {
 
       _inputs = ingredients.stream()
         .filter(ing -> !ing.isEmpty())
-        .map(registry::convert)
-        .map(res -> res != null ? res : MeiResource.EMPTY)
+        .map(ing -> {
+          var res = registry.convert(ing);
+          return res != null ? res : MeiResource.EMPTY;
+        })
         .toList();
     }
   }

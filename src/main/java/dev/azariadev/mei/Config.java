@@ -13,6 +13,7 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Mod.EventBusSubscriber(
@@ -137,8 +138,7 @@ public class Config {
   @SubscribeEvent
   static void onLoad (final ModConfigEvent event) {
     var tabs = TABS.get().stream()
-      .map(str -> ResourceLocation.tryParse(str))
-      .filter(id -> id != null)
+      .flatMap(v -> Optional.ofNullable(ResourceLocation.tryParse(v)).stream())
       .collect(Collectors.toList());
 
     _useAssetTabs = USE_ASSET_TABS.get();
