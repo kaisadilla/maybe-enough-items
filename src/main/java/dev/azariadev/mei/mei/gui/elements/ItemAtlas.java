@@ -167,7 +167,7 @@ public class ItemAtlas
   /**
    * Returns the box occupied by the tab bar.
    * @param space The space in which the atlas is.
-   * @param topRightX The x position of the start of the item panel.
+   * @param topRightX The left position of the start of the item panel.
    */
   private Rect getTabBarRect (Rect space, int topRightX) {
     var style = Config.tabBarStyle();

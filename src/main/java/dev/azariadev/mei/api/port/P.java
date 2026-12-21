@@ -1,6 +1,7 @@
 package dev.azariadev.mei.api.port;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -35,6 +36,16 @@ public final /*static*/ class P {
    */
   public static final long NANOS_PER_TICK = 50_000_000L;
   public static final long NANOS_PER_SECOND = 1_000_000_000L;
+
+  // region Time
+  public static double ticksToSeconds (int ticks) {
+    return ticks / (double)SharedConstants.TICKS_PER_SECOND;
+  }
+
+  public static int secondsToTicks (int seconds) {
+    return (int)(seconds * SharedConstants.TICKS_PER_SECOND);
+  }
+  // endregion Time
 
   // region ResourceLocation
   public static ResourceLocation getId (String namespace, String path) {

@@ -2,6 +2,7 @@ package dev.azariadev.mei.api.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Either;
+import dev.azariadev.mei.api.gui.textures.Texture;
 import dev.azariadev.mei.api.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -260,11 +261,11 @@ public final /*static*/ class GuiDraw {
   }
 
   /**
-   * Draws the texture given starting at the (x, y) point given in the screen.
+   * Draws the texture given starting at the (left, top) point given in the screen.
    * @param g The GuiGraphics object.
    * @param tex The id of the texture to draw.
-   * @param x The x position in the screen of the topleft corner.
-   * @param y The y position in the screen of the topleft corner.
+   * @param x The left position in the screen of the topleft corner.
+   * @param y The top position in the screen of the topleft corner.
    * @param texWidth The texture's width.
    * @param texHeight The texture's height.
    */
@@ -311,8 +312,8 @@ public final /*static*/ class GuiDraw {
    * @param g The GuiGraphics object.
    * @param tex The id of the texture to draw.
    * @param bounds The portion of the screen to fill with the texture.
-   * @param portionLeft The x-offset of the portion of the texture to blit.
-   * @param portionTop The y-offset of the portion of the texture to blit.
+   * @param portionLeft The left-offset of the portion of the texture to blit.
+   * @param portionTop The top-offset of the portion of the texture to blit.
    * @param portionWidth The width of the portion of the texture to blit.
    * @param portionHeight The height of the portion of the texture to blit.
    * @param texWidth The width of the entire texture image.
@@ -340,19 +341,30 @@ public final /*static*/ class GuiDraw {
   public static void drawTexture (
     GuiGraphics g,
     ResourceLocation tex,
-    int left, int top,
-    int width, int height,
-    int portionLeft, int portionTop,
-    int portionWidth, int portionHeight,
+    int srcX, int srcY,
+    int srcWidth, int srcHeight,
+    int dstX, int dstY,
+    int dstWidth, int dstHeight,
     int texWidth, int texHeight
   ) {
     g.blit(
       tex,
-      left, top,
-      width, height,
-      portionLeft, portionTop,
-      portionWidth, portionHeight,
+      srcX, srcY,
+      srcWidth, srcHeight,
+      dstX, dstY,
+      dstWidth, dstHeight,
       texWidth, texHeight
+    );
+  }
+
+  public static void drawTexture (GuiGraphics g, Texture tex, Rect bounds) {
+    g.blit(
+      tex.id(),
+      bounds.left(), bounds.top(),
+      bounds.width(), bounds.height(),
+      tex.left(), tex.top(),
+      tex.width(), tex.height(),
+      tex.textureWidth(), tex.textureHeight()
     );
   }
 

@@ -38,7 +38,7 @@ public class TagMeiSlot extends MeiSlot {
   private int _displayIdx = 0;
   private @Nullable Component _itemModName = null;
 
-  private int _x = 0; // The x offset of the item.
+  private int _x = 0; // The left offset of the item.
   private int _y = 0; // The w offset of the item.
 
   public TagMeiSlot (Rect bounds, TagKey<Item> tag) {

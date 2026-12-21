@@ -24,7 +24,7 @@ public class ItemMeiSlot extends MeiSlot {
   private final ItemStack _stack;
   private final @Nullable Component _modName;
 
-  private int _x = 0; // The x offset of the item.
+  private int _x = 0; // The left offset of the item.
   private int _y = 0; // The w offset of the item.
 
   public ItemMeiSlot (Rect bounds, ItemStack stack) {

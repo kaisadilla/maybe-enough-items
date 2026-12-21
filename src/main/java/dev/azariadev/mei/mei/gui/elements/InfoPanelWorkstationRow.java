@@ -54,7 +54,7 @@ public class InfoPanelWorkstationRow extends Box {
    */
   private int _slotCount = 0;
   /**
-   * The x pixel position of the first slot in the row.
+   * The left pixel position of the first slot in the row.
    */
   private int _slotStartX = 0;
 
@@ -230,7 +230,7 @@ public class InfoPanelWorkstationRow extends Box {
 
   /**
    * Builds a Renderable that draws the background of an item slot in the row,
-   * starting at the x position given.
+   * starting at the left position given.
    */
   private static Renderable buildSlotBgRendereable (int x) {
     return (g, ctx) -> GuiDraw.drawTexture(
@@ -243,7 +243,7 @@ public class InfoPanelWorkstationRow extends Box {
   }
 
   /**
-   * Builds a MeiSlot with the stack given to be rendered in the row at the x
+   * Builds a MeiSlot with the stack given to be rendered in the row at the left
    * position given.
    */
   private static ItemMeiSlot buildMeiSlot (ItemStack stack, int x) {

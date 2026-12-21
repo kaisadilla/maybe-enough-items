@@ -3,10 +3,10 @@ package dev.azariadev.mei.api.gui.components;
 import dev.azariadev.mei.api.types.Rect;
 
 /**
- * @param screenMouseX The absolute x position of the mouse.
- * @param screenMouseY The absolute y position of the mouse.
- * @param originX The absolute x position of the parent.
- * @param originY The absolute y position of the parent.
+ * @param screenMouseX The absolute left position of the mouse.
+ * @param screenMouseY The absolute top position of the mouse.
+ * @param originX The absolute left position of the parent.
+ * @param originY The absolute top position of the parent.
  */
 public record RenderContext(
   int screenMouseX,
@@ -19,14 +19,14 @@ public record RenderContext(
     new RenderContext(0, 0, 0, 0, 0);
 
   /**
-   * Returns the x position of the mouse relative to this element.
+   * Returns the left position of the mouse relative to this element.
    */
   public int localMouseX () {
     return screenMouseX - originX;
   }
 
   /**
-   * Returns the y position of the mouse relative to this element.
+   * Returns the top position of the mouse relative to this element.
    */
   public int localMouseY () {
     return screenMouseY - originY;
