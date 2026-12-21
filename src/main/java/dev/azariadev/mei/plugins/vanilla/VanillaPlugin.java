@@ -132,7 +132,20 @@ public class VanillaPlugin implements MeiPlugin {
 
   private void registerWorkstations (MeiWritableRegistry registry) {
     registry.addWorkstation(CRAFTING, new ItemStack(Items.CRAFTING_TABLE));
+    registry.addWorkstation(CRAFTING, new ItemStack(Items.ACACIA_TRAPDOOR));
+    registry.addWorkstation(CRAFTING, new ItemStack(Items.GRAY_BED));
     registry.addWorkstation(SMELTING, new ItemStack(Items.FURNACE));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.ACACIA_STAIRS));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.CLAY_BALL));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.FURNACE));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.ACACIA_STAIRS));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.CLAY_BALL));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.FURNACE));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.ACACIA_STAIRS));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.CLAY_BALL));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.FURNACE));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.ACACIA_STAIRS));
+    registry.addWorkstation(SMELTING, new ItemStack(Items.CLAY_BALL));
     registry.addWorkstation(BLASTING, new ItemStack(Items.BLAST_FURNACE));
     registry.addWorkstation(SMOKING, new ItemStack(Items.SMOKER));
     registry.addWorkstation(CAMPFIRE_COOKING, new ItemStack(Items.CAMPFIRE));

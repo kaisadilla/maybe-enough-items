@@ -177,4 +177,9 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
       case ABOUT -> throw new NotImplementedException();
     };
   }
+
+  @Override
+  public List<ItemStack> getWorkstations (InfoCategory category) {
+    return _workstations.getOrDefault(category, List.of());
+  }
 }

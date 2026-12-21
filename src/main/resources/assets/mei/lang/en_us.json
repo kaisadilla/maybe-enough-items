@@ -22,6 +22,7 @@
   "mei.info.tab.widget.minecraft.smelting.xp": "%s XP",
 
   "mei.slot.list.tooltip.any_of": "Any of:",
+  "mei.slot.list.tooltip.for_example": "For example:",
 
   "tag.item.minecraft.logs": "Logs",
   "tag.item.minecraft.oak_logs": "Oak Logs",

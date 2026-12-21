@@ -8,6 +8,8 @@ public class Button
   extends net.minecraft.client.gui.components.Button
   implements Renderable
 {
+  private Rect _bounds;
+
   public Button (Rect bounds, Component content, OnPress pressHandler) {
     super(
       bounds.left(), bounds.top(), bounds.width(), bounds.height(),
@@ -15,13 +17,21 @@ public class Button
       pressHandler,
       net.minecraft.client.gui.components.Button.DEFAULT_NARRATION
     );
+
+    _bounds = bounds;
   }
 
   public Button (Component content, OnPress pressHandler) {
     this(Rect.EMPTY, content, pressHandler);
   }
 
+  public Rect bounds () {
+    return _bounds;
+  }
+
   public void moveTo (Rect bounds) {
+    _bounds = bounds;
+
     setX(bounds.left());
     setY(bounds.top());
     setWidth(bounds.width());

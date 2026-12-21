@@ -1,6 +1,7 @@
 package dev.azariadev.mei.api.port;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -188,16 +189,37 @@ public final /*static*/ class P {
   // endregion Get mod name.
 
   // region Animations
+  /**
+   * Calculates the current step in a multi-step task. For example, if cycling
+   * through multiple items, this tells you the item you are currently at.
+   * @param stepDuration The length, in seconds, of one step.
+   * @param steps The amount of steps in the task.
+   * @return The index of the step you are currently at.
+   */
+  public static int getStepProgressFromSeconds (double stepDuration, int steps) {
+    double duration = stepDuration * P.NANOS_PER_SECOND;
+
+    return (int)((Util.getNanos() / duration) % steps);
+  }
+
+  /**
+   * Returns the point (from 0 to 1) of an animation we are currently at,
+   * based on its duration in Minecraft ticks.
+   */
   public static double getAnimationProgressFromTicks (int durationInTicks) {
     long duration = Math.max(1, durationInTicks) * P.NANOS_PER_TICK;
 
-    return (System.nanoTime() % duration) / (double)duration;
+    return (Util.getNanos() % duration) / (double)duration;
   }
 
+  /**
+   * Returns the point (from 0 to 1) of an animation we are currently at,
+   * based on its duration in seconds.
+   */
   public static double getAnimationProgressFromSeconds (double seconds) {
     double duration = seconds * P.NANOS_PER_SECOND;
 
-    return (System.nanoTime() % duration) / duration;
+    return (Util.getNanos() % duration) / duration;
   }
   // endregion Animations
 }

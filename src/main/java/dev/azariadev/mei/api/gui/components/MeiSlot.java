@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 
 public abstract class MeiSlot extends Widget {
   public static final int ITEM_SIZE = 16;
+  public static final int DEFAULT_SLOT_SIZE = ITEM_SIZE + 2;
 
   private int _backgroundPadding = 1;
   private int _hoverBackgroundCol = 0x80ffffff;

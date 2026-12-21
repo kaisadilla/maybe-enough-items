@@ -120,7 +120,6 @@ public class InfoPanelTab extends Widget {
 
   @Override
   public void onClick (double pMouseX, double pMouseY) {
-    System.out.println("Clicked ! " + _onClick);
     if (_onClick != null) _onClick.run();
   }
 

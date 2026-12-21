@@ -55,6 +55,7 @@ public class InfoPanel
 
   private final InfoPanelTabBar _tabBar;
   private final List<InfoPanelWidgetContainer> _containers;
+  private final List<InfoPanelWorkstationRow> _workstations;
 
   private int _activeTabIdx = 0;
 
@@ -77,15 +78,20 @@ public class InfoPanel
     _tabBar.setSelectTabHandler(this::handleSelectTab);
 
     List<InfoPanelWidgetContainer> containers = new ArrayList<>();
+    List<InfoPanelWorkstationRow> workstations = new ArrayList<>();
 
     for (var cat : categories) {
       var catEntries = byCategory.get(cat);
       if (catEntries == null) continue;
 
       containers.add(new InfoPanelWidgetContainer(cat, catEntries));
+
+      var workstationBlocks = Mei.registry().getWorkstations(cat);
+      workstations.add(new InfoPanelWorkstationRow(workstationBlocks));
     }
 
     _containers = List.copyOf(containers);
+    _workstations = List.copyOf(workstations);
   }
 
   public void moveTo (Rect bounds) {
@@ -107,8 +113,19 @@ public class InfoPanel
       bounds.bottom() - WIDGET_CONTAINER_OFFSET_BOTTOM
     );
 
+    var workstationsRect = new Rect(
+      bounds.left() + 3,
+      bounds.bottom() - 26,
+      bounds.right() - 3,
+      bounds.bottom() - 3
+    );
+
     for (var cont : _containers) {
       cont.moveTo(containerRect);
+    }
+
+    for (var ws : _workstations) {
+      ws.moveTo(workstationsRect);
     }
 
     if (!_containers.isEmpty()) {
@@ -136,6 +153,10 @@ public class InfoPanel
     if (!_containers.isEmpty()) {
       _containers.get(_activeTabIdx).render(g, mouseX, mouseY, partialTick);
     }
+
+    if (!_workstations.isEmpty()) {
+      _workstations.get(_activeTabIdx).render(g, mouseX, mouseY, partialTick);
+    }
   }
 
   @Override
@@ -145,9 +166,13 @@ public class InfoPanel
 
   @Override
   public List<? extends GuiEventListener> children () {
-    return _containers.isEmpty()
-      ? List.of(_tabBar)
-      : List.of(_tabBar, _containers.get(_activeTabIdx));
+    if (_containers.isEmpty()) {
+      return List.of(_tabBar);
+    }
+
+    return List.of(
+      _tabBar, _containers.get(_activeTabIdx), _workstations.get(_activeTabIdx)
+    );
   }
 
   @Override

@@ -7,7 +7,6 @@ import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -26,11 +25,11 @@ public class ListMeiSlot extends MeiSlot {
   private static final ResourceLocation TEX_WIDGETS =
     P.getId("mei", "textures/gui/widgets.png");
 
-  private static final long CYCLE_DURATION = 1000L;
+  private static final double CYCLE_DURATION = 1;
 
   private final List<ItemStack> _stacks;
   private int _displayIdx = 0;
-  private @Nullable Component _modName;
+  private @Nullable Component _modName = null;
 
   private int _x = 0; // The x offset of the item.
   private int _y = 0; // The w offset of the item.
@@ -104,9 +103,7 @@ public class ListMeiSlot extends MeiSlot {
       return;
     }
 
-    long cycle = Util.getMillis() / CYCLE_DURATION;
-
-    _displayIdx = (int)(cycle % _stacks.size());
+    _displayIdx = P.getStepProgressFromSeconds(CYCLE_DURATION, _stacks.size());
     _modName = P.getModName(_stacks.get(_displayIdx));
   }
 
