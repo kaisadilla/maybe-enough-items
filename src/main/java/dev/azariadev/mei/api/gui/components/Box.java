@@ -3,6 +3,8 @@ package dev.azariadev.mei.api.gui.components;
 import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
 import dev.azariadev.mei.api.types.Rect;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -33,6 +35,14 @@ public abstract class Box
    * Returns a list of elements in this box that participate in input.
    */
   public abstract List<? extends GuiEventListener> eventListeners ();
+
+  /**
+   * Returns a list of elements in this box that are updated each frame before
+   * being rendered.
+   */
+  public List<? extends Updater> updaters() {
+    return List.of();
+  }
 
   public Box () {
 
@@ -69,7 +79,7 @@ public abstract class Box
 
   @Override
   public final void render (
-    GuiGraphics g, int mouseX, int mouseY, float partialTick
+    @NonNull GuiGraphics g, int mouseX, int mouseY, float partialTick
   ) {
     var ctx = new RenderContext(mouseX, mouseY, 0, 0, partialTick);
 
@@ -84,6 +94,20 @@ public abstract class Box
 
   @Override
   public void render (GuiGraphics g, RenderContext ctx) {
+    if (!updaters().isEmpty()) {
+      float deltaTime = Minecraft.getInstance().getDeltaFrameTime() /
+        SharedConstants.TICKS_PER_SECOND;
+
+      for (var updater : updaters()) {
+        try {
+          updater.update(deltaTime);
+        }
+        catch (Exception ignored) {
+
+        }
+      }
+    }
+
     var childrenCtx = ctx.translated(_bounds.left(), _bounds.top());
 
     if (_hideOverflow) GuiDraw.enableScissor(g, _bounds);

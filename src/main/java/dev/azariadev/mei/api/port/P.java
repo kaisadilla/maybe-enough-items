@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,10 +24,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * A class containing common methods that are likely to change between game
@@ -40,6 +38,8 @@ public final /*static*/ class P {
    */
   public static final long NANOS_PER_TICK = 50_000_000L;
   public static final long NANOS_PER_SECOND = 1_000_000_000L;
+
+  private static final RandomSource RANDOM = RandomSource.create();
 
   // region Time
   public static double ticksToSeconds (int ticks) {
@@ -345,6 +345,54 @@ public final /*static*/ class P {
   // endregion Potions
 
   // region Item repairing
+  /**
+   * Given an item, returns a stack of that item with a random amount of damage.
+   */
+  public static ItemStack getRandomlyDamagedItem (Item tool) {
+    var stack = tool.getDefaultInstance().copy();
+    var maxDmg = stack.getMaxDamage();
+    if (maxDmg <= 1) return stack;
+
+    int dmg = RANDOM.nextInt(1, maxDmg);
+    stack.setDamageValue(dmg);
+
+    return stack;
+  }
+
+  /**
+   * Given an item, returns a stack of that item with randomly selected valid
+   * enchantments on it.
+   */
+  public static ItemStack getRandomlyEnchantedItem (
+    Item tool, int maxEnchantments
+  ) {
+    var stack = tool.getDefaultInstance().copy();
+    if (stack.isEmpty()) return stack;
+
+    int amount = 1 + RANDOM.nextInt(maxEnchantments);
+    var existing = new HashMap<>(EnchantmentHelper.getEnchantments(stack));
+
+    for (int i = 0; i < amount; i++) {
+      var candidates = ForgeRegistries.ENCHANTMENTS.getValues().stream()
+        .filter(ench -> !existing.containsKey(ench))
+        .filter(ench -> ench.canEnchant(stack))
+        .filter(ench -> EnchantmentHelper.isEnchantmentCompatible(
+          existing.keySet(), ench
+        ))
+        .toList();
+      if (candidates.isEmpty()) break;
+
+      var ench = candidates.get(RANDOM.nextInt(candidates.size()));
+      int lvl = RANDOM.nextIntBetweenInclusive(
+        ench.getMinLevel(), ench.getMaxLevel()
+      );
+
+      stack.enchant(ench, lvl);
+      existing.put(ench, lvl);
+    }
+
+    return stack;
+  }
 
   /**
    * Given two items, returns the result of combining them in an anvil. This

@@ -96,14 +96,14 @@ public class VanillaPlugin implements MeiPlugin {
 
   public static InfoCategory ANVIL = new InfoCategory(
     P.getId("mei", "anvil"),
-    Component.translatable("mei.info.categories.mei.tags"),
+    Component.translatable("mei.info.categories.mei.anvil"),
     new ItemStack(Items.ANVIL),
     0
   );
 
   public static InfoCategory GRINDING = new InfoCategory(
     P.getId("mei", "grinding"),
-    Component.translatable("mei.info.categories.mei.tags"),
+    Component.translatable("mei.info.categories.mei.grinding"),
     new ItemStack(Items.GRINDSTONE),
     0
   );

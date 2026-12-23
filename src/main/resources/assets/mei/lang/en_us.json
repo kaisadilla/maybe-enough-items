@@ -19,6 +19,8 @@
   "mei.info.categories.minecraft.brewing": "Brewing",
 
   "mei.info.categories.mei.tags": "Tags",
+  "mei.info.categories.mei.anvil": "Anvil",
+  "mei.info.categories.mei.grinding": "Grinding",
 
   "mei.info.tab.page": "Page %1$s of %2$s",
   "mei.info.tab.workstations.can_be_applied_at": "Can be applied at:",

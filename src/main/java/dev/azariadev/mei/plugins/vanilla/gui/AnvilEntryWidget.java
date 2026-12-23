@@ -9,11 +9,8 @@ import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
 import dev.azariadev.mei.plugins.vanilla.info.AnvilEntry;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -37,20 +34,27 @@ public class AnvilEntryWidget extends Box implements EntryWidget {
 
   private final AnvilEntry _entry;
 
-  private long _lastRebuild;
-
   private final Renderable _bg;
 
   private final List<Renderable> _renderables = new ArrayList<>();
   private final List<GuiEventListener> _listeners = new ArrayList<>();
+  private final List<Updater> _updaters;
 
   public AnvilEntryWidget (Rect bounds, AnvilEntry entry) {
     super(bounds);
 
     _entry = entry;
-    _lastRebuild = Util.getMillis();
 
     _bg = (g, ctx) -> GuiDraw.drawTexture(g, TEX_BG, bounds.fromZero());
+
+    if (_entry.kind() == AnvilEntry.Kind.REPAIRING) {
+      _updaters = List.of(
+        new PeriodicCallback(ROTATION_DURATION, this::rebuild)
+      );
+    }
+    else {
+      _updaters = List.of();
+    }
 
     rebuild();
   }
@@ -66,17 +70,8 @@ public class AnvilEntryWidget extends Box implements EntryWidget {
   }
 
   @Override
-  public void render (GuiGraphics g, RenderContext ctx) {
-    if (_entry.kind() == AnvilEntry.Kind.REPAIRING) {
-      long now = Util.getMillis();
-
-      if (((now - _lastRebuild) / 1000d) >= ROTATION_DURATION) {
-        _lastRebuild = now;
-        rebuild();
-      }
-    }
-
-    super.render(g, ctx);
+  public List<? extends Updater> updaters () {
+    return _updaters;
   }
 
   private void rebuild () {
@@ -97,13 +92,13 @@ public class AnvilEntryWidget extends Box implements EntryWidget {
         // An empty resource indicates this entry is for combining two damaged
         // items.
         if (resource.isEmpty()) {
-          input1 = getRandomlyDamagedItem(toolIt);
-          var t2 = getRandomlyDamagedItem(toolIt);
+          input1 = P.getRandomlyDamagedItem(toolIt);
+          var t2 = P.getRandomlyDamagedItem(toolIt);
           input2 = new ItemStackResource(t2);
           output = P.combineItemsInAnvil(input1, t2);
         }
         else {
-          input1 = getRandomlyDamagedItem(toolIt);
+          input1 = P.getRandomlyDamagedItem(toolIt);
           input2 = resource;
           var t2 = input2.getStacks().get(0).toVanillaStack();
           output = P.repairInAnvil(input1, t2);
@@ -116,7 +111,7 @@ public class AnvilEntryWidget extends Box implements EntryWidget {
         output = P.enchantWithBook(input1, t2);
       }
       default -> {
-        return;
+        throw new IllegalStateException("Unexpected value: " + _entry.kind());
       }
     }
 
@@ -132,19 +127,5 @@ public class AnvilEntryWidget extends Box implements EntryWidget {
     _listeners.add(i1);
     _listeners.add(i2);
     _listeners.add(out);
-  }
-
-  /**
-   * Given an item, returns a stack of that item with a random amount of damage.
-   */
-  private ItemStack getRandomlyDamagedItem (Item tool) {
-    var stack = tool.getDefaultInstance().copy();
-    var maxDmg = stack.getMaxDamage();
-    if (maxDmg <= 0) return stack;
-
-    int dmg = RANDOM.nextInt(maxDmg);
-    stack.setDamageValue(dmg);
-
-    return stack;
   }
 }
