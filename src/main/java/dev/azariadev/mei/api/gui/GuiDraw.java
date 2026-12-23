@@ -2,12 +2,15 @@ package dev.azariadev.mei.api.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Either;
+import dev.azariadev.mei.api.gui.textures.StretchNineSliceTexture;
 import dev.azariadev.mei.api.gui.textures.Texture;
 import dev.azariadev.mei.api.types.Rect;
+import dev.azariadev.mei.api.types.Vec2;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -25,6 +28,7 @@ public final /*static*/ class GuiDraw {
   private GuiDraw () {}
 
   private static final int MAX_TOOLTIP_TEXT_WIDTH = 200;
+  private static final int DEFAULT_TEXT_COL = 0xffffffff;
 
   /**
    * Applies the callback given at the z-index given.
@@ -368,6 +372,32 @@ public final /*static*/ class GuiDraw {
     );
   }
 
+  public static void drawTexture (GuiGraphics g, Texture tex, Vec2 topLeft) {
+    g.blit(
+      tex.id(),
+      topLeft.x(), topLeft.y(),
+      tex.width(), tex.height(),
+      tex.left(), tex.top(),
+      tex.width(), tex.height(),
+      tex.textureWidth(), tex.textureHeight()
+    );
+  }
+
+  public static void drawTextureNineSliced (
+    GuiGraphics g,
+    StretchNineSliceTexture tex,
+    Rect bounds
+  ) {
+    GuiDraw.drawTextureNineSliced(
+      g,
+      tex.id(),
+      bounds,
+      tex.x0(), tex.x1(), tex.x2(), tex.x3(),
+      tex.y0(), tex.y1(), tex.y2(), tex.y3(),
+      tex.textureWidth(), tex.textureHeight()
+    );
+  }
+
   /**
    * Draws the texture given as a nine-slice. This implementation always draws
    * exactly 9 textures (unlike GuiGraphics's blitNineSliced).
@@ -537,5 +567,54 @@ public final /*static*/ class GuiDraw {
     finally {
       g.disableScissor();
     }
+  }
+
+  public static void drawStringEllipsed (
+    GuiGraphics g,
+    Component text,
+    int x, int y,
+    int maxWidth,
+    int color,
+    boolean shadow
+  ) {
+    var font = Minecraft.getInstance().font;
+    var formattedText = font.ellipsize(text, maxWidth);
+
+    g.drawString(
+      font,
+      Language.getInstance().getVisualOrder(formattedText),
+      x, y,
+      color,
+      shadow
+    );
+  }
+
+  public static void drawStringEllipsed (
+    GuiGraphics g,
+    String text,
+    int x, int y,
+    int maxWidth,
+    int color,
+    boolean shadow
+  ) {
+    GuiDraw.drawStringEllipsed(
+      g, Component.literal(text), x, y, maxWidth, color, shadow
+    );
+  }
+
+  public static void drawStringEllipsed (
+    GuiGraphics g, Component text, int x, int y, int maxWidth, boolean shadow
+  ) {
+    GuiDraw.drawStringEllipsed(
+      g, text, x, y, maxWidth, DEFAULT_TEXT_COL, shadow
+    );
+  }
+
+  public static void drawStringEllipsed (
+    GuiGraphics g, String text, int x, int y, int maxWidth, boolean shadow
+  ) {
+    GuiDraw.drawStringEllipsed(
+      g, text, x, y, maxWidth, DEFAULT_TEXT_COL, shadow
+    );
   }
 }

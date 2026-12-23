@@ -10,6 +10,7 @@ public class CenteredString extends VisualElement {
   private @Nullable Component _string;
   private int _defaultColor;
   private boolean _centerVertical;
+  private int _offsetY;
 
   private int _backgroundCol = 0x00000000;
 
@@ -30,6 +31,13 @@ public class CenteredString extends VisualElement {
     _centerVertical = centerVertical;
   }
 
+  /**
+   * Offsets the text in the y axis by the amount of pixels given.
+   */
+  public void setOffsetY (int val) {
+    _offsetY = val;
+  }
+
   public void setBackgroundColor (int color) {
     _backgroundCol = color;
   }
@@ -48,7 +56,7 @@ public class CenteredString extends VisualElement {
       font,
       _string,
       bounds().centerX(),
-      _centerVertical ? bounds().textVerticalCenter(font) : 0,
+      (_centerVertical ? bounds().textVerticalCenter(font) : 0) + _offsetY,
       _defaultColor
     );
   }

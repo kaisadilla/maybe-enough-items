@@ -21,4 +21,8 @@ public record Vec2 (
   public Rect asTopLeft (int width, int height) {
     return new Rect(x, y, x + width, y + height);
   }
+
+  public Vec2 translate (int x, int y) {
+    return new Vec2(this.x + x, this.y + y);
+  }
 }

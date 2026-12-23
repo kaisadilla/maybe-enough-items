@@ -37,7 +37,7 @@ public class InfoPanelTab extends Widget {
   public static final int PANEL_TEX_HEIGHT = 256;
 
   private static final ResourceLocation TEX_RECIPE_PANEL = P.getId(
-    "mei", "textures/gui/recipe_panel.png"
+    "mei", "textures/gui/background.png"
   );
 
   private final InfoCategory _category;
@@ -106,7 +106,10 @@ public class InfoPanelTab extends Widget {
     );
 
     GuiDraw.renderItem(
-      g, _category.icon(), bounds().left() + 5, bounds().top() + 9
+      g,
+      _category.icon(),
+      bounds().left() + 5,
+      bounds().top() + (_isActive ? 7 : 9)
     );
   }
 

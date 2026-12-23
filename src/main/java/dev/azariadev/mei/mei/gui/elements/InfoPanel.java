@@ -48,7 +48,7 @@ public class InfoPanel
   public static final int WORKSTATION_ROW_Y = 242;
 
   private static final ResourceLocation TEX_RECIPE_PANEL = P.getId(
-    "mei", "textures/gui/recipe_panel.png"
+    "mei", "textures/gui/background.png"
   );
 
   private Rect _bounds = Rect.EMPTY;

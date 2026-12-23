@@ -11,16 +11,20 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 
@@ -46,6 +50,17 @@ public final /*static*/ class P {
     return (int)(seconds * SharedConstants.TICKS_PER_SECOND);
   }
   // endregion Time
+
+  // region Registries
+  /**
+   * Returns all items in the registry that aren't filtered out by config.
+   */
+  public static List<Item> getFilteredItems () {
+    return ForgeRegistries.ITEMS.getValues().stream()
+      .filter(it -> true)
+      .toList();
+  }
+  // endregion Registries
 
   // region ResourceLocation
   public static ResourceLocation getId (String namespace, String path) {
@@ -83,6 +98,26 @@ public final /*static*/ class P {
 
     if (id == null) {
       throw new IllegalStateException("Unregistered potion: " + potion);
+    }
+
+    return id;
+  }
+
+  public static @Nullable ResourceLocation getId (Enchantment enchantment) {
+    return ForgeRegistries.ENCHANTMENTS.getKey(enchantment);
+  }
+
+  public static ResourceLocation getIdOrThrow (
+    @Nullable Enchantment enchantment
+  ) {
+    Objects.requireNonNull(enchantment);
+
+    var id = P.getId(enchantment);
+
+    if (id == null) {
+      throw new IllegalStateException(
+        "Unregistered enchantment: " + enchantment
+      );
     }
 
     return id;
@@ -183,7 +218,10 @@ public final /*static*/ class P {
   }
 
   /**
-   * Given a component, returns a copy of it that has its styling removed.
+   * Given a component, returns a copy of it that has its styling removed. This
+   * also turns localized components into literal ones (containing the current
+   * localization), so this shouldn't be used if the component will survive a
+   * change in the client's localization.
    */
   public static Component unstyled (Component styled) {
     var unstyled = Component.empty();
@@ -220,8 +258,6 @@ public final /*static*/ class P {
   /**
    * Changes the component given to have the style of hotkey information (these
    * are things like "Ctrl to show more" or "Alt+Click to collapse").
-   * @param component
-   * @return
    */
   public static MutableComponent withHotkeyInfoStyle (
     MutableComponent component
@@ -307,4 +343,132 @@ public final /*static*/ class P {
     return PotionUtils.setPotion(stack, potion);
   }
   // endregion Potions
+
+  // region Item repairing
+
+  /**
+   * Given two items, returns the result of combining them in an anvil. This
+   * is NOT used to combine an item with a resource.
+   */
+  public static ItemStack repairInAnvil (ItemStack item, ItemStack resource) {
+    if (
+      item.isEmpty()
+        || resource.isEmpty()
+        || !item.isDamageableItem()
+        || !item.getItem().isValidRepairItem(item, resource)
+    ) {
+      return ItemStack.EMPTY;
+    }
+
+    var result = item.copy();
+    int maxRepair = result.getMaxDamage() / 4;
+    if (maxRepair <= 0 || result.getDamageValue() <= 0) return ItemStack.EMPTY;
+
+    // This is a bit awkward but technically we could receive a stack with
+    // amount > 1.
+    for (int i = 0; i < resource.getCount(); i++) {
+      int repairAmount = Math.min(result.getDamageValue(), maxRepair);
+      if (repairAmount <= 0) break;
+
+      result.setDamageValue(result.getDamageValue() - repairAmount);
+    }
+
+    return result;
+  }
+
+  public static ItemStack combineItemsInAnvil (ItemStack t1, ItemStack t2) {
+    return combineDamagedItems(t1, t2, 12);
+  }
+
+  /**
+   * Given two items, returns the result of combining them in a grindstone.
+   */
+  public static ItemStack combineItemsInGrindstone (
+    ItemStack t1, ItemStack t2
+  ) {
+    return combineDamagedItems(t1, t2, 5);
+  }
+
+  /**
+   * Given an item and an enchantment book, produces a new stack that is the
+   * result of enchanting the item with the enchanting book in an anvil.
+   */
+  public static ItemStack enchantWithBook (ItemStack target, ItemStack book) {
+    if (target.isEmpty() || book.isEmpty() || !book.is(Items.ENCHANTED_BOOK)) {
+      return ItemStack.EMPTY;
+    }
+
+    var result = target.copy();
+    if (!result.isBookEnchantable(book)) return ItemStack.EMPTY;
+
+    var bookEnchantments = EnchantmentHelper.getEnchantments(book);
+    if (bookEnchantments.isEmpty()) return ItemStack.EMPTY;
+
+    var enchantments = new LinkedHashMap<>(
+      EnchantmentHelper.getEnchantments(target)
+    );
+
+    boolean applied = false;
+
+    for (var entry : bookEnchantments.entrySet()) {
+      var ench = entry.getKey();
+
+      int currLvl = enchantments.getOrDefault(ench, 0);
+      int bookLvl = entry.getValue();
+
+      int newLvl = currLvl == bookLvl
+        ? bookLvl + 1
+        : Math.max(currLvl, bookLvl);
+
+      boolean compatible = ench.canEnchant(target)
+        || target.is(Items.ENCHANTED_BOOK);
+
+      for (var existing : enchantments.keySet()) {
+        if (existing != ench && !ench.isCompatibleWith(existing)) {
+          compatible = false;
+          break;
+        }
+      }
+
+      if (!compatible) continue;
+
+      newLvl = Math.min(newLvl, ench.getMaxLevel());
+
+      enchantments.put(ench, newLvl);
+      applied = true;
+    }
+
+    if (!applied) return ItemStack.EMPTY;
+
+    EnchantmentHelper.setEnchantments(enchantments, result);
+
+    return result;
+  }
+
+  private static ItemStack combineDamagedItems (
+    ItemStack t1, ItemStack t2, int bonus
+  ) {
+    if (
+      t1.isEmpty()
+        || t2.isEmpty()
+        || t1.getItem() != t2.getItem()
+        || !t1.isDamageableItem()
+    ) {
+      return ItemStack.EMPTY;
+    }
+
+    var res = t1.copy();
+    int maxDmg = t1.getMaxDamage();
+
+    int dmg = Math.max(
+      0,
+      t1.getDamageValue() + t2.getDamageValue() - maxDmg -
+        (maxDmg * bonus / 100)
+    );
+
+    res.setDamageValue(dmg);
+
+    return res;
+  }
+  // endregion Item repairing
 }

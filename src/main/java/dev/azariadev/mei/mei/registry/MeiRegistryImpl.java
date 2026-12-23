@@ -116,8 +116,6 @@ public class MeiRegistryImpl implements MeiWritableRegistry {
             byInput
               .computeIfAbsent(stack.copy(), s -> new LinkedHashSet<>())
               .add(entry);
-
-            System.out.println("Registered by input " + entry.id());
           }
         }
 

@@ -16,6 +16,9 @@
   "mei.info.categories.minecraft.campfire_cooking": "Campfire Cooking",
   "mei.info.categories.minecraft.stonecutting": "Stonecutting",
   "mei.info.categories.minecraft.smithing": "Smithing",
+  "mei.info.categories.minecraft.brewing": "Brewing",
+
+  "mei.info.categories.mei.tags": "Tags",
 
   "mei.info.tab.page": "Page %1$s of %2$s",
   "mei.info.tab.workstations.can_be_applied_at": "Can be applied at:",
@@ -221,6 +224,7 @@
   "tag.item.forge.ores_in_ground.stone": "Stone Ores",
   "tag.item.forge.ores_in_ground.deepslate": "Deepslate Ores",
   "tag.item.forge.ores_in_ground.netherrack": "Netherrack Ores",
+  "tag.item.forge.ore_rates.dense": "Netherrack Ores",
 
   "tag.item.forge.chest": "Chests",
   "tag.item.forge.coal": "Coals",

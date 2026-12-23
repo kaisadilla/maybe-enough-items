@@ -34,7 +34,7 @@ public class InfoPanelWorkstationRow extends Box {
   public static final int SLOT_HEIGHT = 18;
 
   private static final ResourceLocation TEX_FRAME =
-    P.getId("mei", "textures/gui/recipe_panel.png");
+    P.getId("mei", "textures/gui/background.png");
 
   private static final ResourceLocation TEX_SLOT =
     P.getId("mei", "textures/gui/widgets.png");
@@ -69,6 +69,10 @@ public class InfoPanelWorkstationRow extends Box {
 
   public InfoPanelWorkstationRow (List<ItemStack> workstations) {
     _workstations = workstations;
+  }
+
+  public boolean isEmpty () {
+    return _workstations.isEmpty();
   }
 
   @Override

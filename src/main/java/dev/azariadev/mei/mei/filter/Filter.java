@@ -160,8 +160,6 @@ public class Filter {
       queries.add(new Query(kind, body, isNegated, tok.start(), tok.end()));
     }
 
-    System.out.println("Queries:");
-    System.out.println(queries);
     return List.copyOf(queries);
   }
 

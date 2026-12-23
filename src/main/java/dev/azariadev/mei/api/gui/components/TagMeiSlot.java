@@ -4,9 +4,13 @@ import dev.azariadev.mei.Config;
 import dev.azariadev.mei.api.gui.GuiDraw;
 import dev.azariadev.mei.api.gui.tooltip.ItemGridTooltip;
 import dev.azariadev.mei.api.gui.tooltip.MeiTooltip;
+import dev.azariadev.mei.api.info.InfoEntry;
+import dev.azariadev.mei.api.info.ItemTagResource;
 import dev.azariadev.mei.api.port.P;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.api.types.Vec2;
+import dev.azariadev.mei.mei.screen.screens.InfoScreen;
+import dev.azariadev.mei.plugins.vanilla.info.TagsEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -121,6 +125,20 @@ public class TagMeiSlot extends MeiSlot {
       TEX_TAG_WIDTH, TEX_TAG_HEIGHT,
       TEX_SIZE, TEX_SIZE
     ));
+  }
+
+  @Override
+  protected void onClickCallback (int button, double x, double y) {
+    List<InfoEntry> entries = List.of(new TagsEntry(new ItemTagResource(_tag)));
+
+    var screen = Minecraft.getInstance().screen;
+
+    if (screen instanceof InfoScreen infoScreen) {
+      infoScreen.update(entries);
+    }
+    else if (screen != null) {
+      Minecraft.getInstance().setScreen(new InfoScreen(screen, entries));
+    }
   }
 
   private void updateDisplayedIndex () {

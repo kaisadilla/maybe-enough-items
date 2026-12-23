@@ -119,9 +119,11 @@ public class InfoPanelWidgetContainer extends Box {
     for (int i = 0; i < _entries.size(); i++) {
       var entry = _entries.get(i);
       var width = Math.min(entry.getDisplayWidth(), bounds().width());
-      var height = Math.min(entry.getDisplayHeight(), bounds().height());
+      var height = Math.min(
+        entry.getDisplayHeight(), bounds().height() - ENTRY_OFFSET_Y
+      );
 
-      if (offsetY + height > bounds().height()) {
+      if ((offsetY + height) > bounds().height()) {
         offsetY = ENTRY_OFFSET_Y;
         _pages.add(new ArrayList<>());
       }
@@ -188,6 +190,8 @@ public class InfoPanelWidgetContainer extends Box {
     _listeners.addAll(_widgets);
     _listeners.add(_prevBtn);
     _listeners.add(_nextBtn);
+
+    //_renderables.add((g, ctx) -> GuiDraw.fill(g, bounds().fromZero(), 0x7239085d));
   }
 
   private void prevPage () {

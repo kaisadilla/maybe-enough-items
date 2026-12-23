@@ -2,30 +2,32 @@ package dev.azariadev.mei.plugins.vanilla;
 
 import com.mojang.logging.LogUtils;
 import dev.azariadev.mei.api.MeiWritableRegistry;
-import dev.azariadev.mei.api.info.InfoCategory;
-import dev.azariadev.mei.api.info.InfoEntry;
-import dev.azariadev.mei.api.info.ItemStackResource;
-import dev.azariadev.mei.api.info.MeiResource;
+import dev.azariadev.mei.api.info.*;
 import dev.azariadev.mei.api.plugins.MeiPlugin;
 import dev.azariadev.mei.api.port.P;
+import dev.azariadev.mei.plugins.vanilla.comparisons.EnchantedBookIndexComparison;
 import dev.azariadev.mei.plugins.vanilla.comparisons.ItemIndexComparison;
 import dev.azariadev.mei.plugins.vanilla.comparisons.PotionIndexComparison;
 import dev.azariadev.mei.plugins.vanilla.info.*;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.PotionItem;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraftforge.common.brewing.BrewingRecipe;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -92,14 +94,33 @@ public class VanillaPlugin implements MeiPlugin {
     0
   );
 
+  public static InfoCategory ANVIL = new InfoCategory(
+    P.getId("mei", "anvil"),
+    Component.translatable("mei.info.categories.mei.tags"),
+    new ItemStack(Items.ANVIL),
+    0
+  );
+
+  public static InfoCategory GRINDING = new InfoCategory(
+    P.getId("mei", "grinding"),
+    Component.translatable("mei.info.categories.mei.tags"),
+    new ItemStack(Items.GRINDSTONE),
+    0
+  );
+
+  public static InfoCategory TAGS = new InfoCategory(
+    P.getId("mei", "tags"),
+    Component.translatable("mei.info.categories.mei.tags"),
+    new ItemStack(Items.NAME_TAG),
+    0
+  );
+
   // MISSING:
-  // GRINDING?
   // ANVIL_REPAIRING?
   // WORLD_INTERACTION
   // FUEL?
   // COMPOSTING
   // INFO
-  // TAG
   // STATUS EFFECTS
   // TRADES
   // PROFESSIONS?
@@ -118,7 +139,7 @@ public class VanillaPlugin implements MeiPlugin {
   @Override
   public void register (MeiWritableRegistry registry, RegistryAccess access) {
     registerCategories(registry);
-    registerRecipes(registry, access);
+    registerEntries(registry, access);
     registerWorkstations(registry);
     registerComparisons(registry);
   }
@@ -132,19 +153,25 @@ public class VanillaPlugin implements MeiPlugin {
     registry.addInfoCategory(STONECUTTING);
     registry.addInfoCategory(SMITHING);
     registry.addInfoCategory(BREWING);
+
+    registry.addInfoCategory(ANVIL);
+    registry.addInfoCategory(GRINDING);
+    registry.addInfoCategory(TAGS);
   }
 
-  private void registerRecipes (
+  private void registerEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
-    registerCraftingRecipes(registry, access);
-    registerSmeltingRecipes(registry, access);
-    registerBlastingRecipes(registry, access);
-    registerSmokingRecipes(registry, access);
-    registerCampfireCookingRecipes(registry, access);
-    registerStonecuttingRecipes(registry, access);
-    registerSmithingRecipes(registry, access);
-    registerBrewingRecipes(registry, access);
+    registerCraftingEntries(registry, access);
+    registerSmeltingEntries(registry, access);
+    registerBlastingEntries(registry, access);
+    registerSmokingEntries(registry, access);
+    registerCampfireCookingEntries(registry, access);
+    registerStonecuttingEntries(registry, access);
+    registerSmithingEntries(registry, access);
+    registerBrewingEntries(registry, access);
+    registerGrindingAndAnvilEntries(registry, access);
+    registerTagsEntries(registry, access);
   }
 
   private void registerWorkstations (MeiWritableRegistry registry) {
@@ -156,14 +183,18 @@ public class VanillaPlugin implements MeiPlugin {
     registry.addWorkstation(STONECUTTING, new ItemStack(Items.STONECUTTER));
     registry.addWorkstation(SMITHING, new ItemStack(Items.SMITHING_TABLE));
     registry.addWorkstation(BREWING, new ItemStack(Items.BREWING_STAND));
+
+    registry.addWorkstation(ANVIL, new ItemStack(Items.ANVIL));
+    registry.addWorkstation(GRINDING, new ItemStack(Items.GRINDSTONE));
   }
 
   private void registerComparisons (MeiWritableRegistry registry) {
     registry.addIndexComparison(new ItemIndexComparison());
     registry.addIndexComparison(new PotionIndexComparison());
+    registry.addIndexComparison(new EnchantedBookIndexComparison());
   }
 
-  private void registerCraftingRecipes (
+  private void registerCraftingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     for (var recipe : P.getAllRecipesFor(RecipeType.CRAFTING)) {
@@ -191,7 +222,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerSmeltingRecipes (
+  private void registerSmeltingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     for (var recipe : P.getAllRecipesFor(RecipeType.SMELTING)) {
@@ -203,7 +234,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerBlastingRecipes (
+  private void registerBlastingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     for (var recipe : P.getAllRecipesFor(RecipeType.BLASTING)) {
@@ -215,7 +246,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerSmokingRecipes (
+  private void registerSmokingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     for (var recipe : P.getAllRecipesFor(RecipeType.SMOKING)) {
@@ -227,7 +258,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerCampfireCookingRecipes (
+  private void registerCampfireCookingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     for (var recipe : P.getAllRecipesFor(RecipeType.CAMPFIRE_COOKING)) {
@@ -239,7 +270,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerStonecuttingRecipes (
+  private void registerStonecuttingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     for (var recipe : P.getAllRecipesFor(RecipeType.STONECUTTING)) {
@@ -251,7 +282,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerSmithingRecipes (
+  private void registerSmithingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     // We first collect all of them so we register transform recipes before
@@ -291,7 +322,7 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
-  private void registerBrewingRecipes (
+  private void registerBrewingEntries (
     MeiWritableRegistry registry, RegistryAccess access
   ) {
     var fuel = new ItemStackResource(Items.BLAZE_POWDER);
@@ -473,6 +504,103 @@ public class VanillaPlugin implements MeiPlugin {
     }
   }
 
+  private void registerGrindingAndAnvilEntries (
+    MeiWritableRegistry registry, RegistryAccess access
+  ) {
+    var enchantments = collectEnchantments();
+    var universal = enchantments.getA();
+    var targeted = enchantments.getB();
+
+    for (var entry : ForgeRegistries.ITEMS.getEntries()) {
+      var item = entry.getValue();
+      var id = entry.getKey().location();
+
+      if (item.canBeDepleted()) {
+        registerItemOnItemRepairEntries(registry, id, item);
+        registerAnvilResourceRepairEntry(registry, item, id);
+      }
+
+      var defaultStack = item.getDefaultInstance();
+      int targetedEnchantmentsCount = 0;
+
+      for (var ench : targeted) {
+        if (!ench.canEnchant(defaultStack)) continue;
+
+        targetedEnchantmentsCount += 1;
+
+        registerEnchantingEntry(registry, ench, item, id);
+      }
+
+      // If this item doesn't can't receive a single targeted enchantment, we
+      // assume this item isn't supposed to be enchanted.
+      if (targetedEnchantmentsCount <= 0) continue;
+
+      registerDisenchantItemEntry(registry, item, id);
+
+      for (var ench : universal) {
+        if (!ench.canEnchant(defaultStack)) continue;
+
+        registerEnchantingEntry(registry, ench, item, id);
+      }
+    }
+
+    for (var entry : ForgeRegistries.ENCHANTMENTS.getEntries()) {
+      var ench = entry.getValue();
+      var id = entry.getKey().location();
+
+      registerDisenchantBookEntry(registry, ench, id);
+    }
+
+    // Register repairing Elytra with Phantom Membrane.
+    registry.addInfoEntry(new AnvilEntry(
+      P.getSyntheticId(
+        "mei",
+        "anvil/repairing/material/minecraft/elytra/minecraft/phantom_membrane"
+      ),
+      ANVIL,
+      AnvilEntry.Kind.REPAIRING,
+      new ItemStackResource(Items.ELYTRA),
+      new ItemStackResource(Items.PHANTOM_MEMBRANE)
+    ));
+
+    // Register repairing Shield with #minecraft:planks if the tag isn't empty.
+    var tagMgr = ForgeRegistries.ITEMS.tags();
+    if (tagMgr == null) return;
+
+    var planksTag = tagMgr.getTag(ItemTags.PLANKS);
+    if (planksTag.isEmpty()) return;
+
+    registry.addInfoEntry(new AnvilEntry(
+      P.getSyntheticId(
+        "mei",
+        "anvil/repairing/material/minecraft/shield/minecraft/planks"
+      ),
+      ANVIL,
+      AnvilEntry.Kind.REPAIRING,
+      new ItemStackResource(Items.SHIELD),
+      new ItemTagResource(ItemTags.PLANKS)
+    ));
+  }
+
+  private void registerTagsEntries (
+    MeiWritableRegistry registry, RegistryAccess access
+  ) {
+    var tagMgr = ForgeRegistries.ITEMS.tags();
+    if (tagMgr == null) return;
+
+    var tags = tagMgr.getTagNames()
+      .filter(tagMgr::isKnownTagName)
+      .sorted(Comparator.comparing(tag -> tag.location().getPath()))
+      .toList();
+
+    for (var tag : tags) {
+      var res = new ItemTagResource(tag);
+      if (res.getStacks().size() <= 1) continue;
+
+      registry.addInfoEntry(new TagsEntry(res));
+    }
+  }
+
   private static BrewingEntry buildBrewingEntry (
     Potion potion,
     MeiResource fuel,
@@ -505,6 +633,207 @@ public class VanillaPlugin implements MeiPlugin {
   }
 
   /**
+   * Returns two lists: the first contains universal enchantments and the second
+   * contains enchantments that are restricted to specific items.
+   */
+  private static Tuple<
+    List<Enchantment>, List<Enchantment>
+    > collectEnchantments () {
+    List<Enchantment> universal = new ArrayList<>();
+    List<Enchantment> targeted = new ArrayList<>();
+
+    for (var ench : ForgeRegistries.ENCHANTMENTS.getValues()) {
+      if (ench.canEnchant(ItemStack.EMPTY)) {
+        universal.add(ench);
+      }
+      else {
+        targeted.add(ench);
+      }
+    }
+
+    return new Tuple(universal, targeted);
+  }
+
+  /**
+   * Registers an anvil and a grinding entry for mixing two stacks of the same
+   * item to obtain a repaired one.
+   */
+  private static void registerItemOnItemRepairEntries (
+    MeiWritableRegistry registry, ResourceLocation id, Item item
+  ) {
+    execSafely(
+      () -> {
+        var anvilSid = P.getSyntheticId(
+          "mei", "anvil/repairing/tool/" + P.getSubId(id)
+        );
+        var grindingSid = P.getSyntheticId(
+          "mei", "grinding/repairing/" + P.getSubId(id)
+        );
+
+        registry.addInfoEntry(new AnvilEntry(
+          anvilSid,
+          ANVIL,
+          AnvilEntry.Kind.REPAIRING,
+          new ItemStackResource(item)
+        ));
+
+        registry.addInfoEntry(new GrindingEntry(
+          grindingSid,
+          GRINDING,
+          GrindingEntry.Kind.REPAIRING,
+          item.getDefaultInstance().copy()
+        ));
+      },
+      "Failed to register anvil or grinding entry for repairing '" + item +
+        "' with another copy of it: {}"
+    );
+  }
+
+  /**
+   * If the item can be repaired with a material, registers an anvil entry for
+   * that action.
+   */
+  private static void registerAnvilResourceRepairEntry (
+    MeiWritableRegistry registry, Item item, ResourceLocation id
+  ) {
+    execSafely(
+      () -> {
+        Ingredient ingredient;
+        if (item instanceof ArmorItem armor) {
+          var mat = armor.getMaterial();
+          if (mat == null) return;
+
+          ingredient = mat.getRepairIngredient();
+        }
+        else if (item instanceof TieredItem tool) {
+          ingredient = tool.getTier().getRepairIngredient();
+        }
+        else {
+          return;
+        }
+
+        if (ingredient == null || ingredient.isEmpty()) return;
+
+        var resource = registry.convert(ingredient);
+        if (resource == null) return;
+
+        var repairId = P.getIdOrThrow(resource.getStacks().get(0).item());
+
+        var sid = P.getSyntheticId(
+          "mei",
+          "anvil/repairing/material/" + P.getSubId(id) + "/" +
+            P.getSubId(repairId)
+        );
+
+        registry.addInfoEntry(new AnvilEntry(
+          sid,
+          ANVIL,
+          AnvilEntry.Kind.REPAIRING,
+          new ItemStackResource(item),
+          resource
+        ));
+      },
+      "Failed to register anvil entry for repairing '" + item +
+        "' with a material: {}"
+    );
+
+  }
+
+  /**
+   * Registers an avil entry for enchanting this item given with the enchantment
+   * given.
+   */
+  private static void registerEnchantingEntry (
+    MeiWritableRegistry registry,
+    Enchantment enchantment,
+    Item item,
+    ResourceLocation itemId
+  ) {
+    execSafely(
+      () -> {
+        int maxLvl = enchantment.getMaxLevel();
+
+        var sid = P.getSyntheticId(
+          "mei",
+          "anvil/enchanting/" + P.getSubId(itemId) +
+            "/" + P.getSubId(P.getIdOrThrow(enchantment))
+        );
+
+        registry.addInfoEntry(new AnvilEntry(
+          sid,
+          ANVIL,
+          AnvilEntry.Kind.ENCHANTING,
+          new ItemStackResource(item),
+          new ItemStackResource(EnchantedBookItem.createForEnchantment(
+            new EnchantmentInstance(enchantment, maxLvl)
+          ))
+        ));
+      },
+      "Failed to register anvil enchanting entry for '" +
+        item + "' + '" + enchantment + "': {}"
+    );
+  }
+
+  /**
+   * Registers a disenchanting grinding entry for the item given.
+   */
+  private static void registerDisenchantItemEntry (
+    MeiWritableRegistry registry, Item item, ResourceLocation id
+  ) {
+    execSafely(
+      () -> {
+        var disenchantingId = P.getSyntheticId(
+          "mei",
+          "grinding/disenchanting/tool/" + P.getSubId(id)
+        );
+
+        registry.addInfoEntry(new GrindingEntry(
+          disenchantingId,
+          GRINDING,
+          GrindingEntry.Kind.DISENCHANTING,
+          item.getDefaultInstance().copy()
+        ));
+      },
+      "Failed to register grinding disenchanting entry for '" + id + "': {}"
+    );
+  }
+
+  /**
+   * Registers a disenchanting grinding entry for the book given.
+   */
+  private static void registerDisenchantBookEntry (
+    MeiWritableRegistry registry, Enchantment enchantment, ResourceLocation id
+  ) {
+    execSafely(
+      () -> {
+        if (enchantment.isCurse()) return;
+
+        int minLvl = enchantment.getMinLevel();
+        int maxLvl = enchantment.getMaxLevel();
+
+        for (int lvl = minLvl; lvl <= maxLvl; lvl++) {
+          var sid = P.getSyntheticId(
+            "mei",
+            "grinding/disenchanting/book/" +
+              P.getSubId(id) + "/" + lvl
+          );
+
+          registry.addInfoEntry(new GrindingEntry(
+            sid,
+            GRINDING,
+            GrindingEntry.Kind.DISENCHANTING,
+            EnchantedBookItem.createForEnchantment(
+              new EnchantmentInstance(enchantment, lvl)
+            )
+          ));
+        }
+      },
+      "Failed to register grinding disenchanting entry for '" + enchantment +
+        "': {}"
+    );
+  }
+
+  /**
    * Helper function that adds the entry given to the registry, catching errors
    * that may be thrown when building the entry or adding it to the registry
    * and logging them.
@@ -519,6 +848,20 @@ public class VanillaPlugin implements MeiPlugin {
       LOGGER.error(
         "Failed to parse vanilla recipe '{}'.", P.getId(recipe), err
       );
+    }
+  }
+
+  /**
+   * Executes the function given inside a try-catch block, and logs the error
+   * given if the function fails. The error given places the exception inside a
+   * "{}" placeholder in the error message string.
+   */
+  private static void execSafely (Runnable fn, String errorMsg) {
+    try {
+      fn.run();
+    }
+    catch (RuntimeException | LinkageError ex) {
+      LOGGER.error(errorMsg, ex);
     }
   }
 }
