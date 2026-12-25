@@ -115,7 +115,7 @@ public class TagMeiSlot extends MeiSlot {
 
     updateDisplayedIndex();
 
-    GuiDraw.renderItem(g, _icon, _x, _y);
+    GuiDraw.renderFakeItem(g, _icon, _x, _y);
     GuiDraw.withZ(g, 200, () -> GuiDraw.drawTexture(
       g,
       TEX_WIDGETS,

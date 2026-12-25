@@ -49,14 +49,14 @@ public class AtlasGroupMeiSlot extends MeiSlot {
   protected void renderContent (GuiGraphics g, RenderContext ctx) {
     if (_group.items().size() > 1) {
       var it = _group.items().get(1);
-      GuiDraw.renderItem(g, it.getStack(), _x + 1, _y - 1);
+      GuiDraw.renderFakeItem(g, it.getStack(), _x + 1, _y - 1);
     }
 
     if (!_group.items().isEmpty()) {
       var it = _group.items().get(0);
 
       GuiDraw.withZ(g, 200, () -> {
-        GuiDraw.renderItem(g, it.getStack(), _x - 1, _y + 1);
+        GuiDraw.renderFakeItem(g, it.getStack(), _x - 1, _y + 1);
       });
     }
   }

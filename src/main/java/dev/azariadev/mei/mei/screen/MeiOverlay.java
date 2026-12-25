@@ -5,6 +5,7 @@ import dev.azariadev.mei.Main;
 import dev.azariadev.mei.api.events.AtlasCatalogUpdateEvent;
 import dev.azariadev.mei.api.screen.MeiOverlayTarget;
 import dev.azariadev.mei.mei.atlas.AtlasCatalog;
+import dev.azariadev.mei.mei.atlas.AtlasTab;
 import dev.azariadev.mei.mei.gui.elements.ItemAtlas;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -14,6 +15,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
 
 @Mod.EventBusSubscriber(
   modid = Main.MOD_ID,
@@ -41,8 +44,13 @@ public final /*static*/ class MeiOverlay {
       var addRestTab = Config.addRestTab();
       var tabs = AtlasCatalog.getTabs(addRestTab);
 
+      var tmp = new ArrayList<AtlasTab>();
+      tmp.addAll(tabs);
+      tmp.addAll(tabs);
+      tmp.addAll(tabs);
+
       _atlas = new ItemAtlas();
-      _atlas.update(tabs);
+      _atlas.updateInfo(tmp);
     }
 
     _atlas.moveTo(ScreenSpace.right());
@@ -54,7 +62,7 @@ public final /*static*/ class MeiOverlay {
     var addRestTab = Config.addRestTab();
     var tabs = AtlasCatalog.getTabs(addRestTab);
 
-    if (_atlas != null) _atlas.update(tabs);
+    if (_atlas != null) _atlas.updateInfo(tabs);
   }
 
   @SubscribeEvent

@@ -28,13 +28,13 @@ public class CellTab extends ItemAtlasTab {
 
     if (isEmpty()) {
       GuiDraw.withTint(g, 0.3f, 0.3f, 0.3f, 1f, () -> {
-        GuiDraw.renderItem(
+        GuiDraw.renderFakeItem(
           g, tab().icon(), bounds().left() + 5, bounds().top() + 5
         );
       });
     }
     else {
-      GuiDraw.renderItem(
+      GuiDraw.renderFakeItem(
         g, tab().icon(), bounds().left() + 5, bounds().top() + 5
       );
     }

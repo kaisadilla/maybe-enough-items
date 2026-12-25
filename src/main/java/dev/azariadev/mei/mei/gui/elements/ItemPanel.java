@@ -1,5 +1,6 @@
 package dev.azariadev.mei.mei.gui.elements;
 
+import dev.azariadev.mei.Config;
 import dev.azariadev.mei.api.gui.components.FilterTextbox;
 import dev.azariadev.mei.api.types.Rect;
 import dev.azariadev.mei.mei.filter.Filter;
@@ -19,6 +20,8 @@ public class ItemPanel
   extends AbstractContainerEventHandler
   implements Renderable
 {
+  private Layout _layout = Layout.DEFAULT;
+
   /**
    * The amount of pages in this panel.
    */
@@ -54,6 +57,10 @@ public class ItemPanel
     _pageNavbar.setNextHandler(this::nextPage);
   }
 
+  public Layout layout () {
+    return _layout;
+  }
+
   public void setExpandGroupHandler (@Nullable IntConsumer onExpandGroup) {
     _itemGrid.setExpandGroupHandler(onExpandGroup);
   }
@@ -68,7 +75,42 @@ public class ItemPanel
     _searchBox.setFilterChangeHandler(onUpdateQuery);
   }
 
-  public void update (List<GridEntry> entries) {
+  /**
+   * Returns the minimum amount of width this component requires to render
+   * its content meaningfully.
+   */
+  public int getMinimumWidth () {
+    return (_itemGrid.layout().slotSize() * 3) + _layout.paddingX();
+  }
+
+  /**
+   * Returns the width this component needs to render its contents the way it's
+   * supposed to.
+   */
+  public int getTargetWidth () {
+    return (_itemGrid.layout().slotSize() * Config.atlasColumns())
+      + _layout.paddingX();
+  }
+
+  /**
+   * Given a maximum width, returns the width this component will actually use.
+   * This method will return, at least, the minimum width this component needs.
+   */
+  public int getRequiredWidth (int availableWidth) {
+    var min = getMinimumWidth();
+    if (availableWidth < min) return min;
+
+    var target = getTargetWidth();
+    if (availableWidth > target) return target;
+
+    int slotSize = _itemGrid.layout().slotSize();
+
+    return (
+      Math.floorDiv(availableWidth - _layout.paddingX(), slotSize) * slotSize
+    ) + _layout.paddingX();
+  }
+
+  public void updateInfo (List<GridEntry> entries) {
     _entries = entries;
     _activePageIdx = 0;
 
@@ -77,27 +119,31 @@ public class ItemPanel
 
   public void moveTo (Rect box) {
     _bounds = box;
+    var innerBox = box.shrinkBy(
+      _layout.paddingLeft, _layout.paddingTop,
+      _layout.paddingRight, _layout.paddingBottom
+    );
 
     var navbarRect = new Rect(
-      box.left(),
-      box.top(),
-      box.right(),
-      box.top() + ItemAtlas.NAVBAR_BUTTON_SIZE
+      innerBox.left(),
+      innerBox.top(),
+      innerBox.right(),
+      innerBox.top() + ItemAtlas.NAVBAR_BUTTON_SIZE
     );
 
     var searchboxRect = new Rect(
-      box.left(),
-      box.bottom() - 20,
-      box.right(),
-      box.bottom()
+      innerBox.left(),
+      innerBox.bottom() - 20,
+      innerBox.right(),
+      innerBox.bottom()
     );
 
     _searchBox.moveTo(searchboxRect);
 
     var itemGridRect = new Rect(
-      box.left(),
+      innerBox.left(),
       navbarRect.bottom() + ItemAtlas.ITEM_PANEL_GAP,
-      box.right(),
+      innerBox.right(),
       searchboxRect.top() - ItemAtlas.ITEM_PANEL_GAP
     );
 
@@ -163,7 +209,7 @@ public class ItemPanel
     if (_entries.isEmpty() || slotsPerPage <= 0) {
       _pages = 1;
       _activePageIdx = 0;
-      _itemGrid.update(List.of());
+      _itemGrid.updateInfo(List.of());
       return;
     }
 
@@ -172,8 +218,32 @@ public class ItemPanel
 
     int start = _activePageIdx * slotsPerPage;
     int end = Math.min(start + slotsPerPage, _entries.size());
-    _itemGrid.update(List.copyOf(_entries.subList(start, end)));
+    _itemGrid.updateInfo(List.copyOf(_entries.subList(start, end)));
 
     _pageNavbar.update(_pages, _activePageIdx);
+  }
+
+  public record Layout (
+    int paddingLeft,
+    int paddingTop,
+    int paddingRight,
+    int paddingBottom
+  ) {
+    private static final int PADDING = 2;
+
+    public static final Layout DEFAULT = new Layout(
+      PADDING,
+      PADDING,
+      PADDING,
+      PADDING
+    );
+
+    public int paddingX () {
+      return paddingLeft + paddingRight;
+    }
+
+    public int paddingY () {
+      return paddingTop + paddingBottom;
+    }
   }
 }

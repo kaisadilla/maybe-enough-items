@@ -13,6 +13,7 @@ public abstract class ItemAtlasTab extends Widget {
 
   private boolean _isSelected = false;
   private boolean _isEmpty = false;
+  private boolean _isAtEdge = false;
 
   protected ItemAtlasTab (Rect bounds, AtlasTab tab, Runnable onSelect) {
     super(bounds, tab.displayName());
@@ -38,12 +39,20 @@ public abstract class ItemAtlasTab extends Widget {
     return _isEmpty;
   }
 
-  public void setEmpty (boolean isEmpty) {
-    _isEmpty = isEmpty;
+  public boolean isAtEdge () {
+    return _isAtEdge;
   }
 
-  public void setSelected (boolean selected) {
-    _isSelected = selected;
+  public void setEmpty (boolean val) {
+    _isEmpty = val;
+  }
+
+  public void setSelected (boolean val) {
+    _isSelected = val;
+  }
+
+  public void setAtEdge (boolean val) {
+    _isAtEdge = val;
   }
 
   @Override

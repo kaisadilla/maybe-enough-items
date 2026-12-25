@@ -105,7 +105,7 @@ public class InfoPanelTab extends Widget {
       PANEL_TEX_WIDTH, PANEL_TEX_HEIGHT
     );
 
-    GuiDraw.renderItem(
+    GuiDraw.renderFakeItem(
       g,
       _category.icon(),
       bounds().left() + 5,

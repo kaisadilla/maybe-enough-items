@@ -52,6 +52,7 @@
     "#minecraft:non_flammable_wood",
     "#forge:glass_panes",
     "#forge:ores_in_ground/deepslate",
-    "#minecraft:dampens_vibrations"
+    "#minecraft:dampens_vibrations",
+    "minecraft:bedrock"
   ]
 }

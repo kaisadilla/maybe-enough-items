@@ -22,6 +22,8 @@ import java.util.function.IntConsumer;
 public class ItemGrid extends Box {
   record GroupBoundary (int startCol, int startRow, int endCol, int endRow) {}
 
+  private final Layout _layout = Layout.DEFAULT;
+
   private int _rows = 0;
   private int _columns = 0;
 
@@ -34,8 +36,8 @@ public class ItemGrid extends Box {
 
   private final List<Renderable> _renderables = new ArrayList<>();
 
-  public ItemGrid () {
-    setHideOverflow(false);
+  public Layout layout () {
+    return _layout;
   }
 
   public void setExpandGroupHandler (@Nullable IntConsumer onExpandGroup) {
@@ -46,7 +48,7 @@ public class ItemGrid extends Box {
     _collapseGroupHandler = onCollapseGroup;
   }
 
-  public void update (List<GridEntry> entries) {
+  public void updateInfo (List<GridEntry> entries) {
     _slotInfo.clear();
 
     for (int i = 0; i < entries.size(); i++) {
@@ -103,7 +105,7 @@ public class ItemGrid extends Box {
     _rows = ((box.bottom() - box.top()) / ItemAtlas.SLOT_SIZE);
     int rowsHeight = _rows * ItemAtlas.SLOT_SIZE;
 
-    _columns = Config.atlasColumns();
+    _columns = Math.min(box.width() / _layout.slotSize, Config.atlasColumns());
 
     // A new box whose height matches a multiple of SLOT_SIZE.
     super.moveTo(new Rect(
@@ -114,14 +116,14 @@ public class ItemGrid extends Box {
   /**
    * Returns the amount of rows this grid currently renders.
    */
-  public int getRows () {
+  public int rows () {
     return _rows;
   }
 
   /**
    * Returns the amount of columns this grid currently renders.
    */
-  public int getColumns () {
+  public int columns () {
     return _columns;
   }
 
@@ -403,5 +405,16 @@ public class ItemGrid extends Box {
       slot.setBackgroundPadding(0);
       return slot;
     }
+  }  /**
+   * @param slotSize The size of each item slot in the panel.
+   */
+  public record Layout (
+      int slotSize
+    ) {
+    private static final int SLOT_SIZE = MeiSlot.DEFAULT_SLOT_SIZE;
+
+    public static final Layout DEFAULT = new Layout(
+      SLOT_SIZE
+    );
   }
 }

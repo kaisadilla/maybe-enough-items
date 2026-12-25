@@ -19,17 +19,19 @@ public class ListTab extends ItemAtlasTab {
       : isEmpty() ? ItemAtlas.TAB_BG_EMPTY_COL
       : ItemAtlas.TAB_BG_COL;
 
+    if (isAtEdge()) g.setColor(1f, 1f, 1f, 0.25f);
+
     GuiDraw.fill(g, bounds(), bgColor);
 
     if (isEmpty()) {
       GuiDraw.withTint(g, 0.3f, 0.3f, 0.3f, 1f, () -> {
-        GuiDraw.renderItem(
+        GuiDraw.renderFakeItem(
           g, tab().icon(), bounds().left() + 1, bounds().top()
         );
       });
     }
     else {
-      GuiDraw.renderItem(
+      GuiDraw.renderFakeItem(
         g, tab().icon(), bounds().left() + 1, bounds().top()
       );
     }
@@ -39,9 +41,11 @@ public class ListTab extends ItemAtlasTab {
     g.drawString(
       font,
       tab().displayName(),
-      bounds().left() + ItemAtlas.TAB_LIST_TAB_HEIGHT + 4,
+      bounds().left() + bounds().height() + 4,
       bounds().textVerticalCenter(font) + 2,
       isEmpty() ? 0xff808080 : 0xffffffff
     );
+
+    if (isAtEdge()) g.setColor(1f, 1f, 1f, 1f);
   }
 }

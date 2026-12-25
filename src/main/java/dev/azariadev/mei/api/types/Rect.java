@@ -60,6 +60,12 @@ public record Rect (
     );
   }
 
+  public Rect shrinkBy (int left, int top, int right, int bottom) {
+    return new Rect(
+      this.left + left, this.top + top, this.right - right, this.bottom - bottom
+    );
+  }
+
   public Rect offsetX (int offset) {
     return new Rect(left + offset, top, right + offset, bottom);
   }

@@ -85,7 +85,7 @@ public class ListMeiSlot extends MeiSlot {
 
     if (stack.isEmpty()) return;
 
-    GuiDraw.renderItem(g, stack, _x, _y);
+    GuiDraw.renderFakeItem(g, stack, _x, _y);
     GuiDraw.withZ(g, 200, () -> GuiDraw.drawTexture(
       g,
       TEX_WIDGETS,

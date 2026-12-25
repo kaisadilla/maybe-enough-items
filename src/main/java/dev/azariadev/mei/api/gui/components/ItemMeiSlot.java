@@ -87,7 +87,7 @@ public class ItemMeiSlot extends MeiSlot {
 
   @Override
   protected void renderContent (GuiGraphics g, RenderContext ctx) {
-    if (!_stack.isEmpty()) GuiDraw.renderItem(g, _stack, _x, _y);
+    if (!_stack.isEmpty()) GuiDraw.renderFakeItem(g, _stack, _x, _y);
   }
 
   private void recalculateItemOffsets () {

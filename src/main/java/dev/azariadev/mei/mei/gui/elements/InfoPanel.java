@@ -13,6 +13,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -165,7 +166,7 @@ public class InfoPanel
   }
 
   @Override
-  public List<? extends GuiEventListener> children () {
+  public @NonNull List<? extends GuiEventListener> children () {
     if (_containers.isEmpty()) {
       return List.of(_tabBar);
     }
@@ -176,7 +177,7 @@ public class InfoPanel
   }
 
   @Override
-  public NarrationPriority narrationPriority () {
+  public @NonNull NarrationPriority narrationPriority () {
     return NarrationPriority.FOCUSED;
   }
 
@@ -186,6 +187,8 @@ public class InfoPanel
   }
 
   private void handleSelectTab (int idx) {
+    if (idx == _activeTabIdx) return;
+
     idx = Math.min(idx, _containers.size() - 1);
 
     _activeTabIdx = idx;

@@ -147,7 +147,16 @@ public final /*static*/ class GuiDraw {
     RenderSystem.defaultBlendFunc();
   }
 
-  public static void renderItem (GuiGraphics g, ItemStack stack, int x, int y) {
+  public static void renderFakeItem (
+    GuiGraphics g, ItemStack stack, int x, int y
+  ) {
+    g.renderFakeItem(stack, x, y);
+    g.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);
+  }
+
+  public static void renderRealItem (
+    GuiGraphics g, ItemStack stack, int x, int y
+  ) {
     g.renderItem(stack, x, y);
     g.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);
   }

@@ -116,7 +116,6 @@ public class VanillaPlugin implements MeiPlugin {
   );
 
   // MISSING:
-  // ANVIL_REPAIRING?
   // WORLD_INTERACTION
   // FUEL?
   // COMPOSTING
