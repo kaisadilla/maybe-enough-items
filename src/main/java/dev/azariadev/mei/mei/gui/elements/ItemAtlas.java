@@ -68,18 +68,7 @@ public class ItemAtlas
     _itemPanel.setExpandGroupHandler(this::handleExpandGroup);
     _itemPanel.setCollapseGroupHandler(this::handleCollapseGroup);
 
-    switch (Config.tabBarStyle()) {
-      case LIST -> {
-        _tabContainer = new ItemAtlasListTabContainer(this::handleSelectTab);
-      }
-      case CELLS -> {
-        _tabContainer = new ItemAtlasCellTabContainer(this::handleSelectTab);
-      }
-      default ->
-        throw new IllegalStateException(
-          "Unexpected value: " + Config.tabBarStyle()
-        );
-    }
+    updateTabContainerStyle();
   }
 
   /**
@@ -185,6 +174,25 @@ public class ItemAtlas
 
   public boolean isSearchboxFocused () {
     return getFocused() == _itemPanel && _itemPanel.isTextboxFocused();
+  }
+
+  /**
+   * Updates the tab container to use the style currently defined in the config.
+   */
+  private void updateTabContainerStyle () {
+    switch (Config.tabBarStyle()) {
+      case LIST -> {
+        _tabContainer = new ItemAtlasListTabContainer(this::handleSelectTab);
+      }
+      case CELLS -> {
+        _tabContainer = new ItemAtlasCellTabContainer(this::handleSelectTab);
+      }
+      default -> {
+        throw new IllegalStateException(
+          "Unexpected value: " + Config.tabBarStyle()
+        );
+      }
+    }
   }
 
   private void handleSelectTab (int idx) {

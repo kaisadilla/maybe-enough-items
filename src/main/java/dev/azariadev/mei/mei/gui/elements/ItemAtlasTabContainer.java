@@ -43,6 +43,9 @@ public abstract class ItemAtlasTabContainer extends Box {
     rebuild();
   }
 
+  /**
+   * Updates the tabs to show the one at the index given as the active one.
+   */
   public void setActiveTab (int index) {
     if (index == _activeTabIdx) return;
     _activeTabIdx = index;
@@ -76,9 +79,14 @@ public abstract class ItemAtlasTabContainer extends Box {
   public abstract int getRequiredWidth (int availableWidth);
 
   /**
-   * Rebuilds the contents of this container.
+   * This method is called whenever the elements of this container should be
+   * rebuilt.
    */
   protected abstract void rebuild ();
 
+  /**
+   * This method is called whenever we should update which tab is highlighted as
+   * active.
+   */
   protected abstract void highlightActiveTab ();
 }

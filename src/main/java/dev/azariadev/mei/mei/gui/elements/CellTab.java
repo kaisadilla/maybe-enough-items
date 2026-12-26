@@ -24,6 +24,8 @@ public class CellTab extends ItemAtlasTab {
       : isEmpty() ? ItemAtlas.TAB_BG_EMPTY_COL
       : ItemAtlas.TAB_BG_COL;
 
+    if (isAtEdge()) g.setColor(1f, 1f, 1f, 0.25f);
+
     GuiDraw.fill(g, bounds(), bgColor);
 
     if (isEmpty()) {
@@ -38,5 +40,7 @@ public class CellTab extends ItemAtlasTab {
         g, tab().icon(), bounds().left() + 5, bounds().top() + 5
       );
     }
+
+    if (isAtEdge()) g.setColor(1f, 1f, 1f, 1f);
   }
 }
